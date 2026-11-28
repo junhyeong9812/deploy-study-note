@@ -122,3 +122,10 @@ admin 병합 → QA 문서에 줄 더하기(조각 8 · V6a · 방문 기록의 
 - **⑪ 조각 7 — 서버 쪽은 끝남**: 먼저 확인 — backend 의 기동 로그 `claude escalation: runner (auto=true)`(실행 자리를 쓰고 있다) · 이 PC 에 브리지 프로세스 · 터널 없음 · 중계 컨테이너의 최근 6시간 로그 0줄. 한 것(`.158`): 중계 컨테이너 `claude-bridge-relay`(socat 하나)의 정의와 backend `.env` 를 `~/backup/` 에 백업(11-28 17:43) → 컨테이너를 지움 → `.env` 의 `CLAUDE_BRIDGE_URL` 값을 비움(줄은 남김 — 다음 배포부터 읽힌다. 지금도 실행 자리가 이긴다). 뒤의 확인: 그 포트를 듣는 것 0 · backend `/actuator/health` 200 · 실행 자리 헬스 200 · 알림 서버에 새 장애 줄 0.
 - **⑪ 조각 7 — 남은 것(코드)**: backend 의 옛 통로 코드(`ClaudeBridgeClient` · `EscalateConfiguration` 의 고르는 곳 · 테스트 셋 · compose · README)와 다른 저장소의 글(admin 5 · ci-cd 4 · claude 2 · observe 1 파일)은 그대로다. 실행물의 변경(중간 stakes — 구현 워커 · 다른 테스트 워커 · 듀얼 리뷰)이라 구독 한도가 풀린 뒤(12-02 14시) PR 로 한다. `BRIDGE_SECRET` 은 건드리지 않았다(다른 쓰임이 있는지 그때 확인). QA 의 R-3 는 "정함 — 서버 쪽 철거됨"이고 V-21 은 그대로 본다.
 - **하네스 — 닫음**: 배포본 자리의 훅 테스트 569 통과 · 새 세션(임시 저장소)에서 명세 합의 전의 L1 쓰기가 막히고 docs 쓰기가 통과 · T07 닫음 · 측정 로그 · NEXT N15 · 문서 PR #18 병합. 실제 세션에서 보지 않은 것 둘(서브에이전트의 Write 의 agent_id · `닫음` + 빈 칸의 차단)은 N15 에 있다.
+
+## 12. study-site 의 결과를 가지에 · QA 준비 둘 (11-28 18:51)
+
+- study-site: 최신 결과를 `/home/jun/project/study-site-import-work`(로컬 git)로 옮기고, study-note 의 가지 `feat/playground-import`(작업 트리 `/home/jun/project/study-note-playground-wt`)에 240주제 · 960파일을 갈래마다 한 커밋으로 넣어 push 함(main 은 그대로). 남은 것은 study-note 의 작업 폴더 log 의 마지막 줄.
+- QA 준비: R-1(로그 무수신의 기준 — backend · front 10분 · 전체 15분 · 판정 켜짐) · R-2(어드민 계정 이름에 `@` 없음) 끝. R-4(관리자 비밀번호) · R-5(재부팅의 때)는 사용자.
+- ⑪ 의 코드 철거: 사용자 — "11번은 이번 리팩토링으로 처리될꺼 같은데" → 따로 PR 을 내지 않고 뒤의 리팩토링(AI 게이트를 `.158` 로 모으는 일)에 넣는다.
+- 후보(사용자의 물음 — `.164` 를 다른 OS 로 부팅해 꺼 두면): 관측 서버가 "지표 끊김"을 1시간마다 다시 알린다(`METRICS_ALERT_REMIND_EVERY` 기본 `1h`) — 일부러 꺼 둔 서버의 알림을 잠재우는 길(점검 중 표시)이 없다.
