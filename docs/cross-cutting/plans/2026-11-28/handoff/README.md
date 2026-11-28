@@ -64,3 +64,30 @@
 - **병합된 것(20)**: ci-cd #29~#35(일곱 — 배포 없음) · claude 저장소 생성 + #1~#4(배포는 접수에서 실패 — 서버의 마스터가 claude 를 모른다: 예상) · 접속 기록(T4): alert #6 · observe #4 · llm #27 · admin #4 · front #51 · backend #43 — 배포 모두 성공 · alert #7(추적 ID) 성공 · backend #42(숨김 글) — 첫 배포는 `ci_build` 에서 실패(서버가 `registry-1.docker.io` 의 이름을 찾지 못함 — 일시적) → 같은 실행을 다시 돌려 성공.
 - **서버에서 사용자가 할 것(생김)**: 여섯 저장소의 nginx 컨테이너 다시 만들기(로그 상한) · ci-cd 마스터 · 에이전트를 새 판으로.
 - **남은 것**: observe 의 사슬 여섯(main 과 충돌 — 손 병합) · 서버의 값 뒤: backend 3~12 · front 2~9 · admin 2~12 · llm 2~3 · alert 3~4.
+
+## 8. 서버 작업과 병합의 진행 (11-28 16:09 까지)
+
+사용자의 지시(11-28 오후): "1번과 2번 그리고 164서버의 에이전트랑 시스템이 컴퓨터가 껏다켜지면 자동으로 동작하도록 하고 각 서버의 .env는 직접 서버에 작성해서 넣자. 그리고 별도 시크릿 문서에서 통합관리 형태로 진행하자." · 선택: 서버 접속 "Claude가 SSH로 직접" · 값 "전부 Claude가 정리" · 자동 시작 "세 서버 모두 점검하고 맞춘다" · "아니야 바로 다 진행하자" · "디스코드는 비우고, 배포할떄 각 서버당 동시배포가 아니라 순차배포처리를 할 수 있게 나중에 수정하는게 좋겠네".
+
+### 서버에서 한 것
+| 무엇 | 결과 |
+|---|---|
+| 자동 시작의 점검(읽기만) | 세 서버 모두 docker enabled · 컨테이너 전부 `unless-stopped` · `metrics-agent.service` enabled · `.164` 는 이틀 전 재부팅 뒤 전부 떠 있음(`@reboot llm-boot.sh`) · `.9` · `.158` 은 17주 동안 재부팅 없음(실제 재부팅 확인은 하지 않음) |
+| ci-cd 마스터 · 에이전트를 새 판(`c3c27d1`)으로 | 세 서버 · healthy · 재시작 0 · 소스와 `.9` 의 배포 이력 DB 를 `~/backup/` 에 백업 · 서버의 ci-cd 는 git 저장소가 아니라 소스 사본이다(`git archive | tar -x`) |
+| nginx 여섯을 다시 만듦 | 로그 상한 10MB × 3 적용 · 끊김 0.9~1.6초 · 새 형식의 접속 줄 확인 |
+| 환경 파일(`scripts/env-add.py` — 없는 변수만 더함 · 쓰기 전 서버에 백업 · 권한 600 · 새 값은 `docs/secrets.md` 에 기록) | backend: `STUDY_DB_*` · `OWNER_COOKIE_SECRET` · `CLAUDE_RUNNER_URL/SECRET` / admin: `OWNER_COOKIE_SECRET` · `CLAUDE_RUNNER_*` · `LLM_URL` · `GITHUB_TOKEN`(사용자가 준 읽기 전용 토큰 — 한도 5,000 확인) / alert: `MAIL_*`(사용자가 준 새 앱 비밀번호 · 시험 발송 `mail=delivered`) · `ALERT_SETTINGS_SECRET` · `MONITOR_CLAUDE_RUNNER_URL` · `DISCORD_WEBHOOK_URL` 을 비움(죽어 있었다 — `unreachable`) / front: `VISITS_REDIS_URL` · `VISITS_TRUSTED_PROXIES`(엣지의 공인 주소 — **QA 5-6 에서 실제 기록으로 확인**) / claude: 새 `.env`(비밀값 둘 · API 키 · 사용자가 발급한 구독 토큰) / ci-cd: `AGENT_URL_CLAUDE` · `DEPLOY_*_CLAUDE` · front · backend · llm 의 `.env` 권한 664 → 600 |
+| Claude 실행 자리(`.158:15200`) | 손으로 처음 올림 · 헬스 200 · 실제 호출 한 번(`path=api` · 3.7초) |
+| backend 의 PostgreSQL(`backend-postgres`) | 첫 병합 전에 가지의 compose 로 미리 띄움(배포 에이전트는 `--no-deps` 라 띄우지 않는다) |
+| Redis 다시 만들기(README 의 네 단계) | AOF 켜짐 · 볼륨 `backend-redis-data` · 곁 서비스 실행 · 스트림 넷과 그룹이 다시 생김(관측 서버가 스스로 만든다) · 옛 익명 볼륨(빈 것)을 이름으로 지움 · 대화 이력을 한 번 잃음 |
+
+### 병합(모두 병합 커밋 · 배포 결과를 확인하며)
+- **끝난 저장소 일곱**: ci-cd 7(#29~#35) · claude 4(#1~#4) · observe 7(#4~#10) · backend 12(#42~#53) · llm 3(#27~#29) · front 9(#51~#59) · alert 4(#6~#9) — PR 48 · 배포 성공 36.
+- 충돌은 가지마다 "앞으로의 main"을 미리 병합해 풀었다(워커 — observe: `CollectorHealth.kt` 손 병합 · backend: `GitRepository.kt` 의 `^{commit}` 을 지킴 + 합친 뒤 컴파일이 깨지는 테스트 한 줄 · front: 변경 이력의 호출처가 추적 ID 를 잇게 하는 fix 커밋).
+- **남은 것**: admin 11(충돌 풀이 중 — 합친 뒤의 고침 포함).
+- 실패 · 멈춤: backend #42 의 첫 배포가 `ci_build` 에서 실패(서버의 DNS — 다시 돌려 성공) · backend #53 에서 배포 감시가 끊겨 스크립트가 실패로 오해(실제는 성공 — 스크립트를 고침) · 검사가 이름 상수(`SECRET_VARIABLE = "OWNER_COOKIE_SECRET"`)에서 멈춤(검사를 고침).
+
+### 사용자에게 권한 것(대화에 적힌 값 — 나중에 교체)
+Gmail 앱 비밀번호 · GitHub 읽기 토큰 · **Claude 구독 토큰(1년)** · Anthropic API 키 — 서버와 `docs/secrets.md` 에만 넣었으나 대화 기록에 남았다. 그리고 `docs/secrets.md` 가 스스로 적어 둔 것: 관리자 비밀번호를 도메인을 열기 전에 긴 문구로.
+
+### 그 뒤에 할 것
+admin 병합 → QA 문서에 줄 더하기(조각 8 · V6a · 방문 기록의 믿는 프록시 · observe 의 DB 연결 60) → **QA 앞에서 멈춤**. 나란히: study-site 통합의 S3 · S4 · 하네스 배포 · 헤더의 "스터디 레퍼런스" 링크 · 옛 Claude 중계(`claude-bridge-relay` · `CLAUDE_BRIDGE_URL`) 걷어내기 · 서버마다 순차 배포(NEXT).
