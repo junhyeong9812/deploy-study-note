@@ -107,3 +107,10 @@ admin 병합 → QA 문서에 줄 더하기(조각 8 · V6a · 방문 기록의 
 4. 옛 Claude 중계(`claude-bridge-relay` · backend 의 `CLAUDE_BRIDGE_URL`)를 걷어낼지.
 5. `.9` · `.158` 의 실제 재부팅 확인(운영이 끊긴다 — 사용자가 고르는 때에).
 6. 닫기 전 요구 대조 표(조각 8 · V6a) · 작업 폴더들의 완료 요약 · `measurement-log`.
+
+## 10. 9절 뒤에 바뀐 것 (11-28 17:36)
+
+- 9절 "QA 에 들어가기 전에 남은 것"의 2 · 3 은 그 뒤 같은 날 일부 끝났다: 에이전트의 통신 수집(`TRAFFIC_CONTAINERS`)을 세 서버에서 켰고(헬스의 `traffic.enabled` true · 관측 서버가 받기 시작함) 관측 서버에 `LOG_ALERT_PATTERNS`(Claude 관련 넷)을 넣었다(헬스의 `pattern_rules` 4). **남은 것은 로그 무수신의 기준값(`LOG_ALERT_SERVICES`)뿐이다** — 실제 로그 간격을 보고 정한다(`qa.md` R-1).
+- QA 문서는 옛 점검표에 줄을 더하지 않고 새로 짰다: `../qa.md`(149항목 · 옛 158항목과의 대응은 부록 A). 전체에서 남은 작업은 `../remaining-work.md`.
+- 하네스: PR #17 병합 · 사용자가 `deploy.sh` 를 실행해 배포됨(자체 smoke 통과 · 배포본 `core.md` = main). **남은 것**: 새 세션으로 하는 확인(표가 있는 log 에서 막히는지 · 워커의 쓰기) · T07 닫기 · 측정 로그 · NEXT — 구독 주간 한도(12-02 14시에 풀림)로 멈춤. 로컬 커밋 `67211c5`(가지 `docs/close-out-requirement-check-deploy`)는 push 전.
+- 1절의 "push 하지 않음" · 하네스 "배포 전"은 낡은 줄이다(이 절과 9절이 지금의 사실).
