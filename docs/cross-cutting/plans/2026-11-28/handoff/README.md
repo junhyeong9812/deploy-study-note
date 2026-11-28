@@ -91,3 +91,19 @@ Gmail 앱 비밀번호 · GitHub 읽기 토큰 · **Claude 구독 토큰(1년)**
 
 ### 그 뒤에 할 것
 admin 병합 → QA 문서에 줄 더하기(조각 8 · V6a · 방문 기록의 믿는 프록시 · observe 의 DB 연결 60) → **QA 앞에서 멈춤**. 나란히: study-site 통합의 S3 · S4 · 하네스 배포 · 헤더의 "스터디 레퍼런스" 링크 · 옛 Claude 중계(`claude-bridge-relay` · `CLAUDE_BRIDGE_URL`) 걷어내기 · 서버마다 순차 배포(NEXT).
+
+## 9. 병합이 모두 끝났다 (11-28 17:05) — QA 앞에서 멈춤
+
+- **여덟 저장소의 병합되지 않은 가지 0**(메인이 `origin/main..<가지>` 를 전수로 셈). PR 59 · 배포 성공 47: ci-cd #29~#35 · claude #1~#4 · observe #4~#10 · backend #42~#53 · llm #27~#29 · front #51~#59 · alert #6~#9 · admin #2 · #4~#14.
+- admin: 충돌은 워커가 "앞으로의 main"을 병합해 풀었고(테스트 3,584 → 7,883 — 줄어든 것 0), 마지막 가지에 `test(trace)` → `fix(trace)`(새 화면 · 호출처의 진입 10곳을 `inRequestScope` 로 · 재배포 접수에 머리글 둘 · 실행 자리에는 싣지 않음). 워커가 알린 것: (8)의 병합 커밋에 충돌 밖의 테스트 고침 하나(SIGTERM 처리기의 수 1 → 2 — 두 사슬이 하나씩 물린다) · 되돌려도 테스트가 잡지 못하는 진입 하나(`loadOwnerMarkScreen` — 밖에서 볼 것이 없다) · **고치지 않은 것**: 재배포 접수의 결과 줄 · 분석의 진행 줄은 ID 자리에 접수 번호 · 분석 번호를 쓴다(통신 규약 1.2 와 다르다 — NEXT 후보).
+- 끝난 뒤의 확인(메인): 세 서버의 컨테이너에 unhealthy 0 · `https://www.junproject.xyz/` 200(제목 study-note) · `/recent` 200 · `https://admin.junproject.xyz/login` 200(브라우저의 UA 로 — 엣지는 자동화 도구의 UA 를 444 로 끊는다: `curl` 의 기본 UA 로는 "Empty reply"가 정상이다).
+- 주소: 사이트 `https://www.junproject.xyz`(집 포트 11000 → `.9` front) · 어드민 `https://admin.junproject.xyz`(10000 → `.9` admin). `project-deploy-data` 의 표는 이 둘을 옛 프로젝트(local-llm)의 것으로 적고 이 프로젝트를 "미정"이라 적었다 — 낡은 줄이다(그 표는 손대지 않았다). admin 의 `SITE_ORIGIN` · `OWNER_COOKIE_DOMAIN=junproject.xyz` 를 넣음.
+- 엣지의 오류 로그(읽기만): 11-28 15:43 · 16:33 · 16:36 에 "upstream timed out"(집으로의 연결) 세 번 — nginx 다시 만들기 · 잇단 배포의 시간대다. 작업 뒤에도 이어지는지 본다.
+
+### QA 에 들어가기 전에 남은 것
+1. QA 문서(`2026-11-25/qa-checklist.md`)에 줄을 더한다: 조각 8(실제 키로 한 번 — 11-28 에 `path=api` 한 번 확인됨 · 틀린 키로 넘어가는 것 · 크레딧 소진의 실제 꼴) · V6a(Redis 는 다시 만들었다 — 지운 방문이 디스크에서 사라지는지 · 곁 서비스의 FAILED 줄) · 방문 기록의 믿는 프록시(5-6) · observe 의 DB 연결 60(13-9d 의 수를 고친다) · 메일 알림.
+2. 에이전트의 통신 수집 설정(`TRAFFIC_CONTAINERS` · `SERVER_NAME` — 세 서버의 `.env.agent`): 아직 넣지 않았다 — 통신 지도에 수치가 나오려면 필요하다(헬스에 `disabled_reason: no_containers`).
+3. observe 의 로그 알림 설정(`LOG_ALERT_SERVICES` · `LOG_ALERT_PATTERNS`): 넣지 않았다(비면 판정하지 않는다 — QA 0-10a 의 순서대로).
+4. 옛 Claude 중계(`claude-bridge-relay` · backend 의 `CLAUDE_BRIDGE_URL`)를 걷어낼지.
+5. `.9` · `.158` 의 실제 재부팅 확인(운영이 끊긴다 — 사용자가 고르는 때에).
+6. 닫기 전 요구 대조 표(조각 8 · V6a) · 작업 폴더들의 완료 요약 · `measurement-log`.
