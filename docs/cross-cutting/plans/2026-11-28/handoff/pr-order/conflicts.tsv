@@ -1,0 +1,49 @@
+저장소	가지 A	가지 B	파일	성격
+front	feat/content-history	feat/visit-tracking (이후 사슬 전부)	README.md	같은 줄(라우트 줄을 둘 다 고침) + 같은 자리에 절을 더함 — 둘 다 살린다
+front	feat/content-history	feat/request-id-through (이후 caller-header)	src/app/wiki/[...slug]/page.tsx	import 목록(같은 두 줄) — 합친다: BackendError·backendGet·DocData·TreeData + serverRequestId + isAnswerDocPath·openableDoc. newRequestId import 는 뺀다(66행의 호출도 고친다)
+front	feat/traffic-access-log	feat/visit-tracking (이후 사슬 전부)	README.md	같은 자리(라우트 줄 위에 접속 기록 절 3줄을 더함 × 라우트 줄을 고침) — 둘 다
+front	feat/traffic-access-log	feat/content-history	README.md	같은 자리(위와 같은 줄) — 둘 다
+backend	fix/hidden-docs-read (PR #42)	feat/study-quiz-progress	src/main/kotlin/xyz/junproject/backend/shared/infra/GitRepository.kt	같은 함수 readFileAt 를 둘 다 다시 씀 — 사슬 쪽 꼴(execute·NOT_FOUND_ANSWERS)에 "$sha^{commit}:$path" 만 넣는다(사슬 쪽을 그대로 고르면 수정이 조용히 되돌려진다)
+backend	fix/hidden-docs-read (PR #42)	feat/content-history (이후 사슬 전부)	src/test/kotlin/xyz/junproject/backend/shared/infra/GitRepositoryReadAtObjectTest.kt	둘 다 새로 만든 파일(add/add — 10줄 다름: 생성자 꼴) — 사슬 쪽
+backend	fix/hidden-docs-read (PR #42)	feat/owner-mark (이후 사슬 전부)	src/test/kotlin/xyz/junproject/backend/content/api/HiddenDocumentPathTest.kt	둘 다 새로 만든 파일(add/add — owner-mark 가 주인 쿠키·chat 인자 수를 고침) — 사슬 쪽
+backend	feat/redis-persistence	feat/content-history (이후 사슬 전부)	README.md	같은 자리에 절을 더함 — 둘 다
+backend	feat/redis-persistence	feat/practice-hidden	README.md	같은 자리에 절을 더함 — 둘 다
+observe	origin/main (visit-tracking 병합분)	feat/log-alerts	src/main/kotlin/xyz/junproject/observe/ObserveConfiguration.kt	import 목록 + 같은 줄(collectorHealth 빈의 인자·생성 호출) — 둘 다(visits = … , logAlerts = …)
+observe	origin/main (visit-tracking 병합분)	feat/log-alerts	src/main/kotlin/xyz/junproject/observe/collect/CollectorHealth.kt	같은 줄(생성자 인자·KDoc·report 의 끝) — 코드 합치기: visits 칸과 log_alerts 칸을 차례로 덧붙인다
+observe	origin/main (visit-tracking 병합분)	feat/log-alerts	src/main/resources/application.yml	설정 파일의 같은 자리 — 둘 다(visits: 와 log-alerts:)
+observe	origin/main (visit-tracking 병합분)	feat/traffic-collect (이후 사슬 전부)	.env.example	같은 자리에 절을 더함 — 둘 다
+observe	origin/main (visit-tracking 병합분)	feat/traffic-collect (이후 사슬 전부)	README.md	같은 자리 — 둘 다
+observe	origin/main (visit-tracking 병합분)	feat/traffic-collect (이후 사슬 전부)	src/main/kotlin/xyz/junproject/observe/ObserveConfiguration.kt	import 목록 + 같은 자리에 빈(visitStore… × trafficStore…) + collectorHealth 의 같은 줄 — 둘 다
+observe	origin/main (visit-tracking 병합분)	feat/traffic-collect (이후 사슬 전부)	src/main/kotlin/xyz/junproject/observe/collect/CollectorHealth.kt	같은 줄 — 구조가 갈린다: traffic 쪽은 METRIC_READER→SECTION_READER · sections 목록으로 고쳐 썼고 main 쪽은 withVisits 를 덧붙였다(UNDEFINED_TABLE 상수 · SQLException import 는 main 쪽 것). 손으로 합친다
+observe	origin/main (visit-tracking 병합분)	feat/traffic-collect (이후 사슬 전부)	src/main/resources/application.yml	설정 파일의 같은 자리 — 둘 다(visits: 와 traffic:)
+observe	feat/log-alerts (·log-pattern-alerts)	feat/traffic-collect (이후 사슬 전부)	src/main/kotlin/xyz/junproject/observe/ObserveConfiguration.kt	import 목록 + collectorHealth 의 같은 줄 — 둘 다
+observe	feat/log-alerts (·log-pattern-alerts)	feat/traffic-collect (이후 사슬 전부)	src/main/kotlin/xyz/junproject/observe/ObserveSchedule.kt	import 목록 + 생성자 인자의 같은 자리 — 둘 다
+observe	feat/log-alerts (·log-pattern-alerts)	feat/traffic-collect (이후 사슬 전부)	src/main/kotlin/xyz/junproject/observe/collect/CollectorHealth.kt	같은 줄(위와 같은 자리 — 세 칸 visits·log_alerts·traffic 이 한 곳에서 만난다)
+observe	feat/log-alerts (·log-pattern-alerts)	feat/traffic-collect (이후 사슬 전부)	src/main/resources/application.yml	설정 파일의 같은 자리 — 둘 다
+observe	feat/log-alerts (·log-pattern-alerts)	feat/dependency-components (이후 caller-header)	README.md	헬스 칸 표의 같은 자리(log_alerts 줄 × components 줄) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/version-redeploy (PR #2 — GitHub 도 CONFLICTING)	src/features/admin-shell/ui/admin-screens.ts	같은 줄(AdminScreenKey 한 줄짜리 합집합) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/version-redeploy (PR #2)	src/app/screen-data-imports.test.ts	같은 줄(SCREEN_FEATURES 한 줄 목록 + 경로 표의 같은 자리) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/version-redeploy (PR #2)	src/features/auth/lib/auth-boundary.test.ts	경로 목록의 같은 자리 — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/claude-usage (이후 사슬 전부)	.env.example	같은 줄("선택 키" 한 줄) + 같은 자리에 절 — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/claude-usage (이후 사슬 전부)	README.md	같은 줄(첫 문단·화면 목록·선택 env 줄) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/claude-usage (이후 사슬 전부)	docker-compose.yml	설정 파일의 같은 자리(environment 끝 — SITE_ORIGIN × CLAUDE_RUNNER_*·OWNER_COOKIE_*) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/claude-usage (이후 사슬 전부)	src/shared/config/server-config.ts	같은 자리(형 선언의 칸 + 읽는 줄) — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/incident-evidence	README.md · admin-screens.ts · screen-data-imports.test.ts · auth-boundary.test.ts	한 줄 목록의 같은 줄 — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/traffic-map-trace	README.md · admin-screens.ts · screen-data-imports.test.ts · auth-boundary.test.ts	한 줄 목록의 같은 줄 — 둘 다
+admin	원격 main (visit-screen 병합분 7a77b54)	feat/dependency-lines (이후 사슬 전부)	.env.example · src/shared/config/server-config.ts	같은 줄("선택 키") · 같은 자리(siteOrigin × llmUrl) — 둘 다
+admin	feat/incident-evidence	feat/version-redeploy · feat/claude-usage	admin-screens.ts · screen-data-imports.test.ts · auth-boundary.test.ts	한 줄 목록의 같은 줄 — feat/incident-analysis 안의 병합 커밋 0a85c68 이 이미 풀어 두었다(둘 다 남김)
+admin	feat/incident-evidence	feat/traffic-map-trace (이후 사슬 전부)	README.md · admin-screens.ts · screen-data-imports.test.ts · auth-boundary.test.ts	한 줄 목록의 같은 줄 — 둘 다
+admin	feat/version-redeploy (이후 사슬 전부)	feat/traffic-map-trace (이후 사슬 전부)	admin-screens.ts · screen-data-imports.test.ts · auth-boundary.test.ts	한 줄 목록의 같은 줄 — 둘 다
+admin	feat/claude-usage (이후 사슬 전부)	feat/dependency-lines (이후 사슬 전부)	.env.example	같은 줄("선택 키") — 둘 다
+admin	feat/claude-usage (이후 사슬 전부)	feat/dependency-lines (이후 사슬 전부)	README.md	같은 줄(선택 env 설명 · 화면 목록) — 둘 다
+admin	feat/claude-usage (이후 사슬 전부)	feat/dependency-lines (이후 사슬 전부)	scripts/check-client-bundle.sh	같은 줄(VALUE_NAMES 한 줄 목록) — 이름을 모두 넣는다
+admin	feat/claude-usage (이후 사슬 전부)	feat/dependency-lines (이후 사슬 전부)	src/shared/config/server-config.ts	같은 자리(칸 선언 + 읽는 줄 — claudeRunner*·ownerCookie* × llmUrl) — 둘 다
+admin	feat/incident-analysis (이후 사슬 전부)	feat/traffic-map-trace (이후 사슬 전부)	deploy/nginx/nginx.conf	설정 파일의 같은 자리(location = /api/incidents/analysis × location = /api/traffic/stream) — location 둘 다
+admin	feat/incident-analysis (이후 사슬 전부)	feat/traffic-map-trace (이후 사슬 전부)	README.md	같은 자리 — 둘 다
+admin	feat/traffic-access-log	다른 모든 가지 · origin/main	(없음)	충돌 없음 — nginx.conf·docker-compose.yml 을 고치지만 자동으로 합쳐진다
+llm	feat/dependency-components	feat/traffic-access-log	(없음)	충돌 없음
+alert	(한 줄 사슬)	origin/main	(없음)	충돌 없음
+ci-cd	(한 줄 사슬)	origin/main	(없음)	충돌 없음
+backend	feat/traffic-access-log · feat/practice-hidden	나머지 가지	(없음)	충돌 없음(practice-hidden × caller-header 사슬 포함)
+observe	feat/traffic-access-log	origin/main · 두 사슬	(없음)	충돌 없음
+observe	두 사슬	(서로)	src/main/kotlin/xyz/junproject/observe/threshold/AlertSender.kt · metric/MetricHealth.kt · .env.example	둘 다 고치지만 자동으로 합쳐진다(AlertSender: log 쪽은 AlertDispatcher 의 KDoc 2줄 · traffic 쪽은 HttpAlertSender 의 머리글) — 메인이 적은 "머리글 충돌"은 merge-tree 로는 나오지 않았다

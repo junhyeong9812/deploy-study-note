@@ -1,0 +1,58 @@
+# 인계 — 2026-11-28 12시에 멈춘 자리 (다음: 12-02 수요일)
+
+> 사용자의 말(11-28): "QA까지 마무리 오래걸려? 조직 api는 이제 거의 다 썻으니 그리고 마무리도 해볼래? 다음주 수요일에 이어서 해야겠네"
+> 이 글만 읽고 이어 갈 수 있게 적는다. 세부는 각 작업 폴더의 `log.md` 가 정본이다.
+
+## 1. 지금의 상태 (한눈에)
+
+| 일 | 상태 | 어디에 있나 | 다음에 할 것 |
+|---|---|---|---|
+| 배포 시스템 ④~⑬ 의 로컬 구현 · 리뷰 | 끝(로컬 커밋 · **push 하지 않음**) | 서비스 저장소 여덟의 로컬 브랜치 약 55개(쌓임의 나무 = `pr-order/pr-order.md`) | PR 순서를 사용자와 정함 → push · PR · 병합 → 서버의 손작업 → **QA 앞에서 멈춤** |
+| 조각 8 — Claude 질문을 API 키로 먼저 | 구현 · 듀얼 리뷰 루프 2 닫음 · 커밋 | `study-note-deploy-system-claude` 의 `feat/api-key-first`(`1976e4c`) | 닫기 전 요구 대조 표 · QA 줄(실제 키로 한 번 · 틀린 키로 넘어가는 것 · 크레딧 소진의 실제 꼴) |
+| V6a — Redis 디스크 저장 | 구현 · 리뷰 · 반영 둘 · 닫음 · 커밋 | `study-note-deploy-system-backend` 의 `feat/redis-persistence`(`22e29e2`) | 요구 대조 표 · QA 줄(서버에서 Redis 다시 만들기 — README 의 네 단계) |
+| 하네스 — 닫기 전 요구 대조 | task 01~06 커밋(테스트 569) · **배포 전** | `agent-discipline/harness` 의 `feat/close-out-requirement-check`(`3564bb4`) | 사용자에게 바뀐 규칙을 보이고 → push · PR · `deploy.sh` → 새 세션 smoke |
+| 레퍼런스 허브 | **공개됨** | <https://junhyeong9812.github.io/design-reference-hub/> · 저장소 `junhyeong9812/design-reference-hub`(`0a2b39e`) · 원본 `/home/jun/project/hobby/design-reference-hub` | 사이트 헤더의 "스터디 레퍼런스" 링크(front · 작은 PR) · Pages 주소로의 브라우저 확인 · 작은 원 아이콘 안의 글자 넘침 |
+| study-site → study-note | 243 가운데 **240** 생성(누적 $49.05) · **study-note 에는 아직 넣지 않음** | `/home/jun/project/study-site-import-work/pipeline/`(스크립트 · `run/out/playground` 240 주제 · `run/state`) | 아래 3절 |
+
+## 2. 배포까지의 차례 (QA 앞까지)
+
+1. **PR 순서를 정한다** — `pr-order/pr-order.md`(읽기 전용 조사의 밑감 — 합친 뒤의 빌드 · 테스트는 돌리지 않았다) · `pr-order/conflicts.tsv`(충돌 21파일 · 41줄).
+   - 알아 둘 것: 앞선 병합은 모두 **병합 커밋**이다 — 이번에도 병합 커밋으로(스쿼시를 한 번이라도 쓰면 그 위의 가지가 다시 겹친다) · admin 의 로컬 `origin/main` 이 낡았다(fetch 부터 · PR #2 는 GitHub 에서 `CONFLICTING`) · claude 저장소는 원격이 없다 · backend 의 `study-quiz-progress` 는 서버에 `STUDY_DB_*` 가 없으면 compose 가 실패한다.
+   - 손으로 코드를 합쳐야 하는 것 넷: observe `CollectorHealth.kt` · `ObserveConfiguration.kt` · `ObserveSchedule.kt` · backend `GitRepository.kt`(사슬 쪽을 그대로 고르면 PR #42 의 수정이 조용히 되돌려진다).
+   - 합친 뒤 고쳐야 하는 것: front `wiki/[...slug]/page.tsx:66` 의 `newRequestId()` · `api/history/doc/route.ts` · `recent/page.tsx` · admin `redeploy-accept-client.ts:102`(caller · request-id) · `claude-runner-client.ts`(`ourService:false`) · 진입 16곳의 `inRequestScope` · 진입을 늘어놓는 테스트 둘.
+2. **사용자에게 물을 것**(조사가 낸 열 — 추려서): backend PR #42 를 먼저 병합하나 · admin 의 PR 을 기능마다 12개로 끊나 사슬 끝 넷으로 묶나 · 충돌은 가지에 main 을 병합해 푼다(권함) · 합친 뒤의 고침을 어디에 싣나 · claude 저장소의 이름 · 공개 여부 · ci-cd 를 서버에 올리는 때 · 병합의 간격(병합마다 배포가 돈다 — backend 12 · admin 12 · front 9) · 서버에 `STUDY_DB_*` · `MONITOR_CLAUDE_RUNNER_URL` 이 있는가.
+3. 물결(조사의 표): 0 준비 → 1 기반(ci-cd 전부 · `traffic-access-log` 여섯 · backend #42 · observe 로그 알림) → 2 backend 기능 · 실행 자리 → 3 추적 ID · 의존 · 호출자 → 4 front → 5 admin.
+4. **서버에서 사용자가 할 것**: ci-cd 마스터 · 에이전트를 손으로 올림(그래야 admin PR #2) · Redis 다시 만들기(채팅 이력을 한 번 잃는다) · 비밀값(DB · `CLAUDE_RUNNER_API_KEY` · 구독 토큰 · 알림).
+5. 마감에 남은 것: 작업 폴더들의 완료 요약 · 문서의 불일치 아홉 · `measurement-log` · QA 문서(`2026-11-25/qa-checklist.md`)에 조각 8 · V6a 의 줄.
+
+## 3. study-site → study-note (명세: `study-note/docs/plans/2026-11-27/study-site-import/`)
+
+- 끝난 것: 대상 243(없음 93 + 없음 후보 132 + CSE 18 새로) · 실제 배치로 240 생성 · 실행 예제 37은 격리해 돌림 · 스크립트의 리뷰(듀얼 1패스 + 재점검 + 반영 둘) 닫음 · 테스트 149.
+- **남은 실패 셋은 검사기 P 의 거짓 양성**(`java/template-engine` · `python/jinja2` · `rust/http-reqwest` — 본문이 템플릿 문법 `{{ … }}` 을 설명한다): `check.py` 의 P 를 "스크립트가 쓰는 자리표시의 이름"으로 좁히고, 저장된 원문(`run/state/raw/`)으로 다시 조립한다(다시 부르지 않는다 — 다시 조립하는 길 `--reassemble` 은 아직 없다: 만들어야 한다).
+- 그다음: `check.py --out-dir run/out --state-dir run/state --targets targets.tsv` 로 **세 수의 대조**(243) → 갈래마다 다섯의 표본 읽기 + 독립 검증(표본 40) → `generate.py … --write-readme` → **S3**: study-note 의 따로 된 작업 트리에 `playground/**` · `playground/_source/`(원본 JSON 88 — `/home/jun/project/use-css/data/` 에만 있다) · 갈래 표 · 폴더 구조 · index → 갈래마다 로컬 커밋 → **S4**: 사용자 확인 뒤 가장 작은 갈래부터 push · 색인 확인.
+- 다시 돌리는 법: `cd /home/jun/project/study-site-import-work/pipeline` → `env -u ANTHROPIC_AUTH_TOKEN -u CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY="$(cat ~/.config/study-note-deploy/anthropic-api-key)" python3 generate.py --targets targets.tsv --model claude-opus-5-5 --batch --max-cost 60 --out-dir run/out --state-dir run/state …`(상한은 `usage.tsv` 의 누적 — 지금 $49.05).
+- 뒤로: 나머지 약 1,300 항목(있음 · 일부 — 견적 Opus 배치 약 $270) · 프론트의 실습 화면에 CSS/JS 미리보기(⑭).
+
+## 4. 돈 — API 크레딧(11월분 $200)
+
+- 쓴 합 **약 $178**(작업마다의 수는 각 `log.md`) · 남은 약 $22. 키: `~/.config/study-note-deploy/anthropic-api-key`(0600 · 값은 어디에도 옮기지 않는다 · 사용자가 "쓰고 바로 버릴" 키라고 했다 — 다 쓰면 Console 에서 폐기).
+- 병렬의 규칙: $120 을 넘었으므로 동시에 둘.
+
+## 5. 임시 자리에만 있던 것 — 옮겨 둔 곳
+
+| 무엇 | 옮긴 곳 |
+|---|---|
+| study-site 의 스크립트 · 생성물 · 실행 기록 · 조사 보고 | `/home/jun/project/study-site-import-work/`(28MB · git 저장소 아님) |
+| PR 순서의 조사 | 이 폴더 `pr-order/` |
+| 도우미 스크립트(codex 분리 실행 · 테스트 실행) | 이 폴더 `scripts/` |
+| 하네스 작업 폴더의 질문 기록(훅이 쓴 것 · 추적 안 됨) | 이 폴더 `harness-closeout-decisions.md` |
+
+- 코드는 모두 각 저장소의 **로컬 브랜치에 커밋**되어 있다(임시 작업 트리 `/tmp/claude-1000/…/scratchpad/wt/*` 의 커밋되지 않은 변경 0 — 11-28 12:10 확인: 남은 것은 `node_modules` 뿐). 작업 트리의 폴더가 사라져도 브랜치는 남는다 — 사라졌으면 `git worktree prune` 뒤 다시 만든다.
+- 임시 자리에만 남은 것(없어져도 되는 것): 리뷰어의 재현 스크립트 · 화면 그림 · 고장 내기의 사본.
+
+## 6. 이번에 겪은 것 — 다음에 조심할 것
+
+- **새 작업 폴더를 열면 진행 중이던 다른 작업의 게이트가 닫힌다**(하네스 NEXT N14). 그때 `set-state.sh` 를 메인이 실행하면 권한 판정이 거부한다 — 사용자가 `!` 로 직접 실행해야 한다(까닭과 함께 먼저 보인다). 새 작업 폴더는 앞 작업의 커밋이 끝난 뒤에 연다.
+- codex 는 샌드박스 오류(`bwrap: loopback`)로 파일을 열지 못한다 — 명세 · 차이 · 파일 전문을 입력에 붙여 준다(`scripts/detached-codex.sh`).
+- 화면 없는 세션(`claude -p`)의 마지막 답은 깨움 한 번으로 덮일 수 있다(Redis 둘째 반영의 보고를 잃었다) — 워커에게 보고를 파일로도 쓰게 한다.
+- 공개 범위의 독립 검증은 세 번이 필요했다(로고 · 연락처 · 고지) — 눈 판정이 아니라 규칙과 빌드의 검사로 닫은 뒤에야 줄었다.
