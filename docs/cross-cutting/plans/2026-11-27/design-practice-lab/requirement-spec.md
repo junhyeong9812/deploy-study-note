@@ -166,6 +166,27 @@ API 과금의 개발 몫 **$100**(사용자 — 나머지 $100 은 12월의 서�
 
 **설정의 표면(테스트가 러너를 띄울 때 쓴다)**: `RUNNER_ADDR`(듣는 주소 · 필수) · `RUNNER_SECRET`(필수 — 없으면 뜨지 않는다) · `RUNNER_SETTINGS_SECRET` · `RUNNER_DOCKER_SOCKET`(기본 `/var/run/docker.sock`) · `RUNNER_CONTAINER_RUNTIME`(비면 기본) · `RUNNER_IMAGE_PYTHON`(기본 `runner-python:1`) · `RUNNER_DAILY_LIMIT` · `RUNNER_STATE_DIR`(하루 수의 기록). 저장소의 꼴: `cmd/runner`(실행 파일) · `images/python/Dockerfile` · `blackbox/`(HTTP 로만 보는 테스트 — 실행 파일과 이미지를 스스로 만들어 띄운다).
 
+## 16. P1-3 리뷰 1차의 반영 (12-01 21:08 — Opus 실행(재현 넷 · 막힌 공격 스물쯤) ∥ codex 읽기(12). 앞 절과 어긋나면 이 절이 우선)
+
+리뷰의 결론: 격리는 버틴다 · 제출 코드가 `passed` 를 거짓으로 얻는 길은 찾지 못했다(§15 의 한계 밖에서). 고칠 것은 운영 · 계약 쪽이다.
+
+**지금 고친다**
+- **끊긴 까닭을 가른다**(Opus 1 · codex 12): 러너가 내려가는 중(SIGTERM)이라 끊긴 실행은 503 `runner_error`(`reason: shutting_down`)의 JSON 을 쓴다(지금은 200 과 빈 몸). 클라이언트가 끊은 것만 응답 없이 끝낸다. 몸을 읽다 실패하면 400 `invalid_input`(`reason: bad_body`)이고 접속 줄의 상태가 실제와 같다.
+- **뜰 때의 검사**(Opus 2 · codex 2): 상태 폴더에 쓸 수 없으면 뜨지 않는다 · 상태 폴더에 **잠금 파일**을 잡아 같은 폴더를 쓰는 둘째 러너는 뜨지 않는다(러너는 하나만 돈다 — 하루 수 · 바쁨의 전제). README 에 폴더를 만들고 소유를 맞추는 걸음.
+- **헬스가 거짓 정상을 말하지 않는다**(Opus 4 · codex 6 · 10): 엔진에 닿지 못하거나 이미지가 없으면 `/health` 는 **503** 과 `status: "degraded"` · `engine_reachable` · `image_present`. 정상이면 200 `ok`. `own_containers`(지금 엔진에 있는 자기 표지의 컨테이너 수 — 다시 뜬 뒤의 고아도 보인다)를 싣는다.
+- **teardown 의 실패**(Opus 3): pytest 는 본문이 끝난 테스트의 fixture 정리가 실패하면 같은 이름의 항목을 하나 더 쓴다(`<error message="failed on teardown …">`). 같은 이름이 둘이고 **그 하나가 이 꼴의 teardown 오류일 때만** 하나로 합친다(결과는 `error` — 통과가 아니다). 그 밖의 중복은 지금처럼 `incomplete`(`duplicate_tests`).
+- **거절 목록**: `__pycache__/`(어느 깊이든) · `*.pyc` · `*.pyo` 를 더한다(지금은 UTF-8 검사에 우연히 걸린다).
+- **baseline 에 `expected_tests: null`** 도 "준 것"이다 → 422(codex 8).
+- **최근 한 시간**은 자정을 넘어도 맞다(어제 파일의 끝부분을 함께 읽는다 — codex 9).
+- **엔진이 탈 났을 때**(codex 3 · 4 · 7 · 읽어서만 — 고장을 끼워 넣는 가짜 엔진으로 테스트를 먼저 쓴다): 볼륨 만들기의 응답을 잃어도 정해 둔 이름의 볼륨을 지운다 · 테스트가 끝난 뒤 결과를 꺼내다 기한이 지나면 `runner_error` 가 아니라 `timeout` · 출력 스트림이 틀 중간에서 끊기면 `runner_error`(조용히 정상으로 넘기지 않는다) · 지우기가 세 번 실패하면 `leaked_containers` 가 늘고 ERROR 줄이 나온다(P1-2 에서 코드로만 본 것).
+
+**기각**
+- codex 1(빌드가 안 된다): 리뷰 입력에서 메인이 표준 라이브러리 이름의 파일(308줄)을 뺐다 — 저장소는 빌드된다(메인의 재실행).
+- codex 11(듣는 주소가 LAN 인지 검사): 컨테이너 안에서는 모든 주소로 듣고 **compose 가 LAN 주소에만 내보낸다**(다른 서비스와 같은 꼴). README 에 "맨 실행 파일로 띄울 때는 `RUNNER_ADDR` 을 LAN · 루프백 주소로"를 적는다.
+- codex 5(exec 의 출력에 Docker 의 로그 상한이 걸리지 않는다): exec 의 출력은 로그 파일에 쌓이지 않고 러너는 끝부분만 쥔다(Opus 가 끝없는 출력으로 확인 — `timeout` · 64KiB) → 디스크 · 메모리는 묶여 있다. **후보**: 출력이 정한 양을 넘으면 기한 전에 끊기.
+
+**후보**: base64 안의 줄바꿈을 받는다 · JSON 의 같은 키 두 번(뒤의 값) · 잘린 출력 끝의 U+FFFD · `/proc` · `/sys` 로 보이는 호스트의 CPU 수 · 메모리 · 제품명(기본 Docker 의 수준 — gVisor 에서 줄어든다) · 출력을 쥔 자식 프로세스(runc 에서는 재현되지 않음 — gVisor 에서 다시 본다).
+
 ## 자율성
 - **auto**(앞선 묶음과 같게 — 사용자가 바꾸라 하면 바꾼다).
 
