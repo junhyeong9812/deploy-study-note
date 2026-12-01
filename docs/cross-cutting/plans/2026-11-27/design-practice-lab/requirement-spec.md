@@ -220,6 +220,67 @@ API 과금의 개발 몫 **$100**(사용자 — 나머지 $100 은 12월의 서�
 
 **재점검**: 이 절의 작은 변경에만 한 번(Opus 실행 ∥ codex) — 거기서 새 결함이 나오면 고치지 않고 사용자에게 알린다.
 
+## 19. P3 착수 — backend 의 실습 경로 (12-02 02:52)
+
+사용자(12-02): "다음 진행하자" · 제출의 방식을 묻자(접수 후 조회 / 한 요청으로 기다림): "연결 끊기는건 네트워크 문제라 어떻게 안되잖아? 우선 지금 구현에 신경쓰자" → **한 요청으로 기다린다**(가장 단순한 꼴). 기록은 어차피 남으므로 지난 제출을 다시 여는 길(§7)이 끊긴 응답의 결과도 보여 준다 — 그것을 위한 장치를 따로 두지 않는다. 사전 탐색(Sonnet · API $0.48 · 읽기만)의 사실은 log.
+
+### 실코드에서 본 것 (설계의 전제)
+- 글 저장소의 **폴더 목록을 특정 판에서 얻는 길이 없다**(`allMarkdown` 은 지금 작업 트리의 md 뿐 · 실습 폴더는 숨김으로 빠진다). `readFileAt`(`GitRepository.kt:217`)은 확장자를 보지 않지만 **줄 단위로 읽어 바이트가 보존되지 않고 크기 상한이 없다**. → 실습용 읽기를 따로 더한다(아래).
+- 실습 폴더의 숨김(`PathGuard.isPracticePath` — 둘째 이후 조각이 `practice`)은 글 읽기 길 전부에 걸려 있다(P3a) — **그대로 둔다**.
+- 주인 판정은 `OwnerJudge.judge(requestId, request).owner` — 다른 검증보다 먼저 · 아니면 403 `owner_only`(`ChatController.kt:197`).
+- 진행 기록 DB 는 `ProgressStore.SCHEMA`(`CREATE TABLE IF NOT EXISTS` 의 목록 · advisory lock) — 마이그레이션 도구는 없다. 순수 JDBC. 실제 DB 테스트는 `@Tag("engine")`(`scripts/engine-test.sh`).
+- 다른 서버를 부르는 선례 = `ClaudeRunnerClient`(설정이 비면 부르지 않고 값으로 거절 · 절대 마감 · 결과를 값으로 · 몸은 길이를 실어 · 가짜 서버는 JDK `HttpServer`).
+
+### 계약
+**길**(모두 `/api/practice` 아래 · 응답은 지금의 봉투 `Envelope`)
+| 길 | 누구 | 무엇 |
+|---|---|---|
+| `GET /api/practice/problems?topic=<주제 폴더>` | 누구나 | 그 주제의 문제 목록(경로 · `title` · `language` · `kind` · `time_limit_seconds`) — 없으면 빈 목록 |
+| `GET /api/practice/problem?path=<문제 폴더>` | 누구나 | `problem.md` 의 글 · `practice.json` 의 칸 · `starter/` 의 파일들(경로 · 내용) · 읽은 판(sha). **주인이면** `tests/` 의 파일들도. `solution/` 은 싣지 않는다 |
+| `GET /api/practice/solution?path=` | 주인 · **그 문제에 제출이 하나라도 있을 때** | `solution/` 의 파일들 — 제출이 없으면 409 `no_submission` |
+| `POST /api/practice/submissions` | 주인 | 몸 `{path, files:[{path, content}]}`(글자 — UTF-8) → 러너에 돌리고 기록 → 결과 |
+| `GET /api/practice/submissions?path=` | 주인 | 그 문제의 제출 목록(최근 것부터 · 파일 내용 없이 — 번호 · 시각 · 결과 · 통과/전체 수 · 걸린 시간) |
+| `GET /api/practice/submissions/{id}` | 주인 | 한 제출의 전부(제출한 파일 · 테스트마다의 결과 · 출력의 끝부분 · 판) |
+
+**주인 판정이 먼저**: 주인의 길은 다른 검증보다 먼저 `OwnerJudge` — 아니면 403 `owner_only`(몸을 읽기 전에 · 문제가 있는지조차 알려 주지 않는다). 누구나의 길은 주인 여부에 따라 `tests` 를 싣는 것만 다르다.
+
+**경로의 검사**(누구나의 길 포함 — 422 `invalid_path`): 문제 폴더 = `<조각>/…/practice/<두 자리 번호>-<이름>` 꼴 · 조각은 `[A-Za-z0-9._-]` · `.` 으로 시작하지 않음 · `..` · 빈 조각 · 절대 경로 · `.git` 없음 · 길이 400자까지. 꼴이 맞아도 그 판에 없으면 404 `problem_not_found`. **글 저장소의 문제 폴더 밖은 어떤 길로도 읽지 않는다.**
+
+**판(sha)**: 요청마다 지금 색인된 판을 **한 번** 읽고 그 요청의 모든 읽기를 그 판으로 한다(퀴즈의 꼴). 응답과 기록에 그 판을 싣는다.
+
+**실습용 읽기**(새 포트 `PracticeSourcePort` · 구현은 `GitRepository`): 특정 판의 폴더 아래 파일 목록(`git ls-tree -r -z` — 일반 파일만 · 심볼릭 링크 · 서브모듈은 문제를 "틀린 꼴"로 만든다) · 파일의 **바이트를 그대로**(`git cat-file` 류 — 줄바꿈 · 끝 개행을 바꾸지 않는다) · 상한(파일 256KB · 문제 하나에 200개 · 합 2MB — 넘으면 "틀린 꼴") · git 호출마다 기한 5초. 인자는 옵션으로 읽히지 않게(`--` · 판은 `^{commit}`).
+
+**문제의 꼴**(§10 과 같은 눈으로 backend 도 본다 — 검사기가 병합 전에 잡지만 backend 는 믿지 않는다): `problem.md` · `practice.json`(칸 · 값의 범위 · 모르는 칸 · `language` 는 지금 `python` 만 받는다 — 그 밖은 목록에는 보이되 제출은 422 `language_not_supported`) · `starter/` · `tests/` 가 있고 UTF-8 이다. 틀리면 그 문제는 목록에서 빠지고(로그에 까닭 한 줄) 직접 열면 422 `problem_invalid`.
+
+**제출**
+1. 주인 판정 → 몸의 상한(4MB — nginx 와 앱 양쪽) → 경로 · 문제의 꼴 → 제출 파일의 검사(§14 와 같은 수 · 크기 · 경로 — 러너가 다시 보지만 backend 가 먼저 422 `invalid_submission` 과 까닭).
+2. **기대 목록**: (문제 경로 · 판)의 기대 목록이 저장돼 있지 않으면 그 판의 `solution/` + `tests/` 로 러너의 `baseline` 을 한 번 돌려 저장한다(`practice_baseline`). baseline 이 `passed` 가 아니면 그 문제는 깨진 것 — 제출을 채점하지 않고 502 `problem_broken`(주인의 실패가 아니다 · 로그에 러너의 상태). 문제에 `solution/` 이 없으면 422 `problem_invalid`.
+3. **채점**: 그 판의 `tests/` 와 저장된 기대 목록으로 러너의 `judge`. `tests` · `expected_tests` 는 **요청에서 오지 않는다** — 글 저장소와 저장된 baseline 에서만.
+4. **기록**(`practice_submission`): 러너가 **판정을 낸** 실행만 남긴다 — `passed` · `failed` · `incomplete` · `timeout` · `memory_exceeded` · `rejected`. 러너에 닿지 못함 · 바쁨 · 하루 상한 · 러너의 오류는 남기지 않고 그 까닭을 답한다(모름과 실패를 가른다): 503 `runner_unavailable`(설정 없음 · 연결 실패 · 러너의 503) · 429 `runner_busy` · 429 `runner_limit_reached` · 504 `runner_timeout`(backend 가 기다리다 포기 — 이때 러너에서 실행이 끝났는지는 모른다).
+5. 응답 = 기록한 것(번호 · 결과 · 까닭 · 테스트마다 · 출력의 끝부분 · 덮인 경로 · 걸린 시간 · 판). 기록에 실패하면(DB) 결과는 그대로 답하되 `recorded: false`.
+- 기다림: 러너의 요청마다 마감 = 문제의 `time_limit_seconds` + 30초. 한 요청으로 기다린다 — 그래서 **문제의 `time_limit_seconds` 는 45초까지만 받는다**(넘으면 422 `problem_invalid` · 검사기의 300초보다 좁다: 긴 실행이 필요해지면 접수 후 조회로 바꾸는 것이 조건).
+- 러너를 부르는 꼴: `RUNNER_URL` · `RUNNER_SECRET`(비면 부르지 않고 `runner_unavailable`) · 머리글 `X-Runner-Secret` · `X-Request-Id` · `X-Caller-Service: backend`(러너는 우리 서비스다 — 러너의 접속 줄이 `caller` 를 `backend` 로 받는다) · 리다이렉트를 따르지 않는다 · 다시 보내지 않는다.
+
+**기록의 표**(`ProgressStore.SCHEMA` 에 덧붙임 — `IF NOT EXISTS`)
+- `practice_submission`(`submission_id` UUID PK · `problem_path` · `content_sha` · `status` · `reason` · `tests` jsonb · `output` · `output_truncated` · `overwritten_paths` jsonb · `files` jsonb · `duration_ms` · `runtime` · `submitted_at`) — 주인은 한 사람이라 방문자 표에 묶지 않는다(쿠키를 지워도 기록이 남는다).
+- `practice_baseline`(`problem_path` · `content_sha` PK 둘 · `expected_tests` jsonb · `created_at`).
+- **보존**: 문제마다 최근 50개 — 넘는 것은 새 제출을 적을 때 오래된 것부터 지운다(기본으로 정함 — 바꾸기 쉽다).
+
+**설정**: `RUNNER_URL` · `RUNNER_SECRET`(`.env.example` · compose · README) · nginx 의 실습 제출 길에만 몸 4MB.
+
+**그대로인 것**: 글 읽기 길의 실습 숨김 · 퀴즈 · 채팅 · 색인 · 동기화. `DocClassifier` 는 건드리지 않는다.
+
+**뺀 것**: Claude 피드백(P6) · 설계 문제의 구조 비교(P5) · 하루 실행 수를 backend 에서 세기(러너가 센다 · 어드민은 P8) · 여러 언어(P7) · 접수 후 조회(다시 더할 조건: 45초를 넘는 문제).
+
+### P3 의 task (stakes 높음)
+| task | 결과 |
+|---|---|
+| P3-0 | 설계 선검증(codex) — 이 절의 불변식(주인만 · 문제 폴더 밖을 읽지 않는다 · 테스트와 기대 목록은 요청에서 오지 않는다 · 모름과 실패를 가른다) |
+| P3-1 | 테스트(구현을 보지 않는 워커): 가짜 글 저장소(실제 git) · 가짜 러너(JDK `HttpServer`) · 가짜 기록 + 엔진 테스트(실제 PostgreSQL) |
+| P3-2 | 구현 |
+| P3-3 | 듀얼 리뷰 루프 → 반영 → 재점검 |
+| P3-4 | 끝에서 끝: 로컬에서 backend + 진짜 러너 + 실습 가지의 글 저장소로 문제 둘을 제출(모범 답안 `passed` · 시작 코드 `failed`) |
+
 ## 자율성
 - **auto**(앞선 묶음과 같게 — 사용자가 바꾸라 하면 바꾼다).
 
