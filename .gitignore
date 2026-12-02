@@ -25,3 +25,5 @@ __pycache__/
 /fastapi/
 /module-resolution-and-accidental-pass/
 /study-note-deploy-system-admin/
+/study-note-deploy-system-claude/
+/study-note-deploy-system-runner/
