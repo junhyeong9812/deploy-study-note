@@ -25,7 +25,7 @@
   - **진행 상태(끝냄 · 다음 주제)는 에이전트가 정하지 않는다** — 시스템이 퀴즈 · 읽음 기록에서 계산한다.
 - 기본으로 정한 것(조각 1):
   - **경로의 정의**: cs 는 영역 폴더 하나가 경로 하나 — 영역 사이의 차례와 묶음은 커리큘럼 문서(`study-note/docs/plans/2026-09-27/cs-fundamentals-roadmap/curriculum.md` §0.3)의 Part 0 ~ 7 을 backend 의 작은 설정 파일(리소스 `learning-paths.json`)로 옮긴다: Part 0(병행 — math · data-structure · algorithm) · 1(architecture → os → language) · 2(network → security) · 3(database) · 4(distributed → reliability) · 5(software-design → domain-modeling → testing → api-design → web-platform → engineering-practice) · 6(data-engineering → data-analysis) · 7(ai-engineering). 설정에 없는 cs 폴더(옛 컬렉션 foundations · systems · engineering · ops-patterns)는 경로에 넣지 않는다. 영역 안의 차례는 주제 폴더의 이름순(번호).
-  - **주제의 상태**(시스템이 계산 · 저장하지 않는다): `completed` = 지금 판의 퀴즈 질문이 하나 이상이고 질문마다 가장 최근에 채점된 시도(지금 판의 질문에 대한 것)가 "맞음" / `in_progress` = 지금 판의 질문에 대한 시도가 하나라도 있다 / `not_started` / `no_quiz` = 퀴즈가 없는 주제(조각 2 에서 "다 읽음"으로 끝낸다). 옛 판의 질문에 대한 시도는 세지 않는다.
+  - **주제의 상태**(시스템이 계산 · 저장하지 않는다): `completed` = 지금 판의 퀴즈 질문이 하나 이상이고 질문마다 **가장 나중에 낸 시도 가운데 채점된 것**(지금 판의 질문에 대한 것 — 채점한 시각이 아니라 낸 시각의 차례 · 복습 계산과 같다)이 "맞음" / `in_progress` = 지금 판의 질문에 대한 시도가 하나라도 있다 / `not_started` / `no_quiz` = 퀴즈가 없는 주제(조각 2 에서 "다 읽음"으로 끝낸다). 옛 판의 질문에 대한 시도는 세지 않는다.
   - **이어서 공부**: 가장 최근에 시도한 주제가 속한 경로의 첫 미완료 주제. 기록이 없으면 Part 1 의 첫 경로의 첫 주제. 새 상태를 저장하지 않는다(설계의 결정 — 로그인 때의 합치기와 충돌하지 않게).
   - **화면**: 새 쪽 `/learn`(Part 묶음 → 경로 카드: 진행 막대 · "N 가운데 M" · 다음 주제) · 경로를 펼치면 주제 목록과 상태 · 홈에 "이어서 공부" 카드 · 머리띠에 "학습 경로" 링크 · cs 주제 화면에 "경로의 N 번째 · 다음 주제 →" 한 줄.
   - 기록의 주인은 지금처럼 `study_visitor` 쿠키(로그인은 S3). 쿠키가 없으면 진행 0 의 로드맵을 보인다.
@@ -41,7 +41,7 @@
 
 | 불변식 | 지키는 테스트(이름 = 규칙 문장) |
 |---|---|
-| 진행 상태는 저장하지 않고 시도 · 채점에서 계산한다(조각 1 은 DB 에 쓰지 않는다) | backend: 경로의 조회는 기록을 바꾸지 않는다 |
+| 진행 상태는 저장하지 않고 시도 · 채점에서 계산한다(조각 1 의 조회는 시도 · 채점 · 방문자 줄을 만들거나 바꾸지 않는다 — 퀴즈 조회와 같은 식별이 하는 마지막 방문일의 갱신만 있다) · 푼 양이 많아도 끝낸 주제가 덜 세어지지 않는다(시도의 줄 수에 상한을 두어 자르지 않는다) | backend: 경로의 조회는 기록을 바꾸지 않는다 |
 | `completed` 는 지금 판의 모든 질문의 마지막 채점이 "맞음"일 때뿐이다(하나라도 틀림 · 부분 · 채점 안 함 · 안 푼 질문이면 아니다 · 옛 판의 시도는 세지 않는다) | backend: 질문 하나가 틀림이면 completed 가 아니다 외 |
 | 다른 방문자의 기록은 섞이지 않는다 · 쿠키가 없으면 진행 0 이고 방문자를 만들지 않는다 | backend: 쿠키가 없으면 방문자 표가 그대로다 |
 | 경로에는 숨김 글 · 실습 폴더 · 정답 글의 내용이 실리지 않는다(주제의 경로 · 이름 · 수만) | backend: 응답에 글의 본문 칸이 없다 |
@@ -107,7 +107,7 @@ front · backend 의 `origin/main`(front `e5de721` · backend `3c619d5` 이후) 
     "paths": [ { "id": "cs/architecture", "name": "architecture", "topics_total": 22, "topics_completed": 3, "topics_started": 5,
                  "next_topic": { "topic": "cs/architecture/04-…", "name": "04-…" } } ] } ] }
 ```
-- `resume` 은 기록이 없으면 `null`(front 가 Part 1 의 첫 경로의 `next_topic` 을 쓴다). `next_topic` 은 그 경로의 첫 미완료 주제(`completed` 가 아닌 첫 주제 — `no_quiz` 는 조각 1 에서 건너뛴다), 모두 끝났으면 `null`. `topics_started` 는 `in_progress` + `completed`. Part 0 은 `parallel: true`.
+- `resume` 은 경로 안의 주제에 기록이 없거나 뒤따를 미완료 경로가 없으면 `null`(front 는 `progress` 로 문구를 가른다 — `loaded` 면 "이어서 공부", `none` 이면 "처음부터 시작" · 주제는 Part 1 부터의 첫 `next_topic`). `next_topic` 은 그 경로의 첫 미완료 주제(`completed` 가 아닌 첫 주제 — `no_quiz` 는 조각 1 에서 건너뛴다), 모두 끝났으면 `null`. `topics_started` 는 `in_progress` + `completed`. Part 0 은 `parallel: true`.
 
 `GET /api/learning/path?id=cs/network` → `data`:
 ```json
