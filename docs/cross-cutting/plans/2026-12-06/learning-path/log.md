@@ -61,6 +61,10 @@
 | 12-06 18:21 | T3 듀얼 리뷰 2바퀴(재점검 — Opus 실행 18:00:04 ~ 18:20:09 ∥ codex 18:01 읽기만) | **새 높음 · 중간 결함 없음** → 리뷰 루프를 여기서 닫는다(3바퀴째는 돌리지 않음 — 새 실결함이 없다). 반영 넷을 리뷰어가 실행으로 확인. 남은 것 = 테스트의 빈틈 넷(고장 내도 통과) → 테스트만 더하게 함. **알게 된 것(이번 변경 탓 아님 — #61 부터)**: 판의 계산이 막히면 방문자의 `/history`(머리띠가 모든 쪽에서 부른다)가 20초를 기다린 뒤 200 → 후보 |
 | 12-06 18:30 | T3 의 테스트 보강 회수 — `13f8c57`(원시각 18:20:58 ~ 18:26:17 · `src/main` 변경 없음) | 메인의 재실행: **1026 · 실패 0 · 건너뜀 55**(18:29) |
 | 12-06 19:16 | 확인용 서버 둘 종료 · push-scan(front 파일 30 · backend 파일 31 — 걸린 것 0 · 커밋 메시지의 AI 표기 0) → push → **front PR #73**(GitHub 의 생성 시각 19:11) · **backend PR #62**(19:16) — 둘 다 MERGEABLE · 병합은 사용자 확인 뒤(backend 먼저) | |
+| 12-06 19:19 | 사용자: "진행하자"(병합의 물음에) | backend 색인 중 아님(최근 10분 index 0줄) → **backend PR #62 병합(`5ba0fa4`)** → 배포 47637838332 성공 |
+| 12-06 19:24 | T3 운영 확인(front 컨테이너에서 backend 를 직접 — 저장은 하지 않음) | `/api/learning/paths`: 200 · **처음 1,784ms · 두 번째 18ms** · `no-store` · 묶음 10 · 갈래별 cs 20 경로 734 주제 / history 8 경로 **83** / playground 7 경로 **243** / `history/java` 28(모두 reading · 앞 jdk-1.0 · 뒤 java-26 · 99-그-뒤) · `history/spring` 13(뒤 kotlin-and-spring · 99-그-뒤) · `playground/java` 20 · `playground/css` 89(모두 quiz) / `POST /reading` 의 거절: 퀴즈 주제(`cs/os/01-kernel-and-user-mode` — read true · false 둘 다) 409 `quiz_topic` · 경로 밖 · 없는 편 404 · `../x` 422 · text/plain 415 · 방문자 없는 첫 `read:false` 200 `marked_at: null` — 모두 `no-store` · 쿠키 없음 / `/history`(쿠키 없음) none · 11ms / `my-records` 에 `reading_marks: 0` / backend 로그의 ERROR 0 |
+| 12-06 19:24 | **front PR #73 병합(`1aae02c`)** → 배포 47638263309: 접수가 엣지의 504 로 5회 실패(되풀이되는 일 — 후보) → `gh run rerun` → 성공(19:30) | |
+| 12-06 19:31 | T4 운영 확인(실제 브라우저 · 새 방문자 — 실제 backend 와 front 를 처음 맞댐) | `/learn` 1.2초 · 갈래 셋 · 카드 35 / `/learn/history/java` 28줄 "읽기 전" / 편 `history/java/java-8`: 경로 줄 "java 경로의 9 번째 (전체 28) / 다음 주제: java-9 / 경로 보기" · 단추 false → 누름 → true · "다음 편: java-9 →" · 쿠키 `httpOnly · secure · SameSite=Lax` / 머리띠 "java 1/28" / 경로 쪽 "java-8 · 읽음" / 모달 "12-06 (일) · 읽음 1편 · 끝냄: java-8" / 편을 다시 열면 true. **시험 기록은 푸터의 "내 기록 지우기 → 모두 지우기"로 지움**(확인 문구 "읽음 기록 1개를 지웁니다. 되돌릴 수 없습니다." — 앞서 브라우저로 보지 못한 것) → 쿠키 0 · 진행 단추 0 · java-8 "읽기 전". **본 것**: 미리 읽기(`?_rsc=`) 요청 80여 건이 503(쪽 자체의 요청은 모두 정상 — 사이드바 · 목록의 링크 미리 읽기가 한꺼번에 나가 걸리는 기존 후보: 경로 쪽은 링크가 28개라 더 많이 보인다) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -90,8 +94,9 @@
 | T2b | 명세 0 · 재합의 | 진행의 히스토리 조회 API(날짜별 푼 질문 수 · 맞은 수 · 그날 끝낸 주제) | `LearningPathService.history` · `ProgressStore.TOPIC_DAY_ATTEMPTS` · `learning-paths.json` 의 `bundles`(`1a4950c` · `d040b52` → 병합 `98cc543`) · 운영 확인(15:12) | 닫음 |
 | T2c | 명세 0 · 재합의 | 머리띠의 진행 표시(날짜별 막대 + 지금 경로의 진행 수) · 모달(날짜별 기록 / 경로의 단계 · "전체 보기") · 사용자 정보(세션의 표시) | `HeaderLearningProgress.tsx` · `LearningRecordDialog.tsx` · `learningHistory.ts` · `learningShapes.ts` · 중계 `api/learning/history`(`6aef406` · `58815dc` → 병합 `78d70cb`) · 화면 확인(12:44) · 운영 확인(15:25) | 닫음 |
 | T7 | 명세 0 · 재합의 | 로그인 — GitHub + 아이디 · 비밀번호 · 기록을 계정에 합치기 · 머리띠의 사용자 정보에서 | | 열림 |
-| T3 | 명세 0 · Q/A | "다 읽음" 기록(덧붙이기 표) + history · playground 의 경로 | | 열림 |
-| T4 | 명세 0 · Q/A | "다 읽음" 단추 · history · playground 경로의 화면 | | 열림 |
+| T3 | 명세 0 · Q/A · 조각 2 의 계약 · 선검증의 반영 | "다 읽음" 기록(덧붙이기 표) + history · playground 의 경로 — 경로의 일반화 · `kind` · `reading_mark` · `POST /api/learning/reading` · 히스토리의 `read` · `reading_marks` | `LearningPlan` · `LearningPathService`(`markReading` · `usedMarks`) · `LearningController` · `ProgressStore`(`reading_mark`) · `learning-paths.json`(`ce5aa9d` · `c15acd7` · `6e0f437` · `13f8c57` → 병합 `5ba0fa4`) · 운영 확인(19:24) | 닫음 |
+| T3 | 조각 2 의 불변식 표 · 명세 5(record-level) | 덧붙이기만 · 퀴즈 주제는 읽음 불가 · 경로 밖 불가 · 방문자 삭제에 딸려 지워짐 · 거절은 방문자를 만들지 않음 · 상한 | `LearningReadingApiTest` · `LearningReadingBoundaryTest` · `ReadingMarkEngineTest` · `ReadingMarkWriteEngineTest`(엔진 96 — 워커 · 리뷰어의 실행) · 운영: 읽음 1 → 지움 → "읽기 전"(19:31) | 닫음 |
+| T4 | 명세 0 · Q/A · 조각 2 의 계약(T4) | "다 읽음" 단추 · history · playground 경로의 화면 — 세 갈래의 `/learn` · 경로 줄 · 중계 · 머리띠 · 모달 · 푸터 | `ReadingMarkButton.tsx` · `LearningPathsView.tsx` · `PaneReader.tsx` · `api/learning/reading/route.ts` · `SiteFooter.tsx`(`495a527` · `54b2e99` → 병합 `1aae02c`) · 화면 확인(16:35 · 17:25) · 운영 확인(19:31) | 닫음 |
 | T5 | 명세 0 · 에이전트의 구조 | 주제 에이전트 — 먼저 안내 · 채점 의견 · 진행을 아는 채팅(착수 때 세부를 다시 묻는다) | | 열림 |
 | T6 | 명세 0 · 에이전트의 구조 | 주제의 보고를 받는 API 와 저장 + 로드맵 에이전트(정리 · 물으면 답함 — Claude)(착수 때 세부를 다시 묻는다) | | 열림 |
 
