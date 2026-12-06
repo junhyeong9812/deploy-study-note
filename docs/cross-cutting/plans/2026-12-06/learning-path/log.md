@@ -40,6 +40,10 @@
 | 12-06 13:13 | T2b 듀얼 리뷰 종합(ledger) → **사용자의 선택 질문**: 묶음의 자리 = "안내 주제 바로 뒤에 끼우기" | 명세의 조각 1b 문구 넷을 고침(묶음의 자리 · `visitor_label` · 방문자를 먼저 확인 · 쿠키의 불변식) → 반영을 backend 구현 워커에 |
 | 12-06 13:37 | T2b 반영 회수 — `d040b52`(원시각 13:19:25 ~ 13:34:35) · T2c 의 마지막 상태(`80b5c89`) | 메인의 재실행: backend 939 · 실패 0 · 건너뜀 55 / front 88 파일 · **1827 통과**(이번에는 `oldRevision` 도 통과) · `tsc` 0 · `next build` 성공. 설정에 `bundles` 둘(`domain-modeling` 의 basic → 15 뒤 · advanced → 26 뒤). 워커가 실제 글 저장소의 폴더 이름으로 차례를 확인(15 → `basic/01-parking-fee` … `basic/30-dispatch` → 16 · 26 → `advanced/01-payroll` … → 27). 엔진 테스트 80(워커) |
 | 12-06 13:53 | 확인용 서버 둘 종료 · push-scan(backend 파일 17 · front 파일 17 — 걸린 것 0) → push → **backend PR #61 · front PR #72**(병합은 사용자 확인 뒤 — backend 먼저) | 반영분의 재점검: T2c 는 메인의 재실행 + 워커의 12 폭 측정 · T2b 는 메인의 재실행 + 워커의 실제 저장소 대조(리뷰어를 다시 띄우지 않음) |
+| 12-06 15:0x | 사용자: "진행하자"(병합의 물음에) | backend 색인 중 아님 → **backend PR #61 병합(`98cc543`)** → 배포 47616452038 성공(10분을 넘겨 걸림 — 실패는 아님) |
+| 12-06 15:12 | T2b 운영 확인(front 컨테이너에서 backend 를 직접) | `/api/learning/history`: 쿠키 없음 200 · 89ms · `no-store` · `{progress: none, today: 2026-12-06, visitor_label: null, current_path: null, days: []}` / 모르는 쿠키 none · 18ms / `days=0 · 85 · abc` 422 / `/path?id=cs/domain-modeling`: 주제 **90** · 15 다음 `basic/01-parking-fee` · basic 마지막 다음 `16-bounded-contexts` · 26 다음 `advanced/01-payroll` · advanced 마지막 다음 `27-dm-symptom-index` · 맨 끝 `28-dm-incidents, domain-vs-application-logic, pojo` / `/paths` 의 주제 합 734 |
+| 12-06 15:18 | **front PR #72 병합(`78d70cb`)** → 배포 47617493761 성공 | |
+| 12-06 15:25 | T2c 운영 확인(실제 브라우저 · 시험 방문자 — 실제 backend 와 front 를 처음 맞댐) | 새 방문자: 진행 단추 0 · "학습 경로" 링크 1 → 답 하나를 내고 "맞음" → 진행 단추 "architecture 0/22" · 막대 30 · "세션 43220b" / `/learn/cs/domain-modeling` 90줄 · 15 다음 `basic/01-parking-fee` · 26 다음 `advanced/01-payroll` / 모달의 기록 탭 "12-06 (일) · 1문제 · 1 맞음 · 01-number-systems-twos-complement 1 가운데 1 맞음" / 경로 탭 20줄 · architecture 의 점 ◐○○○○○ / Esc 뒤 dialog 0 / 375 폭: 머리 · 쪽 넘침 없음 · 단추 "0/22" / 4xx · 5xx 0 · 쪽 오류 0. **시험 기록은 푸터의 "내 기록 지우기 → 모두 지우기"로 지움**(확인 문구 "퀴즈 기록 1개를 지웁니다" · 지운 뒤 첫 줄 "시작 전" · 진행 단추 0 · 쿠키 없음) — 12-05 의 시험 기록 하나는 그대로 남아 있다(사용자: 그대로 두기) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -61,8 +65,8 @@
 | T1 | 명세 8 가정 1 · 2 | 실제 글 저장소로 조회 시간 측정 · 운영 기록으로 한 영역 대조 | 시간: 타임라인 04:36 · 04:56(로컬) · 05:57(운영 1.4초 / 16ms) · 대조: 주인의 쿠키가 없어 시험 방문자의 끝에서 끝으로 갈음(06:03) — 주인의 실제 기록 대조는 사용자가 화면에서(알림) | 닫음 |
 | T2 | 명세 0 · 화면 | `/learn` 쪽(Part 묶음 · 경로 카드 · 주제 목록과 상태) · 홈의 "이어서 공부" · 머리띠 링크 · cs 주제 화면의 경로 줄 · 잠그지 않는다 | `src/app/learn/` · `src/features/learning/` · `Header.tsx` · `CsTopicView` 의 `pathLine`(`344e754` · `d326696` · `3f73a55` → 병합 `8b3f0d4`) | 닫음 |
 | T2 | 명세 5 | 화면 확인 → 병합 · 배포 · 운영 확인 | 타임라인 04:45(화면) · 05:5x(사용자: "병합하고 배포 진행하자") · 06:01 · 06:03(운영) | 닫음 |
-| T2b | 명세 0 · 재합의 | 진행의 히스토리 조회 API(날짜별 푼 질문 수 · 맞은 수 · 그날 끝낸 주제) | | 열림 |
-| T2c | 명세 0 · 재합의 | 머리띠의 진행 표시(날짜별 막대 + 지금 경로의 진행 수) · 모달(날짜별 기록 / 경로의 단계 · "전체 보기") · 사용자 정보(세션의 표시) | | 열림 |
+| T2b | 명세 0 · 재합의 | 진행의 히스토리 조회 API(날짜별 푼 질문 수 · 맞은 수 · 그날 끝낸 주제) | `LearningPathService.history` · `ProgressStore.TOPIC_DAY_ATTEMPTS` · `learning-paths.json` 의 `bundles`(`1a4950c` · `d040b52` → 병합 `98cc543`) · 운영 확인(15:12) | 닫음 |
+| T2c | 명세 0 · 재합의 | 머리띠의 진행 표시(날짜별 막대 + 지금 경로의 진행 수) · 모달(날짜별 기록 / 경로의 단계 · "전체 보기") · 사용자 정보(세션의 표시) | `HeaderLearningProgress.tsx` · `LearningRecordDialog.tsx` · `learningHistory.ts` · `learningShapes.ts` · 중계 `api/learning/history`(`6aef406` · `58815dc` → 병합 `78d70cb`) · 화면 확인(12:44) · 운영 확인(15:25) | 닫음 |
 | T7 | 명세 0 · 재합의 | 로그인 — GitHub + 아이디 · 비밀번호 · 기록을 계정에 합치기 · 머리띠의 사용자 정보에서 | | 열림 |
 | T3 | 명세 0 · Q/A | "다 읽음" 기록(덧붙이기 표) + history · playground 의 경로 | | 열림 |
 | T4 | 명세 0 · Q/A | "다 읽음" 단추 · history · playground 경로의 화면 | | 열림 |
