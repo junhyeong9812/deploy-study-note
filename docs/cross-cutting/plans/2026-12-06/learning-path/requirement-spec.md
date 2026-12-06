@@ -152,3 +152,41 @@ front · backend 의 `origin/main`(front `e5de721` · backend `3c619d5` 이후) 
 - 누르면 모달(`role="dialog"` · Esc · 바깥을 눌러 닫기 · 닫으면 포커스를 단추로): 탭 "기록"(최근 12주의 막대 + 날짜별 목록 — 주제 · 낸 수 · 맞은 수 · 끝낸 주제) · "경로"(Part 묶음마다 경로의 진행 — 주제의 단계 표시 ● ◐ ○ 는 경로를 펼칠 때 가져온다) · "나"(세션 표시와 설명 — 이 브라우저에만 남는 기록 · 로그인은 준비 중) · 아래에 "전체 보기"(→ `/learn`).
 - 머리띠의 조회는 **브라우저에서**(중계 `/api/learning/history`) — 쪽의 서버 렌더를 늦추지 않는다. 실패하면 조용히 그리지 않는다.
 - 불변식: 서버에서 쪽을 그릴 때의 backend 호출은 `study_visitor` 쿠키만 넘긴다(브라우저가 부르는 중계는 기존 중계처럼 요청의 쿠키를 그대로 넘긴다 — 받는 쪽이 그 쿠키들의 주인인 backend 다) · 방문자마다 다른 답이 공유 캐시에 남지 않는다(브라우저 안에서 60초 쥐는 것은 그 브라우저의 것이다) · 머리띠가 375 폭에서 넘치지 않는다 · 모달이 열린 동안 뒤의 쪽이 스크롤되지 않는다.
+
+### 조각 2 의 계약 (T3 · T4 — 12-06 15:4x 합의: history 의 java · spring 차례 = "설정에 차례를 적기"(spring 은 나온 때의 순서로 두 갈래를 엮는다) · playground 의 분류 차례 = "원래 study-site 의 차례")
+
+**사실(12-06 — 글 저장소 `origin/main` `ab609e0c` 를 메인이 직접 셈)**: history = 주제 폴더 8(database · java · js · network · python · rust · spring · web) · 편 83(편 = 폴더 하나에 `post.md` 하나 · 퀴즈 없음) — 여섯 주제는 `01-` ~ `06-` · `99-그-뒤` 번호가 있고 java(28편) · spring(13편)은 번호가 없다 / playground = 갈래 7 · 주제 243 **모두 질문 글이 있다**(퀴즈로 끝낸다) · 분류 폴더는 글이 없는 묶음 · cse 만 분류 없이 장 폴더 / cs 의 설정된 20 영역 · 주제 734 에 질문 글이 없는 주제 0. → **"다 읽음"이 실제로 쓰이는 곳은 history 의 83편**이다(규칙은 "퀴즈를 낼 수 없는 경로의 주제"에 일반으로 건다).
+
+**T3 — backend**
+
+1. **경로의 일반화**(설정 `learning-paths.json`): 묶음(group)에 뿌리 폴더 `root`(없으면 `cs`)와 갈래 `section`(`cs` · `history` · `playground` — 없으면 `cs`)을 둔다. 경로의 id = `<root>/<area>`(예 `history/java` · `playground/css`). 더하는 묶음: `history`(title "변천사" · `parallel: true` · areas = web · network · database · js · python · rust · java · spring) · `playground`(title "Playground" · `parallel: true` · areas = css · javascript · animation · python · java · rust · cse). 응답의 묶음마다 `section` 칸을 더한다(front 가 갈래의 제목을 나눈다). 영역의 이름이 겹쳐도(`cs/database` · `history/database`) id 로 가른다 — 설정의 중복 검사 · 묶음(`bundles`)의 키는 id 기준.
+2. **차례의 설정**: (a) `orders` — 경로마다 바로 아래 주제의 차례를 적는다(적힌 것이 그 차례로 먼저 · 적히지 않은 주제는 그 뒤에 이름순 · 적혔는데 트리에 없는 이름은 무시하고 WARN). `history/java` = jdk-1.0 → jdk-1.1 → jdk-1.2 → jdk-1.3 → jdk-1.4 → java-5 → … → java-26 → 99-그-뒤 · `history/spring` = framework-1.x → 2.x → 3.x → 4.x → boot-1.x → framework-5.x → boot-2.x → framework-6.x → boot-3.x → framework-7.x → boot-4.x → kotlin-and-spring → 99-그-뒤. (b) 묶음 폴더의 차례 `bundle_orders` — 경로마다 묶음 폴더의 차례를 적는다(`after` 가 없는 묶음에만 — 적힌 차례로 · 적히지 않은 묶음은 그 뒤에 이름순): playground 의 갈래마다 `_source/categories.json` 의 차례에서 실제로 있는 폴더만 옮겨 적는다. 조각 1b 의 `bundles`(`after`)는 그대로.
+3. **주제의 종류**: 주제마다 `kind` = `quiz`(지금 판에 퀴즈 질문이 있다) | `reading`(퀴즈를 낼 수 없다 — 지금의 `no_quiz`). **`no_quiz` 상태는 없어진다** — `reading` 주제의 상태는 `completed`(가장 나중의 읽음 표시가 "읽음") | `not_started`. `next_topic` · `topics_completed` · `resume` 은 두 종류를 같이 센다(읽을 글도 다음 주제가 된다). `reading` 주제의 `questions_*` 는 0.
+   - 질문 글이 없는 주제는 트리의 글 목록으로 먼저 가려 git 읽기를 하지 않는다(history 83편이 판의 계산 시간을 늘리지 않게).
+4. **읽음 표시의 저장**(새 표 `reading_mark` — 덧붙이기만): `mark_id` · `visitor_id`(→ `study_visitor` · `ON DELETE CASCADE`) · `topic_path` · `is_read` · `marked_at`. 상태 = 주제마다 가장 나중의 표시(`marked_at DESC, mark_id DESC`). 색인 `(visitor_id, topic_path)`. 표는 지금의 표들과 같은 길로 만든다(처음 닿을 때 · 같은 잠금).
+5. **`POST /api/learning/reading`** 본문 `{"topic": "<주제 경로>", "read": true|false}`:
+   - `topic` 은 지금 판의 **어느 경로의 `reading` 주제**여야 한다 — 꼴이 틀리면 422 `invalid_request` · 경로의 주제가 아니면 404 `not_found` · `quiz` 주제면 409 `quiz_topic`(퀴즈로 끝낸다 — 읽음으로 건너뛰지 못한다).
+   - 방문자가 없으면(쿠키 없음 · 모르는 토큰) **만든다**(첫 답과 같은 길 — 새 방문자의 분당 제한을 함께 쓴다 · 한 트랜잭션에 방문자와 표시 · `Set-Cookie` 는 저장됐을 때만). `read: false` 뿐인 첫 요청은 방문자를 만들지 않고 200(표시 없음).
+   - 같은 상태를 다시 보내면 새 줄을 넣지 않는다(멱등 — 200). 방문자 하나의 하루 표시 상한 300(넘으면 429 `daily_limit`).
+   - 응답 `data` = `{"topic", "read", "marked_at"}` · `cache-control: no-store`. 요청 본문 상한 · 로그에 토큰을 남기지 않는 것은 퀴즈의 쓰기와 같게.
+6. **히스토리**: 날마다 `read` 칸(그날 "읽음"으로 표시해 지금도 읽음인 주제의 수 — 표시한 날은 가장 나중의 "읽음" 표시의 한국 날짜)을 더하고, 읽음 표시만 있는 날도 `days` 에 싣는다(`answered` 0). `completed` 에는 읽음으로 끝낸 `reading` 주제도 그 날에 싣는다.
+7. **기록의 수와 지우기**: `GET /api/quiz/my-records` 와 지우기의 응답에 `reading_marks`(지금 "읽음"인 주제의 수)를 더한다 — 지우기는 방문자 줄의 삭제로 함께 지워진다(CASCADE) · 1년 삭제도 같다.
+8. 조각 1 · 1b 의 계약에서 바뀌는 것: `no_quiz` 가 사라지고 `kind` 가 생긴다 · 묶음에 `section` · 날에 `read`. 그 밖은 그대로(읽기는 저장하지 않고 계산 · single-flight · 방문자 먼저 등).
+
+| 불변식(T3) | 지키는 테스트(이름 = 규칙 문장) |
+|---|---|
+| 읽음 표시는 덧붙이기만 한다 — 고치거나 지우는 SQL 이 없다(방문자의 삭제에 딸려 지워질 뿐) | 엔진: 읽음 → 안 읽음 → 읽음은 세 줄이고 상태는 읽음이다 |
+| 퀴즈 주제는 읽음으로 끝낼 수 없다 | 퀴즈 주제에 읽음을 보내면 409 이고 줄이 생기지 않는다 |
+| 경로의 주제가 아닌 글(숨김 · 실습 · 정답 · 설정 밖)에는 표시를 남길 수 없다 | 경로 밖의 주제 · 숨김 폴더 · 경로 조작은 404 · 422 이고 줄이 없다 |
+| 다른 방문자의 표시가 섞이지 않는다 · 방문자를 지우면 표시도 사라진다 | 엔진: 방문자를 지우면 그 방문자의 표시가 0줄이다 |
+| 방문자는 "읽음"을 저장할 때에만 만들어진다(읽기 · 거절 · `read:false` 는 만들지 않는다) | 거절된 요청은 방문자를 만들지 않고 쿠키를 내리지 않는다 |
+| 새 방문자의 분당 제한 · 하루 표시 상한을 넘으면 저장하지 않는다 | 상한을 넘으면 429 이고 줄이 늘지 않는다 |
+| 조회(`/paths` · `/path` · `/history`)는 여전히 쓰지 않는다 | 기존 테스트 |
+
+**T4 — front**
+
+- `/learn`: 갈래마다 제목(`section` — "CS 커리큘럼" · "변천사" · "Playground") 아래 묶음과 경로 카드. Part 0 의 "필요할 때 당겨 읽는 도구 트랙" 문구는 `cs` 갈래의 `parallel` 묶음에만. 경로 쪽의 상태 글자: `reading` 주제는 "읽음" · "읽기 전".
+- 주제 화면의 경로 줄을 세 갈래 모두에(주제 경로의 앞 두 마디가 경로 id) — history 의 편 화면(단일 글의 분할 리더)에도 경로 줄과 **"다 읽음" 단추**(글의 끝 · 왼쪽 창에만 · `aria-pressed` · 다시 누르면 취소 · 실패하면 안내하고 상태를 되돌린다 · 429 는 "잠시 뒤 다시"). 누른 뒤 "다음 편: <이름> →" 링크를 보인다.
+- 중계 `POST /api/learning/reading`(쿠키 · `Set-Cookie` 를 그대로 — 퀴즈의 답 중계와 같은 관례).
+- 머리띠의 막대 높이 = 그날의 `answered + read` · 모달의 기록 탭 줄에 "읽음 N편". 푸터의 "내 기록 지우기" 확인 문구에 읽음 기록의 수. 읽음을 누르면 머리띠가 쥔 조회를 버린다(바로 반영).
+- stakes: T3 **높음**(새 표 · 쓰기 경로 · 방문자의 생성) — 설계 선검증(codex) → 구현을 보지 않는 테스트 워커 → 구현 → 듀얼 리뷰 루프(≤3) · T4 중간.
