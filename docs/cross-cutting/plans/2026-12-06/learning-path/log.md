@@ -65,6 +65,10 @@
 | 12-06 19:24 | T3 운영 확인(front 컨테이너에서 backend 를 직접 — 저장은 하지 않음) | `/api/learning/paths`: 200 · **처음 1,784ms · 두 번째 18ms** · `no-store` · 묶음 10 · 갈래별 cs 20 경로 734 주제 / history 8 경로 **83** / playground 7 경로 **243** / `history/java` 28(모두 reading · 앞 jdk-1.0 · 뒤 java-26 · 99-그-뒤) · `history/spring` 13(뒤 kotlin-and-spring · 99-그-뒤) · `playground/java` 20 · `playground/css` 89(모두 quiz) / `POST /reading` 의 거절: 퀴즈 주제(`cs/os/01-kernel-and-user-mode` — read true · false 둘 다) 409 `quiz_topic` · 경로 밖 · 없는 편 404 · `../x` 422 · text/plain 415 · 방문자 없는 첫 `read:false` 200 `marked_at: null` — 모두 `no-store` · 쿠키 없음 / `/history`(쿠키 없음) none · 11ms / `my-records` 에 `reading_marks: 0` / backend 로그의 ERROR 0 |
 | 12-06 19:24 | **front PR #73 병합(`1aae02c`)** → 배포 47638263309: 접수가 엣지의 504 로 5회 실패(되풀이되는 일 — 후보) → `gh run rerun` → 성공(19:30) | |
 | 12-06 19:31 | T4 운영 확인(실제 브라우저 · 새 방문자 — 실제 backend 와 front 를 처음 맞댐) | `/learn` 1.2초 · 갈래 셋 · 카드 35 / `/learn/history/java` 28줄 "읽기 전" / 편 `history/java/java-8`: 경로 줄 "java 경로의 9 번째 (전체 28) / 다음 주제: java-9 / 경로 보기" · 단추 false → 누름 → true · "다음 편: java-9 →" · 쿠키 `httpOnly · secure · SameSite=Lax` / 머리띠 "java 1/28" / 경로 쪽 "java-8 · 읽음" / 모달 "12-06 (일) · 읽음 1편 · 끝냄: java-8" / 편을 다시 열면 true. **시험 기록은 푸터의 "내 기록 지우기 → 모두 지우기"로 지움**(확인 문구 "읽음 기록 1개를 지웁니다. 되돌릴 수 없습니다." — 앞서 브라우저로 보지 못한 것) → 쿠키 0 · 진행 단추 0 · java-8 "읽기 전". **본 것**: 미리 읽기(`?_rsc=`) 요청 80여 건이 503(쪽 자체의 요청은 모두 정상 — 사이드바 · 목록의 링크 미리 읽기가 한꺼번에 나가 걸리는 기존 후보: 경로 쪽은 링크가 28개라 더 많이 보인다) |
+| 12-06 19:40 | 조각 3(T5 주제 에이전트)의 착수 — 선택 질문 넷 | 채점 의견 = "의견만, 채점은 사람이" · 먼저 안내 = "주제마다 한 번 만들어 저장"(내 진행에 맞춘 한두 줄만 그때 덧붙임) · 화면의 자리 = "지금의 채팅 칸을 넓힘" · 범위 = "퀴즈 주제 전부 · 이 주제의 기록만"(cs · playground 의 퀴즈 주제 · history 의 읽을 글은 지금의 채팅 그대로) → 사전 탐색(explorer) 뒤 계약을 명세에 적는다 |
+| 12-06 19:50 | 조각 3 의 사전 탐색(explorer — 읽기만 · backend `5ba0fa4` · front `1aae02c` · llm 은 낡은 로컬 체크아웃 + 메인이 `origin/main` 의 compose 를 `gh api` 로 확인) | 채팅의 주인 = `chat_session`(Redis) · 퀴즈의 주인 = `study_visitor`(DB) — 서로 모른다 / 주제 화면의 채팅 `doc_path` = 정리 글 / 로컬 모델 호출은 `/chat` 스트림 하나(동시 2 · 대기 8) / 채팅 자체에는 방문자별 횟수 제한 없음 / 판을 키로 생성물을 저장하는 장치 없음 / `num_ctx` 설정이 저장소에 없다(compose 에도). **알게 된 것(후보 — 기존)**: 정답 글(`3-answer.md`)을 `doc_path` 로 직접 주면 채팅 · `/api/doc` 가 막지 않는다(front 가 고르지 않을 뿐) |
+| 12-06 20:02 | 로컬 모델의 문맥 길이를 재려 함(backend 컨테이너에서 `$LLM_URL` 로 — 주소는 출력하지 않음) | **모델 서버에 닿지 않는다**: health 시간 초과(8초) · `/chat` 응답 없음(40초) · 이 PC 에서 `.164` SSH 도 시간 초과 → 재지 못함. 시험 요청 넷은 응답 없이 끝남(저장 없음) |
+| 12-06 20:10 | 조각 3 — 선택 질문 넷(둘째 묶음) | 모델 서버 = "먼저 만들고, 켜지면 측정" · 안내 글의 생성 = "처음 열릴 때 로컬 모델로" · 의견의 한도 = "방문자 하루 100회 · Claude는 채팅과 같은 한도" · 의견 = "저장" → 명세 끝에 "조각 3 의 계약"(T5a 채점 의견 + 채팅이 진행을 앎 → T5b 안내 글) · 가정 3(운영 배포는 모델 측정 뒤) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -97,7 +101,11 @@
 | T3 | 명세 0 · Q/A · 조각 2 의 계약 · 선검증의 반영 | "다 읽음" 기록(덧붙이기 표) + history · playground 의 경로 — 경로의 일반화 · `kind` · `reading_mark` · `POST /api/learning/reading` · 히스토리의 `read` · `reading_marks` | `LearningPlan` · `LearningPathService`(`markReading` · `usedMarks`) · `LearningController` · `ProgressStore`(`reading_mark`) · `learning-paths.json`(`ce5aa9d` · `c15acd7` · `6e0f437` · `13f8c57` → 병합 `5ba0fa4`) · 운영 확인(19:24) | 닫음 |
 | T3 | 조각 2 의 불변식 표 · 명세 5(record-level) | 덧붙이기만 · 퀴즈 주제는 읽음 불가 · 경로 밖 불가 · 방문자 삭제에 딸려 지워짐 · 거절은 방문자를 만들지 않음 · 상한 | `LearningReadingApiTest` · `LearningReadingBoundaryTest` · `ReadingMarkEngineTest` · `ReadingMarkWriteEngineTest`(엔진 96 — 워커 · 리뷰어의 실행) · 운영: 읽음 1 → 지움 → "읽기 전"(19:31) | 닫음 |
 | T4 | 명세 0 · Q/A · 조각 2 의 계약(T4) | "다 읽음" 단추 · history · playground 경로의 화면 — 세 갈래의 `/learn` · 경로 줄 · 중계 · 머리띠 · 모달 · 푸터 | `ReadingMarkButton.tsx` · `LearningPathsView.tsx` · `PaneReader.tsx` · `api/learning/reading/route.ts` · `SiteFooter.tsx`(`495a527` · `54b2e99` → 병합 `1aae02c`) · 화면 확인(16:35 · 17:25) · 운영 확인(19:31) | 닫음 |
-| T5 | 명세 0 · 에이전트의 구조 | 주제 에이전트 — 먼저 안내 · 채점 의견 · 진행을 아는 채팅(착수 때 세부를 다시 묻는다) | | 열림 |
+| T5a | 조각 3 의 계약(T5a-1) | 채점 의견 — `POST /api/quiz/opinions`(그 방문자의 시도만 · 스트림) · 표 `quiz_opinion` · 의견은 채점을 바꾸지 않는다 · 하루 100 · Claude 는 채팅의 계수기 · 다시 보기에 `opinion` | | 열림 |
+| T5a | 조각 3 의 계약(T5a-2) | 채팅이 진행을 안다 — 퀴즈 주제의 정리 글 + 아는 방문자일 때 `[학습자의 진행]` 조각(≤ 1,500자 · 정답 글 없음 · 합 ≤ 12,000) · 그 밖에는 프롬프트가 글자까지 같다 | | 열림 |
+| T5a | 조각 3 의 계약(T5a — front) | `QuizPanel` 의 "모델의 의견" 칸(스트림 · 채점을 미리 고르지 않음 · 실패는 조용히) · 다시 보기의 의견 · 중계 · 채팅 입력 칸의 안내 글자 · 푸터의 고지 | | 열림 |
+| T5a | 가정 3 | 모델 서버가 켜지면 실제 질문 열 개로 측정(잘림 · 시간 · 채점 줄) — 운영 배포 전 | | 열림 |
+| T5b | 조각 3 의 계약(T5b) | 안내 글 — `GET /api/learning/intro` · 표 `topic_intro`(정리 글의 해시마다) · 처음 열릴 때 로컬 모델로(한 번에 하나) · 채팅 칸 맨 위의 카드 + 내 진행의 한 줄 | | 열림 |
 | T6 | 명세 0 · 에이전트의 구조 | 주제의 보고를 받는 API 와 저장 + 로드맵 에이전트(정리 · 물으면 답함 — Claude)(착수 때 세부를 다시 묻는다) | | 열림 |
 
 ## 고장 내기
