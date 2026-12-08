@@ -497,3 +497,19 @@ backend 만:
 | 오늘 복습일이 아닌 질문 · 상한을 넘는 답은 받지 않는다 | backend |
 | 콘텐츠가 없는 주제의 복습은 스스로 채점 · Claude 를 부르지 않는다 | backend |
 
+### 조각 4 의 계약 — 고침 1 (12-09 03:06 · 설계 선검증(Opus ∥ codex) 뒤 메인이 정함 · 앞 절과 다른 곳은 이 절이 이긴다)
+
+1. **복습은 제 경로를 쓴다**(3b 의 suggestions · confirmations 는 learn 상태로 판정해 복습 시도를 늘 409 로 막는다): `POST /api/review/answers` · `POST /api/review/suggestions {attempt_id}` · `POST /api/review/confirmations {attempt_id, elements}` · `POST /api/review/grades {attempt_id, grade}`(self) · `POST /api/review/give-ups {attempt_id, topic, question, question_hash, variant}`. 3b 의 내부(판 읽기 · 채점 프롬프트 · 점유 · 방문자 한도 · 확정에서 채점을 내는 규칙)는 함께 쓰고, 응답은 모두 **오늘의 복습 꼴**(아래 2)이다. RETRY 는 없다.
+2. **확정 · 채점 전의 복습 시도는 오늘의 할 일로 남는다**: `GET /api/review/today` 의 항목 `{topic, question, question_hash, text, variant, mode, stage, next_review_on, state: "ANSWER"|"CONFIRM"|"GRADE"|"DONE", attempt_id?, elements?(CONFIRM 이후), suggestion?, answer_text?(CONFIRM · GRADE 이후 — elements 모드는 DONE 에서만), variant_answer?(DONE 에서만), grade?(DONE)}` · 오늘 끝낸 것(DONE)도 오늘 목록의 끝에 남아 결과를 다시 볼 수 있다(상한의 수에 든다). 같은 질문에 확정 · 채점 대기 시도가 있으면 새 답은 409 `pending_attempt`.
+3. **채점 없는 복습 시도는 일정 계산에서 빠진다**: VISIBLE 에 "`review_attempt` 가 있으면 채점이 있어야 보인다"를 더한다 — 그래서 답만 내고 채점하지 않아도 그 질문은 오늘의 복습으로 남는다(일정 · 잠금 · 끝냄 모두).
+4. **상한 = 오늘 시작한 문제 수**: 오늘(서울) `review_attempt` 를 낸 질문의 수(채점 여부와 상관없이) · 방문자 `FOR UPDATE` 아래에서 판정 · 목록 = 오늘 시작한 것(대기 · 끝냄) + 아직 시작하지 않은 due 질문을 `20 − 시작한 수` 개까지. 답은 **지금 목록에 든 질문만** 받는다(아니면 409 `not_in_today` — 복습일이 아닌 질문 · 상한 밖의 뒤쪽 질문 모두). `review_gate.pending` = 목록 가운데 DONE 이 아닌 항목 수.
+5. **바꾼 질문의 선택은 서버**: variant = 지금 해시의 채점된 복습 시도 수 mod 바꾼 질문 수(없으면 null) · 답 요청의 `variant` 가 서버의 값과 다르면 409 `variant_changed`(목록을 다시 받는다). self 모드(콘텐츠 · 요소가 없는 주제)는 바꾼 질문이 없다 — variant 는 늘 null.
+6. **판정의 차례**(answers · give-ups): 같은 attempt_id 의 재전송 → 처음 결과(200 · `already`) · 남의 · 다른 질문의 id → 409 `id_taken`(learn · 위키 · 복습 사이의 id 겹침도 — learn 의 answers 가 복습 시도의 id 를 받아 주지 않게 `attemptOwner` 가 round 를 본다) → 입력 422 `invalid_request`(답 1 ~ 4000자 · 공백 제외 — 3b 와 같다) → 쿠키 없음 · 지운 방문자 409 `not_current`(방문자를 만들지 않는다) → `question_hash` 가 지금 판과 다르면 409 `question_changed` → 409 `not_in_today` → 409 `pending_attempt` → 409 `variant_changed` → 하루 시도 429 `daily_limit`(위키 · 학습과 같은 수).
+7. **복습 시도의 기록 값**: `study_attempt` 의 `round='review' · ordinal=1 · hints_used=0` 고정 · ASSISTED 는 `round='learn'` 인 시도만 본다(복습의 포기는 틀림이라 상관없다). learn 이 RETRY 인 질문을 복습에서 맞혀도 단계가 오른다.
+8. **포기**: 한 요청에서 틀림 채점 + DONE + 정답 글(두 모드 모두 · 답 전 · 확정 대기 중 모두 — 확정 대기 중이면 그 시도에 틀림을 채점한다) · 확정이 409 `content_changed` 인 elements 시도의 탈출구이기도 하다.
+9. **Claude 의 재료**: 보인 질문(바꾼 질문이면 그것과 원래 질문을 함께) · 원래 질문의 요소 · 학습자 답 — 프롬프트에 "기준표는 원래 질문의 요소"를 적는다. 채점은 여전히 학습자의 확정이다.
+10. **잠금**: pending 은 방문자 잠금 트랜잭션 **밖에서** 한 번 구하고 예측의 판정은 같은 prediction_id 의 재전송을 먼저 받는다 → pending > 0 이면 409 `review_pending`. 계산이 실패하면(글 · 기록 장애) **잠그지 않는다**(학습을 막는 장애가 되지 않게) — 응답은 `review_gate: {pending: null, unavailable: true}`. 잠긴 새 절은 상태 `REVIEW_LOCKED` · `id` 를 싣고 읽기 전 질문 · 제목은 싣지 않는다(PREDICT 와 같은 가림). front 는 409 `review_pending` 에도 쓰던 예측 글을 지킨다. backend · front 는 같은 배포(표본 JSON 에 새 상태 · 새 꼴을 더한다). 근거 문구: "이미 예측을 낸 절은 닫지 않는다"(3b 고침 1 덧붙임 (가) 뒤의 규칙).
+11. **단계의 이름**: `ONE_DAY · THREE_DAYS · SEVEN_DAYS · TWENTY_ONE_DAYS · SIXTY_DAYS · ONE_HUNDRED_EIGHTY_DAYS · MASTERED`.
+12. **받아들인 범위**: 위키 퀴즈 · learn 흐름으로 푼 due 질문은 일정이 움직이고 목록에서 빠지지만 오늘의 상한 수에는 들지 않는다 · 단계 주제의 복습을 위키 퀴즈의 스스로 채점으로 풀 수 있다 · 최근 5,000줄만 읽는 잘림(지금 `review` 와 같다 — 잘리면 `truncated`) · 자정을 넘긴 확정은 시작한 날의 수 · 바꾼 질문이 원래 요소로 답할 수 있는가는 콘텐츠의 검수가 본다(S5 의 작성 규칙에 한 줄 — 학습자가 요소를 확정하므로 Claude 의 제안이 빗나가도 채점은 학습자의 것).
+13. 오류의 나머지: 503 `storage_unavailable` · `content_unavailable`(목록은 지금 `review` 처럼 `progress: none|unavailable` · `truncated` · 빠진 주제 수를 함께) · 404(없는 주제 · 질문 · 시도) · 확정 300 · 제안 60 의 하루 수는 learn 과 복습이 함께 쓴다.
+
