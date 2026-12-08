@@ -78,6 +78,7 @@
 | 12-08 17:18 | S3a-backend 테스트 워커의 보고 — `ccb1ed7`(원시각 16:52:13 ~ 17:17:45 · **메인의 재실행은 맞춘 뒤**) → 두 테스트 워커에 꼴 맞추기를 보냄 | 워커의 실행: 일반 1312 · 실패 51(모두 새 클래스 셋) · 건너뜀 55 · 엔진 12 빨강(표 없음 · 껍데기 500). 두 워커가 따로 예측 POST 를 `section_order` 로 정함 → 메인의 덧붙임(PREDICT 에 `id` · 본문 `section_id`)으로 둘 다 고침 · front 는 backend 의 응답 꼴(`prediction` = `{text, submitted_at}` · `contrast` 에 `submitted_at` · 오류 코드 · 기록 조회 `study_topic`)에 맞춤. backend 워커가 정한 것을 받음: 새 방문자 상한 429 `new_visitor_rate_limited` · 하루 상한은 방문자 단위(주제 무관) · 글은 지금 판 SHA 로 읽음 · 콘텐츠를 못 읽으면 학습 채팅은 차례 2 이후 표지 없음까지 |
 | 12-08 17:25 | S3a-front 테스트 맞춤의 회수 — `0bee0ef`(원시각 17:18:50 ~ 17:23:55) → **front 구현 워커 착수**(Opus) | 메인의 재실행: vitest 2,232 · 실패 102 — 모두 새 파일 넷(중계 34 · 쪽 15 · 링크 3 · 화면 50) · 기존 실패 0. 갈렸던 꼴 일곱을 backend 쪽에 맞춤(`prediction` 객체 · `contrast` 의 `submitted_at` · `already` 는 늘 · intro 의 `title` = "" · 오류 코드 · 기록 조회 `study_topic` 만 · 본문 `section_id`). backend 테스트의 `section_id` 맞춤은 진행 중 |
 | 12-08 17:29 | S3a-backend 테스트 맞춤의 회수 — `5e868a0`(원시각 ~ 17:26:04) → **backend 구현 워커 착수**(Opus) | 메인의 재실행: 일반 1313 · 실패 52 — 모두 새 클래스 셋(`StudyTopicApiTest` 17 · `StudyPredictionApiTest` 21 · `StudyChatTest` 14) · 기존 실패 0 · 건너뜀 55 · src/main 의 차이는 껍데기 셋(92줄)뿐. 엔진 12 는 테스트 워커의 앞 실행에서 빨강 |
+| 12-08 17:38 | S3a-front 구현의 회수 — `3807918`(원시각 17:25:41 ~ 17:36:36 · push 하지 않음) | 메인의 재실행: vitest **2232 · 실패 0** · diff 11 파일 · 고장 내기 한 건(아래 표) · 워커의 실행: `next build` 통과 · 고장 내기 9. **판정 둘**: (가) 학습 쪽에 사이트 머리띠(Header)를 빼 둠(쪽 테스트 셋이 화면 전체의 textbox 를 찾아 머리띠의 검색 칸에 걸림) → 머리띠는 넣는다 — 리뷰 반영 때 테스트 워커가 조회를 `main` 안으로 좁히고 구현이 Header 를 넣는다 (나) 계획 밖 `src/app/api/chat/history/route.ts`(기록 중계가 `doc_path` 만 옮겨 `study_topic` 이 backend 에 닿지 않던 것) → 받아들임 · 지키는 테스트는 테스트 워커에게 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -113,6 +114,7 @@
 | `4-study.md` 는 어느 읽기 길로도 나가지 않는다 | `StudyContentHiddenTest` 12건(옛 판을 주어도 … 외) | (메인) `PathGuard.kt:21` ` || isStudyContentPath(path)` 를 뺌 | `/api/doc path=cs/os/01-kernel-and-user-mode/4-study.md at=…` 없는 글과 상태가 다르다 | 되돌림(작업 트리 깨끗) |
 | 답 구분자의 변형은 오류다(복습 화면에 답이 새지 않게) | `test_check_notes_study` "c14 답의 구분자를 바꿔 쓰면 틀림"(subTest 여섯) | (메인 · 사본에서) `check_notes.py:669` 변형의 수를 `0` 으로 | FAIL 여섯 | 사본이라 worktree 는 그대로 |
 | 답 구분자의 변형은 오류다(backend) | `StudyContentCheckerAgreementTest` c14 · `StudyContentReaderAmendmentTest` "6 - …" 둘 | (메인) `StudyContentReader.kt:412` `reject(ANSWER_SEPARATOR_FORM …)` 앞에 `if (false)` | 115 가운데 3 실패 — 거절해야 할 글(ANSWER_SEPARATOR_FORM)을 받아들였다 | 되돌림(작업 트리 깨끗) |
+| 학습 채팅의 요청에 `study_topic` 이 실린다(닫힌 절을 서버가 거를 수 있게) | `StudyTopicView.test.tsx` 채팅 본문 셋 | (메인) `ChatPanel.tsx:77` `study_topic` 줄을 지움 | 3 failed · 47 passed | 되돌림(작업 트리 깨끗) |
 
 ## 리뷰 ledger
 
