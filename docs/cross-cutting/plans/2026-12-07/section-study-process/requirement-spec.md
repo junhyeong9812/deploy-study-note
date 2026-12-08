@@ -270,3 +270,37 @@ backend 만:
 
 **사용자의 답(12-08 14:20)**: "backend를 정본으로, 검사기는 보조". 불변식 "검사기와 backend 의 읽기가 같은 글을 같게 판정한다"를 이것으로 바꾼다 — **학습 파일의 꼴은 backend 의 `StudyContentReader` 가 정본**이다. 글 저장소의 검사기는 쓰는 사람을 돕는 보조(같이 보는 규칙의 대부분을 같게 잡는다 — 리뷰 · 재점검에서 일치 사례 63 · 열하나가 같음). 두 쪽이 갈리는 가장자리 아홉(`##` 앞의 `###` · 제목 속 ` > ` · 불릿을 포함한 줄의 변형 판정 · 빈 질문 글 앞의 구분자 · 유니코드 공백의 집합 · 질문 파일의 4칸 · 탭 들여쓴 울타리 · U+0085 · U+2028)은 알려진 한계(README §9 와 backend 의 TESTING 문서에 한 줄). 대신 **절차**: 학습 파일을 글 저장소에 올리기 전에 backend 의 읽기로도 한 번 돌린다(시범 셋은 했다 — 셋 모두 `Read` · S5 의 35주제도 같게).
 
+### 조각 3a 의 계약 (S3a — 예측 → 대조 · 단계 학습 화면 · 12-08 16:43 메인이 정함 · stakes 높음)
+
+**사용자의 답(12-08 16:43)**: 가리는 범위 = "단계 학습 화면과 그 채팅에서만"(위키의 주제 화면 · 검색 · 이력 · `/api/doc` 은 지금처럼 공개) · 화면의 자리 = "주제별 새 학습 화면" · 나눠 내기 = 예측 · 대조(S3a) 먼저, 인출 · 통합(S3b) 다음.
+
+**기본으로 정한 것(되돌리기 쉬움 — 합의 때 보인다)**: 절은 **차례대로** 연다(앞 절의 대조를 내야 다음 절의 예측이 열린다) · 예측은 공백을 뺀 글자 10자 이상 4,000자 이하 · 대조의 "달랐다"는 한 줄(1 ~ 1,000자)이 있어야 한다 · 예측 · 대조는 한 절에 한 번(다시 내면 처음 것을 돌려준다 — 고치지 않는다) · 하루 상한(방문자) 예측 300 · 대조 300 · 정리 글의 "읽기만" 절(`4-study.md` 에 적지 않은 절)은 그 앞의 네 단계 절이 모두 대조까지 끝나면 함께 열린다(첫 네 단계 절 앞의 읽기만 절은 처음부터 열림 · `intro` 포함) · "생각의 실마리"(공통 질문 셋 — 명세 0절)는 화면의 접힌 칸에.
+
+**backend**
+1. 새 표 둘(`ProgressStore.SCHEMA` 에 `CREATE TABLE IF NOT EXISTS` — 기존 표는 고치지 않는다):
+   - `study_prediction(prediction_id UUID PK, visitor_id BIGINT NOT NULL REFERENCES study_visitor(id) ON DELETE CASCADE, topic_path, section_id, study_sha(그때 읽은 글 저장소의 판), prediction TEXT, submitted_at)` · UNIQUE(visitor_id, topic_path, section_id).
+   - `study_contrast(contrast_id UUID PK, visitor_id … CASCADE, topic_path, section_id, verdict CHECK IN ('SAME','SAME_DIRECTION','DIFFERENT'), explanation TEXT NULL, submitted_at)` · UNIQUE(visitor_id, topic_path, section_id).
+2. `GET /api/study/topic?topic=` — 그 방문자의 단계 학습 상태. `data`: `{topic, available, unavailable_reason, sections: [{id, order, kind: "STAGED"|"READ_ONLY", state: "LOCKED"|"PREDICT"|"CONTRAST"|"DONE"|"OPEN", title?, pre_reading_question?, prediction?, contrast?}], thinking_prompts}` — 규칙: **잠긴 절(LOCKED)에는 제목도 글도 없다**(번호만) · 지금 예측할 절(PREDICT)에는 읽기 전 질문만(제목 없음) · 예측한 절(CONTRAST · DONE)과 열린 읽기만 절(OPEN)에만 제목. 학습 콘텐츠가 없거나 꼴이 어긋나면 `available=false`(WARN 한 줄 — 까닭의 갈래만).
+3. `GET /api/study/section?topic=&section_id=` — 그 절의 `{id, title, markdown}`. **예측하지 않은 네 단계 절 · 열리지 않은 읽기만 절은 403 `not_unlocked`**(없는 절 · 없는 주제는 404).
+4. `POST /api/study/predictions {prediction_id, topic, section_id, prediction}` — 그 절이 지금 PREDICT 상태일 때만 저장(아니면 409 `not_current`) · 저장되면 응답에 그 절의 제목 · 글(=열림). 첫 저장이 방문자를 만든다(쿠키 — 퀴즈의 첫 답과 같은 관례 · 새 방문자 상한 공유). 같은 `prediction_id` 를 다시 보내면 처음 결과.
+5. `POST /api/study/contrasts {contrast_id, topic, section_id, verdict, explanation}` — 그 절이 CONTRAST 상태일 때만.
+6. **채팅의 단계 학습 판**: `POST /api/chat`(와 `/escalate`)의 선택 칸 `study_topic`. 있으면 `doc_path` 는 그 주제의 `2-summary.md` 여야 하고(아니면 422) · 서버가 **그 방문자에게 열린 절만 이은 글**을 문서로 쓴다(목차 · 앞 절의 끝 · 절을 고르지 않은 앞부분 · Claude 의 문서 몫 모두 그 글에서) · 잠긴 절을 `section_id` 로 고르면 절 없이 답한다 · `companion_doc_path` 는 받지 않는다(422) · 열린 절이 하나도 없으면 문서 없이 답한다. 쿠키가 없으면 열린 절은 처음부터 열린 읽기만 절뿐.
+7. 로그: 예측 · 대조 · 채팅의 학습자 글을 남기지 않는다(길이 · 갈래만).
+8. 끝냄 · 복습 · 퀴즈는 바뀌지 않는다(새 표를 그 계산에 넣지 않는다). "내 기록 지우기"는 CASCADE 로 새 표도 지운다(응답의 칸은 그대로).
+
+**front**
+- 새 화면 `/study/<주제 경로>`(cs · playground 의 퀴즈 주제 · 학습 콘텐츠가 있을 때) — 주제 화면에 "단계로 공부하기" 링크(있을 때만).
+- 절의 줄: 잠긴 절은 "절 N"(제목 없음) · 지금 절은 읽기 전 질문 + "생각의 실마리"(접힘) + 쓰기 칸(빈 칸 · 10자 아래면 단추가 잠김 — "모르겠다" 단추 없음) → 내면 그 절의 제목과 글이 펼쳐지고 그 아래 대조(세 단추 + "달랐다"면 한 줄) → 다음 절. 읽기만 절은 열리면 그대로 보인다. 다시 오면 서버의 상태대로 이어 간다.
+- 목차는 열린 절의 제목만(잠긴 절은 번호). 화면의 채팅은 `study_topic` 을 싣는다.
+- 서버 렌더(HTML)에도 잠긴 절의 제목 · 글이 실리지 않는다.
+
+| 불변식(S3a) | 지키는 테스트(이름 = 규칙 문장) |
+|---|---|
+| 잠긴 절의 제목 · 글은 학습 API 의 어느 응답에도 없다(주제 상태 · 절 · 예측 · 대조) | backend: 잠긴 절의 제목과 글의 표지 글자가 응답에 없다 |
+| 예측을 내기 전에는 그 절을 받을 수 없다 · 차례를 건너뛸 수 없다 | backend: 예측 없는 절은 403 · 지금이 아닌 절의 예측은 409 |
+| 단계 학습 채팅의 메시지(로컬 · Claude)에 잠긴 절의 글 · 제목이 없다 | backend: 잠긴 절의 표지 글자가 메시지 · 프롬프트에 없다 |
+| 예측 · 대조는 덧붙이기만 · 남의 기록이 섞이지 않는다 · 방문자를 지우면 사라진다 | 엔진: UNIQUE · CASCADE · 다른 방문자의 상태가 섞이지 않는다 |
+| 학습 콘텐츠가 없는 주제 · 꼴이 어긋난 주제는 단계 학습이 없고 기존 화면은 그대로 | backend · front: `available=false` · 기존 테스트 전부 |
+| 끝냄 · 복습 · 퀴즈의 응답은 바뀌지 않는다 | backend: 예측 · 대조가 있어도 주제 상태 · 복습이 같다 |
+| 학습자의 글은 로그에 없다 | backend: 로그에 예측의 표지 글자가 없다 |
+
