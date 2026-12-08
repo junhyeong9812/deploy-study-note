@@ -82,6 +82,7 @@
 | 12-08 18:03 | S3a-backend 구현의 회수 — `52f83e8` → 메인이 커밋 메시지의 제목 뒤 빈 줄만 고침(push 전 · 내용 그대로 → `34f17cd`)(원시각 17:29:23 ~ 17:58:00) → **S3a 듀얼 리뷰 루프 1회차 착수** | 메인의 재실행: **1313 · 실패 0 · 건너뜀 55**(18:0x) · diff 11 파일(새 `StudySectionStates.kt` · 표 둘 · `recordStudy` 의 `FOR UPDATE` 묶음 · `StudyService` · `StudyController`(no-store · 64 KiB · 415) · `ChatService.studyChat` · `ChatController` 의 `study_topic`) · 고장 내기 한 건(아래 표) · 워커의 실행: 엔진 117 통과(새 12 포함) · 고장 내기 9. 워커가 정한 것(리뷰가 본다): 콘텐츠를 모르면 학습 채팅은 intro 만 · 읽기 전 질문은 PREDICT 절의 것만 · 64 KiB · 415 · 같은 번호 재전송은 `already=false` |
 | 12-08 18:49 | **S3a 듀얼 리뷰 루프 1회차 종합**(backend: Opus 실행 18:04:22 ~ 18:47:32 · codex 18:05 읽기만 / front: Opus 실행 18:04:23 ~ 18:16:08 · codex 18:08 읽기만) → 명세 "조각 3a 의 계약 — 고침 2" | **실행으로 본 새는 길 0**(backend: 실제 시범 콘텐츠 · 절 21 · 아홉 단계 × 모든 표면 × 실패 분기 다섯 — 표지 0 / front: 운영 빌드 · 실제 브라우저 · HTML · RSC · 모든 응답 · prefetch — 표지 0) · `study_topic` 없는 채팅은 기준과 스무 입력 모두 diff 0 · 엔진의 동시성 · 멱등 · 되돌림 통과. **고친다**: 다시 닫힌 절의 학습 기록(판마다 키) · 다시 닫힌 대상 절의 제목(front) · 예측 칸이 차례에 묶임(front) · 머리띠의 검색 칸이 새는 길(front — 검색 없는 머리띠) · 테스트의 빈 곳(backend 넷 — 닫는 쪽 실패의 intro 만 · Claude 경로의 예측 · 한국 날짜 경계 · 기록 두 칸 / front 열 — 기록 중계 등) · 공백 · 제어 글자의 집합(두 쪽 같게) · 예측이 조용히 빠짐(잘라 싣기) · 목차 접기 · 초점 · noindex · WARN. **받아들인 한계**: 쿠키 없는 첫 예측의 동시 탭 · 부모 `##` 제목의 변경 |
 | 12-08 19:18 | 사용자의 물음(원문): "프론트쪽 학습경로 프로세스 표현하는건 아직이지?" → 메인이 리뷰어의 스크린숏(가짜 backend · `~/Pictures/study-note-review/study/`)을 보이고 단계 표시(네 단계 중 어디 · 주제 진행)가 없음을 알림 → 사용자의 답(원문): "아 나중에 다 통합하고 정리해서 배포해야되겠구나. 그리고 추가적으로, 스터디 노트의 히스토리쪽 업데이트 한번해보자. 지금부분이 최신부분이 아닐꺼고, 변천산업데이트및 이러한 학습 오픈소스 학습 시스템도 진행해야되지않아?" → 선택 질문: 차례 = "단계 학습 끝낸 뒤 차례로" · 히스토리 = "최신 버전까지 내용을 더한다, 없는 갈래를 더한다, 학습 기능에 잇는다" · 오픈소스 = "맞다 — opensource/ 를 학습 흐름에" | **결정**: S3a 는 홀로 배포하지 않는다 — S3b(인출 · 통합)와 합쳐 정리한 뒤 한 번에 배포(단계 표시도 그때 설계) · 새 작업 둘(변천사 업데이트 · opensource 를 학습 흐름에)은 이 작업을 끝낸 뒤 차례로 — 각각 새 작업 폴더의 명세부터(NEXT 에 적음) / 리뷰 반영 테스트 회수(backend `917cc74` — 실패 10 모두 새 · front `eb24e53` — 실패 22 모두 새 · 고친 목차 테스트 둘) → 구현 워커 둘에 반영 |
+| 12-08 19:28 | S3a-front 리뷰 1회차 반영의 회수 — `6cd67d4`(원시각 19:18:33 ~ 19:26) | 메인의 재실행: vitest **2274 · 실패 0** · diff 5 파일(`Header` 의 `search` prop · 학습 쪽 · 글자 판정 · 화면 · css) · 고장 내기 한 건(아래 표) · 워커의 실행: tsc 0 · `next build` 통과 · 고장 내기 열 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -119,6 +120,7 @@
 | 답 구분자의 변형은 오류다(backend) | `StudyContentCheckerAgreementTest` c14 · `StudyContentReaderAmendmentTest` "6 - …" 둘 | (메인) `StudyContentReader.kt:412` `reject(ANSWER_SEPARATOR_FORM …)` 앞에 `if (false)` | 115 가운데 3 실패 — 거절해야 할 글(ANSWER_SEPARATOR_FORM)을 받아들였다 | 되돌림(작업 트리 깨끗) |
 | 학습 채팅의 요청에 `study_topic` 이 실린다(닫힌 절을 서버가 거를 수 있게) | `StudyTopicView.test.tsx` 채팅 본문 셋 | (메인) `ChatPanel.tsx:77` `study_topic` 줄을 지움 | 3 failed · 47 passed | 되돌림(작업 트리 깨끗) |
 | 학습 채팅은 위키 채팅의 기록을 싣지도 보여 주지도 않는다 | `StudyChatTest` 둘(위키 채팅의 기록은 … · 학습 채팅의 기록은 학습의 키에 …) | (메인) `ChatService.kt:420 · 502` 기록 자리를 `docPath` 로 | 15 가운데 2 실패 | 되돌림(작업 트리 깨끗) |
+| 학습 화면의 머리띠에는 검색 칸이 없다(자동완성이 정리 글의 조각을 보이지 않게) | `studyPage.test.tsx` 머리띠 테스트 셋 | (메인) `page.tsx:33` `<Header search={false} />` → `<Header />` | 3 failed · 20 passed | 되돌림(작업 트리 깨끗) |
 
 ## 리뷰 ledger
 
