@@ -134,6 +134,7 @@
 | 12-09 03:20 | front 배포 success(03:20:13) → **S3a+S3b 운영** 확인: 운영 `GET /api/study/topic`(cs/os/01 — 쿠키 없음): 절 1 OPEN(읽기만) · 절 2 PREDICT · 나머지 LOCKED · 글 없음 · 통합 LOCKED · `/study/cs/os/01-kernel-and-user-mode` 200 · 헤드리스 크롬 스크린숏(단계 표시 ① 예측 · "네 단계 절 6 가운데 0 끝" · 예측 칸 · 실마리) → 운영 끝까지 검증 워커(새 방문자 · HTTP · 끝나면 기록 지우기) | |
 | 12-09 03:26 | 운영 끝까지 검증 회수(Opus · 원시각 03:21:18 ~ 03:25:23 · 새 방문자 · cs/os/01 · HTTP 60 요청 모두 200) → **S3 운영 검증 통과** | 네 단계 절 6 + 통합 DONE(메인이 `final-topic.json` 으로 교차 확인 — 통합 DONE · 네 단계 절 6 CONTRASTED) · 시도 전 가림 · 힌트 첫 칸만 · RETRY 에서 정답 글 · 포기 = 틀림 · 통합 인출 중 글 가림 · Claude 제안 12/12 성공(평균 4.2초 · manual 0 · 근거 구절 모두 실제) · 질문 Q1 ~ Q9 ONE_DAY · 다음 12-10 · 기록 지우기 13 시도 → 처음 상태. **관찰(후보 — NEXT)**: 제안의 `present: null`(거른 요소)이 질문에 따라 1 ~ 3개 — 학습자가 직접 고를 칸이 늘어남(까닭 미확인 — 구절 길이 40자 상한 의심) · "도움 받은 맞음"은 첫날이 모두 ONE_DAY 라 운영에서 구별 못 함(단위 테스트로만) |
 | 12-09 03:32 | S4 backend 테스트 회수 — `f74e6d1`(원시각 ~ 03:31:30 · 단위 1475 · 실패 56 = 새 · 고친 것만 · 엔진 136 · 실패 5 = 새 ReviewEngineTest) → 두 테스트 워커의 갈림을 메인이 정함 → front 테스트 워커에 맞춤 · backend 구현 워커 착수 | **정함**: 확정 대기 중 포기 = **새 attempt_id**(서버가 대기 시도에 틀림 · 새 줄 없음 — backend 의 읽기 · front 의 "그 시도의 id"는 버림) · 표본은 backend 가 정본(`review-today-contract.json` · `topic-contract.json` 의 `review_locked`) — front 는 같은 바이트로 · `done_today` = 오늘 DONE 항목 수 · variant 0 부터 · DONE 은 목록 끝 · 칸이 없으면 뺀다(variant 만 null) |
+| 12-09 03:34 | S4 front 테스트 맞춤 회수 — `4f32bf9`(03:34:27 · 빨강 155 · 기존 119파일 통과) → front 구현 워커 착수(backend 구현과 나란히 · 파일 범위가 다른 저장소) | 메인: 표본 둘이 backend 와 `cmp` 같음 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
