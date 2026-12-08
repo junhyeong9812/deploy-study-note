@@ -136,6 +136,7 @@
 | 12-09 03:32 | S4 backend 테스트 회수 — `f74e6d1`(원시각 ~ 03:31:30 · 단위 1475 · 실패 56 = 새 · 고친 것만 · 엔진 136 · 실패 5 = 새 ReviewEngineTest) → 두 테스트 워커의 갈림을 메인이 정함 → front 테스트 워커에 맞춤 · backend 구현 워커 착수 | **정함**: 확정 대기 중 포기 = **새 attempt_id**(서버가 대기 시도에 틀림 · 새 줄 없음 — backend 의 읽기 · front 의 "그 시도의 id"는 버림) · 표본은 backend 가 정본(`review-today-contract.json` · `topic-contract.json` 의 `review_locked`) — front 는 같은 바이트로 · `done_today` = 오늘 DONE 항목 수 · variant 0 부터 · DONE 은 목록 끝 · 칸이 없으면 뺀다(variant 만 null) |
 | 12-09 03:34 | S4 front 테스트 맞춤 회수 — `4f32bf9`(03:34:27 · 빨강 155 · 기존 119파일 통과) → front 구현 워커 착수(backend 구현과 나란히 · 파일 범위가 다른 저장소) | 메인: 표본 둘이 backend 와 `cmp` 같음 |
 | 12-09 03:45 | S4 front 구현 회수(1차) — `380c4d6`(원시각 ~ 03:44:10 · 2601 가운데 2600 · 남은 빨강 1 = 홈 '복습 시작' ↔ 기존 `TodayReview.test.tsx:78 · :90` 의 링크 수 단언 충돌 — 워커가 멈추고 보고) → 메인 판정: 계약이 기존 단언을 바꾼다 → 테스트 워커가 기존 단언을 주제 링크만 세게 고친 뒤 구현 워커가 링크 한 줄 | 워커의 고장 내기 셋 잡힘(ANSWER 의 elements · REVIEW_LOCKED 의 title · 제안 70초). 뺀 것: DONE 에 요소 목록 · GRADE 의 포기 · content_changed 뒤 재조회(화면 확인 때) |
+| 12-09 03:49 | S4 front 회수 — 테스트 `a353fcc`(03:45:36 · 기존 `TodayReview.test.tsx` 링크 단언을 주제 링크만) · 구현 `d2667d2`(03:47:19 · 홈의 "복습 시작" 링크 — 주제 목록 뒤) | 메인 재실행: vitest 126 파일 · 2601 통과 · 실패 0 · 건너뜀 0 · 구현 커밋 둘이 테스트 · 표본을 건드리지 않음(0 · 0) · AI 표기 0 · 범위 = 중계 여섯 · `/review` · loadReviewToday · reviewToday · ReviewTodayView · studyTopic · StudyRetrieval(export) · StudyTopicView · TodayReview. 메인 고장 내기(사본 · `isClosedSection` 에서 REVIEW_LOCKED 제거): 3 실패(닫힌 절 · 잠긴 자리의 /review 링크 · 잠긴 절에 예측 칸 없음) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
