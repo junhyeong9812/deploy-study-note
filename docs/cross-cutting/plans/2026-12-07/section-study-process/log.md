@@ -54,6 +54,7 @@
 | 12-08 12:43 | 사용자: "진행하자. 정리하고 그리고 앞으로 남은 작업은 어떤것들이 존재해?" → 시범 초안 셋(셋째 판)을 승인으로 받음 · 구현 워커 둘 착수(검사기를 고침 1 에 — 앞의 검사기 구현 워커를 이어서 / backend 의 숨김과 읽는 도메인 — 새 Opus 워커) · `NEXT.md` 의 "진행 중" · 남은 작업을 갱신 | 차례: 검사기 · backend 회수 → 듀얼 리뷰 1패스(backend 의 숨김은 경계 — 리뷰 필수) → backend PR · 병합 · 운영에서 `4-study.md` 가 404 인지 확인 → 글 저장소 PR(검사기 · README · 초안 셋) → 병합(사용자 확인) |
 | 12-08 12:50 | S2 검사기의 고침 1 반영 회수 — `3221b489`(검사기) · `b09b55dd`(README §9)(원시각 12:43:26 ~ 12:48:23) | 메인의 재실행: unittest **219 · OK** · diff 는 `check_notes.py` · `cs/README.md` 둘 · 워커의 실행: `--all` 이 기준 `ab609e0c` 와 diff 0(786 PASS) · **승인된 초안 셋 모두 PASS(`4-study.md` 오류 0)** · 고장 내기 15 가운데 14 가 잡힘. 메인의 고장 내기 한 건(아래 표). 빈틈 하나: 울타리 줄을 꼴 검사에서 건너뛰지 않게 고장 내도 통과(B13) → 테스트 워커에 "그 글은 오류 0" 단언을 더하게 함 |
 | 12-08 12:52 | S2 검사기 테스트 보강 회수 — `818cd17f`(원시각 12:50:12 ~ 12:51:52 · 테스트 파일 한 줄) | 메인의 재실행 219 · OK · 워커의 실행: 울타리 줄을 건너뛰지 않게 고장 낸 사본에서 그 테스트가 실패("꼴이 아닌 줄 ````text") → B13 의 빈틈이 막힘. 글 저장소 쪽 코드는 리뷰 대기(backend 회수 뒤 함께 듀얼 리뷰) |
+| 12-08 13:08 | S2 backend 구현의 회수 — `b12a248`(원시각 12:43:26 ~ 13:02:43 · push 하지 않음) → 듀얼 리뷰 1패스 착수(backend · 검사기 각각 Opus 실행 ∥ codex) | 메인의 재실행: **1212 · 실패 0 · 건너뜀 55**(13:0x) · diff 5 파일(`PathGuard` · `DocClassifier` · `QuizSplitter`(`questionsOf` 공개 함수 하나) · `DocumentSections`(**계획 밖 — `openingFenceOf` · `closesFence` 를 private → internal 만** · 울타리 판정을 다시 쓰라는 지시를 따를 길이 이것뿐 → 받아들임) · `StudyContentReader`) · 고장 내기 한 건(아래 표) · 워커의 실행: 승인된 초안 셋 모두 `Read` · 숨김 판정을 거치지 않는 읽기 길 없음(호출처 전수 표). 워커가 본 흔들리는 기존 테스트: `StudyContentQuizUnchangedTest` 의 Set-Cookie 머리 전체 견줌(짐작: 초 경계) → 리뷰어가 원인 확인 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -85,6 +86,7 @@
 | 표지에 싣는 제목이 길어도 메시지가 4,000 이하다 | `ChatSectionReviewTest` "표지에 싣는 절의 제목은 앞 100 코드 포인트까지이고 …" | (메인) `ChatService.kt:66` `SECTION_TITLE_CODE_POINTS = 100` → `10_000` | 제목이 길 때 메시지가 4000 을 넘는다 | 되돌림(작업 트리 깨끗) |
 | 기존 질문은 모두 어느 절이나 통합에 속한다(규칙 3) | `test_check_notes_study` "어느 절과 통합에도 속하지 않는 기존 질문은 틀림" · "어디에도 쓰이지 않는 새 질문 정의는 틀림" | (메인 · 사본에서) `check_notes.py:593` `error(… 속하지 않음)` → `pass` | FAILED (failures=2) | 사본이라 worktree 는 그대로 |
 | 통합의 연결 쓰기는 한 줄 또는 두 줄 | `test_check_notes_study` "통합에 연결 쓰기가 셋이면 틀림" | (메인 · 사본에서) `check_notes.py:446` `STUDY_LINKS = (1, 2)` → `(1, 3)` | FAILED (failures=1) | 사본이라 worktree 는 그대로 |
+| `4-study.md` 는 어느 읽기 길로도 나가지 않는다 | `StudyContentHiddenTest` 12건(옛 판을 주어도 … 외) | (메인) `PathGuard.kt:21` ` || isStudyContentPath(path)` 를 뺌 | `/api/doc path=cs/os/01-kernel-and-user-mode/4-study.md at=…` 없는 글과 상태가 다르다 | 되돌림(작업 트리 깨끗) |
 
 ## 리뷰 ledger
 
