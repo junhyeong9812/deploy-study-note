@@ -126,6 +126,7 @@
 | 12-09 01:23 | backend 고침 4 테스트 회수 — `a10bd00`(원시각 ~ 01:22:53 · 단위 1418 · 실패 4 = 새 5 가운데 4 · 포트 껍데기 `GradingClaim` · `acquire` · `release(attemptId, token)`) → backend 구현 워커 재개 | |
 | 12-09 01:44 | backend 고침 4 회수 — `bd7d3aa`(원시각 01:23:19 ~ 01:35:59 · GradingQuota · StudyService · README · 워커: 단위 1418 · 0 · 엔진 131 · 0 · 고장 내기 둘 잡힘) → **재점검 1회 착수**(Opus · 고침 4 의 diff 한정) | 메인 재실행: 단위 1418 · 실패 0 · 오류 0 · 건너뜀 55(01:42:02) · 범위 = 셋 · AI 표기 없음. **고장 내기(사본 · Lua 의 `==` → `~=`)는 단위 29 모두 통과 — 단위 테스트는 가짜 점유로 돌아 Redis 스크립트를 보지 못한다**(테스트 빈 곳) → 메인 스모크: 실제 `redis:7-alpine` 에 파일의 스크립트 그대로 — 남의 토큰 = 0 · 키 남음 / 내 토큰 = 1 · 키 지워짐. Spring `execute` 의 반환형 경로는 미확인(예외는 삼키고 120초 만료로 풀림) — 생략한 검증으로 적는다 |
 | 12-09 01:50 | 고침 4 재점검 회수(Opus 01:49:52 · 사본 실행: backend Suggestion · Quota 33 통과 · front StudyRetrieval 66 통과 · 고장 내기 셋 잡힘 · 실 Redis 스크립트 셋 경우) → **S3b 리뷰 닫음** | 고침 4 의 1 ~ 4 닫힘 · 치명 · 높음 · 중간 0. 낮음: Claude 뒤 저장 실패의 점유 = 받아들임(명세 덧붙임) · Redis 판 토큰 풀기의 단위 테스트 없음 = 후보(NEXT) · 포트의 토큰 없는 기본 풀기 = 후보 |
+| 12-09 02:51 | push(push-scan 셋 모두 걸린 것 0) · PR 셋 생성 — 러너 claude#5(`feat/grading-purpose` · `4619a74`) · backend#66(`feat/study-predict` · `bd7d3aa` — S3a+S3b) · front#76(`feat/study-predict` · `0a38127` — S3a+S3b) | 병합 · 배포는 사용자 확인 대기 · 배포 차례: 러너 → `PUT /limits`(전체 360 · 80) → backend → front |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
