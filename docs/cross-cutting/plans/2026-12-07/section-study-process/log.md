@@ -61,6 +61,7 @@
 | 12-08 13:33 | S2 검사기의 고침 2 반영 회수 — `c83c2736`(검사기) · `17130e2f`(README §9)(원시각 13:26:46 ~ 13:31:33) | 메인의 재실행: unittest **249 · OK** · diff 는 `check_notes.py` · `cs/README.md` 둘 · 워커의 실행: `--all` 기준과 diff 0 · 초안 셋 PASS · 고장 내기 16 가운데 15 가 잡힘(C6 빈 `## 새 질문` 은 기존 "빈 절" 오류가 같은 낱말을 채워 통과 — 같은 판정은 지켜짐 · 후보) · 메인의 고장 내기 한 건(아래 표). 워커가 정한 것: 질문 번호를 뽑을 때의 울타리는 `DocumentSections` 판정(`QuizSplitter` 의 판정과 경계에서 다를 수 있음 — 두 쪽 견줌에서 본다) |
 | 12-08 13:51 | S2 backend 고침 2 반영 회수 전 — `1af4784`(원시각 13:31:34 ~ 13:49:55) 보고 + **메인의 두 쪽 견줌**(backend 의 일치 사례 열하나를 검사기의 `study_errors` 에 직접 넣음) | 열하나의 판정이 backend 의 기대와 모두 같음(c06 의 H1 경로는 검사기의 `title_error` 가 따로 봄). **갈림 하나**: `4-study.md` 의 `## 통합` 끝에 언어 태그가 있는 울타리(안에 `## 모르는 머리`) — 검사기는 받음(테스트가 받기를 요구) · backend 는 거절(테스트 M5 가 거절을 요구) → 메인이 정함: 학습 글에는 울타리를 쓰지 않는다(둘 다 거절 — 조용한 누락을 막는다 · 명세 덧붙임). backend 의 죽은 줄 하나(빈 답 판정 — 끝 공백을 먼저 떼어 닿지 않음)는 지운다 |
 | 12-08 13:55 | S2 울타리 금지의 반영 회수 — 검사기 테스트 `a77e56f9`(13:51:29 ~ 13:52:33) · 검사기 `cfaefd50` · README `2366ab69`(13:52:56 ~ 13:54:30) · backend `4b6e3cc`(죽은 줄 삭제 · 13:51:32 ~ 13:54:57) | 메인의 재실행: 검사기 unittest **249 · OK** · 갈렸던 울타리 사례를 검사기에 다시 넣음 → `## 통합`: 코드 울타리를 두지 않는다(거절 — backend 와 같음). 워커들의 실행: `--all` diff 0 · 초안 셋 오류 0 · 고장 내기(울타리 거절을 끔) 10 실패 / backend 1254 · 실패 0 · 다섯 자리 모두 거절(임시 테스트) — 지키는 테스트가 하나뿐이라 테스트 워커에 다섯을 더하게 함 |
+| 12-08 14:02 | S2 backend 최종 회수 — `1af4784` · `4b6e3cc`(구현) · `bb1abec` · `b929998`(테스트 — 울타리 다섯 자리 13:55:41 ~ 13:58:51) + 리뷰 반영의 재점검(Opus) 착수 | 메인의 재실행: **1259 · 실패 0 · 건너뜀 55**(14:01) · `src/main` 의 반영 diff 는 `StudyContent.kt` · `StudyContentReader.kt` 둘 · 고장 내기 한 건(아래 표) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -94,6 +95,7 @@
 | 통합의 연결 쓰기는 한 줄 또는 두 줄 | `test_check_notes_study` "통합에 연결 쓰기가 셋이면 틀림" | (메인 · 사본에서) `check_notes.py:446` `STUDY_LINKS = (1, 2)` → `(1, 3)` | FAILED (failures=1) | 사본이라 worktree 는 그대로 |
 | `4-study.md` 는 어느 읽기 길로도 나가지 않는다 | `StudyContentHiddenTest` 12건(옛 판을 주어도 … 외) | (메인) `PathGuard.kt:21` ` || isStudyContentPath(path)` 를 뺌 | `/api/doc path=cs/os/01-kernel-and-user-mode/4-study.md at=…` 없는 글과 상태가 다르다 | 되돌림(작업 트리 깨끗) |
 | 답 구분자의 변형은 오류다(복습 화면에 답이 새지 않게) | `test_check_notes_study` "c14 답의 구분자를 바꿔 쓰면 틀림"(subTest 여섯) | (메인 · 사본에서) `check_notes.py:669` 변형의 수를 `0` 으로 | FAIL 여섯 | 사본이라 worktree 는 그대로 |
+| 답 구분자의 변형은 오류다(backend) | `StudyContentCheckerAgreementTest` c14 · `StudyContentReaderAmendmentTest` "6 - …" 둘 | (메인) `StudyContentReader.kt:412` `reject(ANSWER_SEPARATOR_FORM …)` 앞에 `if (false)` | 115 가운데 3 실패 — 거절해야 할 글(ANSWER_SEPARATOR_FORM)을 받아들였다 | 되돌림(작업 트리 깨끗) |
 
 ## 리뷰 ledger
 
