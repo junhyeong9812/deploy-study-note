@@ -67,6 +67,7 @@
 | 12-08 14:21 | backend push-scan(파일 46 · 걸린 두 곳은 테스트의 표지 글자 `STUDY_SECRET` · `ownerSecret` — 비밀값 아님 · AI 표기 0) → push → **PR #65**. 사용자의 물음(원문): "그리고 결국 주관식으로 생각을 쓰는거라 판독기가 아니라 llm이 해당 맥락이나 서술이 맞는 지 평가하도록 해야되는거 아니야? 판독기가 필요해?" | 메인의 답: 판독기는 학습자의 답을 채점하지 않고 **미리 쓴 학습 파일**을 칸으로 나눈다(힌트 · 요소를 시도 전에 주지 않으려면 필요) · 학습자의 서술 평가는 지금 합의대로 요소마다 본인이 고르고 모델은 의견 — "정답의 요소"가 모델 평가의 기준표가 되므로 LLM 평가는 S3 의 인터뷰에서 기준표 방식으로 재고 묻는다(로컬 모델의 채점 제안은 형식 3/10 — 12-07 측정) |
 | 12-08 14:29 | 사용자: "진행하자." → **backend #65 병합**(merge 커밋 `bb5b30b` · 색인 중 아님) → 배포 success(14:28) → 운영 확인(front 컨테이너에서 backend 로) | 정리 글 200 · `4-study.md` · `4-STUDY.md` 는 없는 글(`9-nothing.md`)과 같은 404 `not_found` · 퀴즈 질문 10 · 절 21 그대로 — 지금 글 저장소에 `4-study.md` 가 없어 "있는 글을 숨기는가"는 글 저장소 병합 뒤 다시 본다 → 글 저장소 PR 준비(초안 셋 · README 의 알려진 한계 한 줄) |
 | 12-08 15:06 | 글 저장소 PR 준비 — README §9 에 "꼴의 정본은 사이트의 읽기 · 갈리는 드문 글은 쓰지 않는다 · 올리기 전에 사이트의 읽기로도"(`f0398b74`) · 승인된 초안 셋을 주제 폴더에(`b6299cee` — 메인이 복사 · 글자 그대로) → 검사(셋 PASS · `--all` 786 PASS · unittest 249 · `gen_area_readme --check` 0 · 기존 네 파일 diff 0) → push-scan(파일 6 · 걸린 것 0 · AI 표기 0) → push → **study-note PR #15** | 병합은 사용자 확인 뒤(명세 7절) · 병합 뒤 운영에서 실제 `4-study.md` 가 404 인지 · 검색에 없는지 본다 |
+| 12-08 15:20 | 사용자: "진행하자" → **study-note #15 병합**(`6a19e40a` · CI 의 notes-check 통과) → 글 저장소의 `sync-wiki` 워크플로가 엣지에서 **504 두 번**(GitHub 러너 → 엣지 · front · backend 로그에 흔적 없음 — 기존 후보 "엣지의 504") → 메인이 backend 컨테이너 안에서 같은 동기화를 요청(컨테이너의 `SYNC_SECRET` 을 그 안에서만 씀 · 출력하지 않음 · `127.0.0.1:8090/internal/sync` · `commit_sha=6a19e40a` · 202 incremental · files=20) → 운영 확인 | 운영 backend 의 글 저장소에 `4-study.md` 셋이 **실제로 있음**(`/data/study-note/repo/cs/os/…`) · `/api/doc` · `/api/doc/sections` · `/api/history/doc` 모두 없는 글과 같은 404 · 트리 · 글 목록 · 최근 변경에 없음 · 검색("읽기 전 질문" · "정답의 요소" · "바꾼 질문")에 없음 · `cs/README.md` 는 새 §9 로 나옴. **S2 닫음** |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -84,7 +85,7 @@
 | S1 | 명세 9 · 원문 2 | 정리 글을 절로 나눠 주는 API · 화면이 절마다 그린다(목차 · "이 절에 질문") · 채팅이 고른 절 + 목차 + 앞 절의 끝을 싣는다 | backend #64(`531a749` — `DocumentSections.kt` · `ContentController` `/doc/sections` · `ChatService` 의 `section_id`) · front #75(`52b4052` — `SectionedSummary.tsx` · `CsTopicView.tsx` · `ChatPanel.tsx`) | 닫음 |
 | S1 | 명세 2 표(채팅의 글 몫) · learning-path 의 "채팅의 글 잘림" | 절을 고르지 않은 채팅의 글 몫을 문맥에 맞게 줄인다(지시와 글의 앞이 잘리지 않는다) · 실제 모델로 확인 | backend #64(`ChatService.kt` 의 `MESSAGE_CODE_POINTS` 4,000 · `DOCUMENT_CODE_POINTS` 3,400) · 실제 모델: 12-08 02:56 줄(프롬프트 ≤ 2,366 토큰) · 운영 03:02 줄 | 닫음 |
 | S1 | 명세 8 가정 1 | 운영 모델로 절 열 개의 스모크(문맥에 드는가 · 쓸 만한 답) | log 12-08 02:56 줄(절 아홉 — 열이 아니라 아홉: 준비한 사례의 수) | 닫음 |
-| S2 | 명세 9 | 콘텐츠의 꼴 · 작성 규칙 · 검사기 · backend 의 읽기 · `cs/os` 주제 셋 초안 → 사용자의 검수 | | 열림 |
+| S2 | 명세 9 | 콘텐츠의 꼴 · 작성 규칙 · 검사기 · backend 의 읽기 · `cs/os` 주제 셋 초안 → 사용자의 검수 | 꼴 · 규칙: 명세 "조각 2 의 계약" ~ "고침 3" · `cs/README.md` §9(study-note #15 `6a19e40a`) · 검사기 `scripts/notes/check_notes.py`(`study_errors` 등) · backend 숨김 `PathGuard.isStudyContentPath` · 읽기 `study/domain/StudyContentReader.kt`(backend #65 `bb5b30b`) · 초안 셋: 사용자 검수 12-08(셋째 판) → `cs/os/{{01,02,10}}/4-study.md` · 운영 확인 log 15:2x 줄 | 닫음 |
 | S3 | 명세 1 표 · 9 | 네 단계의 흐름(예측 · 대조 · 인출 · 통합) · 절 단위의 진행 · 예측 전의 절을 화면과 모델에서 막는다 | | 열림 |
 | S4 | 명세 9 · 원문 5 · 7 | 복습 일정 1 · 3 · 7 · 21 · 60 · 180일(옛 기록의 재계산 · 운영 수 세기) · 힌트를 쓴 답은 다음 날 · 바꾼 질문 · 새 절 전에 복습부터(상한 20) | | 열림 |
 | S5 | 명세 9 | `cs/os` 나머지 35주제의 콘텐츠 → 사용자 확인 뒤 글 저장소에 | | 열림 |
