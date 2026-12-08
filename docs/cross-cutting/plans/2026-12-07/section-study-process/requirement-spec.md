@@ -387,3 +387,39 @@ backend 만:
 | 기존 퀴즈 화면 · 복습 · 끝냄 · 학습 경로는 같은 시도 표를 그대로 읽는다(새 흐름의 시도도 거기에 보인다) | backend · 엔진 |
 | Claude 가 실패해도 학습자는 직접 골라 끝까지 갈 수 있다 | front · backend |
 
+### 조각 3b 의 계약 — 고침 1 (12-08 22:08 · 설계 선검증(Opus ∥ codex) · 사용자 재합의 뒤 · 앞 절과 다른 곳은 이 절이 이긴다)
+
+**사용자의 답(12-08 22:08)**: Claude 한도 = "채점 제안에 따로 넓은 한도" · 힌트와 복습 = "이 규칙만 3b 에 넣는다"(도움을 받은 맞음은 다음 날) · 포기와 끝냄 = "괜찮다 — 포기는 틀림".
+
+1. **학습 흐름의 질문 상태는 학습 흐름의 기록으로만 계산한다**(`study_attempt` 에 있는 attempt_id 의 시도 · `study_hint` · `study_element_check` · 그 시도의 `quiz_grade`) — 위키 퀴즈의 시도는 세지 않는다(위키에서 먼저 풀어도 학습 흐름은 ANSWER 부터). 학습 answers 가 `quiz_attempt` 에만 있는 attempt_id 를 받으면 409 `id_taken`.
+2. **기존 퀴즈 API 와의 경계**: `POST /api/quiz/grades` 는 `study_attempt` 에 있는 attempt_id 를 409 `study_attempt` 로 거절한다 · 위키의 `POST/GET /api/quiz/answers` 로 정답 글이 나가는 것은 3a 의 사용자 답(가리는 범위 = 단계 학습 화면과 그 채팅)에 든다(받아들인 범위) · 학습 흐름의 시도를 위키의 `POST /api/quiz/answers` 로 재전송하면 그 길은 지금처럼 동작한다(받아들인 범위 — 같은 사람의 자기 시도).
+3. **확정 전의 시도는 복습 · 끝냄에 들지 않는다**: 학습 answers 가 `quiz_attempt` 줄을 넣지만, 복습 일정 · 질문 상태 · 끝냄의 계산은 `study_attempt` 에 있으면서 `quiz_grade` 가 없는 시도를 **건너뛴다**(위키의 채점 안 된 시도는 지금처럼 "채점 대기").
+4. **인출 동안 글을 가린다**: 그 절의 질문 가운데 ANSWER · CONFIRM · RETRY 가 있으면 topic 응답에서 그 절의 `markdown` 을 빼고(제목은 남긴다) 학습 채팅의 열린 범위(고른 절 · 목차의 글 · 앞 절의 끝 · 앞부분)에서도 뺀다 · 통합 퀴즈가 그 상태면 모든 네 단계 절의 글을 뺀다.
+5. **topic 의 질문 칸(상태마다)**: LOCKED · ANSWER = `question, state, hints_opened, hint_texts`(연 칸만) / CONFIRM = + `attempt_id, attempt_ordinal, elements, suggestion?`(요소마다 `present` · `quote` 또는 `null` · 실패면 `manual: true`) / RETRY = + `elements, answer_text, grade` / DONE = + `elements, answer_text, grade, gave_up`. 오류 응답에는 요소 · 정답 · 힌트를 싣지 않는다.
+6. **열린 범위의 식**: 네 단계 절 s 는 예측이 있으면 열림(CONTRAST · QUIZ · DONE) · 예측이 없으면 앞의 모든 네 단계 절이 (대조 있음 ∧ 퀴즈 모두 DONE)일 때만 PREDICT · 아니면 LOCKED · 읽기만 절은 앞의 모든 네 단계 절이 (대조 ∧ 퀴즈 DONE)일 때 OPEN · 판이 바뀌어 다시 닫힐 수 있다(3a 의 한계 그대로).
+7. **포기**: ANSWER 에서 = `quiz_attempt`(답 글 `(포기)`) + `quiz_grade` WRONG + `study_attempt.kind='GIVE_UP'` 을 한 트랜잭션 → DONE · CONFIRM 에서 = 409 `not_current`(확정부터) · RETRY 에서 = 새 줄 없이 DONE(첫 시도의 채점이 이미 있다) · 포기는 글자가 아니라 `kind` 로 가른다 · 포기의 WRONG 은 끝냄을 되돌린다(사용자 합의).
+8. **확정**: 요소는 `study_attempt.study_sha` 판에서 읽는다(못 읽으면 지금 판의 요소 수가 같을 때만 · 아니면 409 `content_changed`) · `elements` 길이가 다르면 422 · CONFIRM 이 아니면 409 `not_current` · 같은 시도의 두 번째 확정은 처음 채점과 `already: true` · 제안 전에도 확정할 수 있다 · 확정 = learner 줄들 + `quiz_grade` 를 한 트랜잭션.
+9. **힌트**: ANSWER 에서만(그 밖 409 `not_current`) · `hint_id`(UUID — 같은 id 는 처음 결과) · 초안은 공백을 뺀 10 ~ 4,000자 · 앞 초안과 글자가 같으면 422 · 쓴 힌트 수는 다음 시도의 `study_attempt.hints_used` 에.
+10. **멱등**: 모든 POST 는 클라이언트 UUID(attempt_id · hint_id · connection_id)와 3a 의 멱등 · 겹침 규칙 · S3b 의 POST 는 방문자를 만들지 않는다(쿠키 없음 · 지운 방문자 = 409 `not_current`) · 포기는 `POST /api/study/answers {attempt_id, …, give_up: true}` 로 합친다(같은 멱등 id).
+11. **제안(suggestions)**: CONFIRM 에서만(그 밖은 Claude 를 부르지 않고 409) · 시도마다 한 번 — 실패(busy · 한도 · 시간 초과 · 꼴 실패)도 저장해 다시 부르면 저장된 결과(`manual: true`) · 같은 시도에 진행 중이면 409 `in_progress` · 호출 중에는 DB 잠금을 쥐지 않는다 · 확정 뒤에 도착한 제안은 저장하되 응답 · 화면에 쓰지 않는다 · front 는 학습자가 이미 고른 칸을 덮지 않는다.
+12. **한도(사용자 답)**: 채점 제안은 채팅 넘김의 방문자 한도를 쓰지 않고 **자기 한도**(방문자 · 한국 날짜 하루 60 — Redis · 채팅 넘김과 같은 꼴) · 러너에는 **새 용도 `grading`**(채팅과 같은 시간 · 프롬프트 상한 · sonnet)를 더하고 그 용도 한도 하루 300 · 시간당 60 · 합계 한도를 하루 330 · 시간당 70 으로(채팅 30 · 10 · 분석 30 · 10 은 그대로) — 러너 저장소 · 배포 · 운영의 한도 변경은 이 조각과 함께(러너의 `PUT /limits`). 주인은 방문자 한도를 쓰지 않는다(지금 관례).
+13. **근거 구절의 검사**: 학습자 답의 저장된 원문(무력화 전)과 견준다 · 양쪽의 유니코드 공백(3a 고침 2 의 3)을 모두 지우고 NFC 로 맞춘 부분 문자열(대소문자 구별) · 구절은 공백을 뺀 2 ~ 40 코드 포인트 · 비었거나 짧거나 없으면 그 요소는 **제안하지 않는다**(null — 학습자가 고른다) · 요소 수가 맞지 않거나 줄의 꼴이 틀리면 제안 전체를 manual 로.
+14. **표**: `study_attempt(attempt_id PK REFERENCES quiz_attempt(attempt_id) ON DELETE CASCADE, kind CHECK IN ('ANSWER','GIVE_UP'), round DEFAULT 'learn', ordinal, hints_used, study_sha, submitted_at)` · `study_hint(hint_id PK, visitor_id … CASCADE, topic_path, question_number, round DEFAULT 'learn', slot, draft, opened_at, UNIQUE(visitor_id, topic_path, question_number, round, slot))` · `study_element_check(attempt_id … CASCADE, source CHECK IN ('claude','learner'), element_no, present NULL, quote NULL, created_at, PK(attempt_id, source, element_no))`(제안 실패는 `source='claude' · element_no=0 · present NULL` 의 표지 줄 — 고치는 SQL 없음) · `study_connection(connection_id PK, visitor_id … CASCADE, topic_path, slot, text, submitted_at, UNIQUE(visitor_id, topic_path, slot))` · `study_give_up` 은 두지 않는다.
+15. **하루 상한(방문자 · 한국 날짜)**: 힌트 300 · 답(포기 포함)은 기존 `quiz_attempt` 의 1,000 을 같은 트랜잭션에서 · 확정 300 · 연결 쓰기 300.
+16. **복습과의 관계(사용자 답 — S4 전에 이것만)**: `ReviewedAttempt` 에 `assisted` 를 더한다 — `study_attempt` 의 `hints_used > 0` · `kind = GIVE_UP` · `ordinal = 2`(정답을 본 뒤)인 시도의 CORRECT 는 `restart`(1일 단계). 위키의 시도는 지금 그대로.
+17. **새 질문 N**: 퀴즈 목록에서 빠진다(WARN) — 남은 퀴즈가 없는 절은 대조까지 · 남은 퀴즈가 없는 통합은 연결 쓰기까지.
+18. **로그**: 초안 · 답 · 연결 · 근거 구절 · Claude 의 원 출력을 남기지 않는다(요소 수 · 있음 수 · 결과의 낱말만).
+19. **의견(`/api/quiz/opinions`)**: 학습 화면에는 두지 않는다 · 두 번째 시도의 가림 · 힌트 초안의 "다른 글"은 화면의 약속(받아들인 범위) · 단계 표시의 "끝"은 "네 단계를 거침"(끝낸 주제 = 모든 기존 질문 맞음 — 지금 그대로 · 이 말을 쓰지 않는다).
+
+| 더하는 불변식(S3b) | 지키는 테스트 |
+|---|---|
+| 학습 흐름의 시도는 기존 채점 API 로 채점되지 않는다 | backend |
+| 위키의 시도는 학습 흐름의 질문 상태를 바꾸지 않는다 · 확정 전의 학습 시도는 복습 · 끝냄에 들지 않는다 | backend · 엔진 |
+| 인출 중인 절의 글은 topic 응답과 학습 채팅에 없다 | backend |
+| CONFIRM · RETRY 에서 새로 받은 상태로 끝까지 갈 수 있다 | backend · front |
+| 판이 바뀌어도 확정은 그 시도의 판의 요소에 매겨진다 | backend |
+| 제안은 시도마다 Claude 를 한 번만 부른다(실패 · 두 탭 · 확정 뒤 포함) | backend: 러너 가짜의 호출 수 |
+| 근거 구절 검사는 빈 · 1글자 · 무력화 표지 구절을 받지 않는다 | backend |
+| 힌트를 쓴 · 포기한 · 정답을 본 뒤의 맞음은 복습 단계를 올리지 않는다 | backend: 3일 단계의 복습일에 힌트 쓴 맞음 → 1일 |
+| 러너의 `grading` 용도는 채팅 · 분석의 한도를 쓰지 않는다 | runner |
+
