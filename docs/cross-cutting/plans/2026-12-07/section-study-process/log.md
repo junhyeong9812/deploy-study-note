@@ -185,6 +185,7 @@
 | 12-10 03:27 | S5b-N1 post-fix 재점검 회수(Opus 실행 03:25 · codex 03:13:51 읽기만 · 전문 `scratchpad/review/newq-recheck/`) + 메인의 고장 내기 | **Opus: 병합을 막을 결함 없음**(`3fde87b` 의 archive 로 실행) — `contentOf` 의 호출처 넷이 모두 그 요청의 지금 판 · `known` 은 채팅 한 곳(같은 판의 글) · 같은 열쇠의 동시 읽기 · 읽기 도중 예외 · 여덟 스레드 모두 한 가지 본문 · 루프 3 의 M · M2 · `truncated` 닫힘 · COLD 규칙 성립 · **응답 동일성: 새 질문이 없는 주제의 학습 흐름 34단계 59,717 바이트 · 복습 27,071 바이트가 두 판에서 같음** · 비용(실제 글 38주제 · 가짜 저장소): 새 질문의 기록 15주제 방문자의 따뜻한 학습 API 64 → **0**(기준 4) · today 60 → **0** · 판이 바뀐 뒤 첫 요청은 94(기준 34 — 판마다 한 번 · 후보). **codex 의 높음("`contentOf` 가 기억을 쓰지 않는다") → 기각**: codex 가 작업 트리를 읽은 03:13 은 메인이 고장 내기(315행의 기억을 뺌)를 걸어 둔 때였다(메인의 실수 — 리뷰어가 읽는 동안 작업 트리를 고장 냈다: 커밋 `3fde87b` 의 315행은 `studyContents.at(head, topic) { … }` 이고 지금 작업 트리는 깨끗함을 확인). **메인의 고장 내기**(03:1x): 기억을 뺌 → `ReviewNewQuestionGateTest` 15 가운데 6 실패(WARM 넷 · 비용 · 확정 도중의 장애) → 되돌림. 리뷰를 닫는다(설계 선검증 + 루프 3 + post-fix 재점검). 남은 후보: 판이 바뀐 뒤 첫 요청의 읽기 수 · 같은 열쇠의 동시 읽기 · 기억의 실제 힙 크기 · 위키 재전송 · 장애 주제의 기존 질문 대기의 포기(503 인데 WRONG 저장 — 기준도 같음) · 정답 글을 마크다운으로 그리기(front) · 새 질문을 다시 푸는 길 |
 | 12-10 05:05 | 사용자: "순서대로 진행하자"(push · PR · 병합 · 배포 · 운영 확인) → push-scan → **backend PR #68 병합**(`5aa099b` · merge 커밋) → 배포 success(04:58) → 운영 확인 → **front PR #79 병합**(`fafa951` · 테스트 · 표본만) → 배포 success(05:04) | 올리기 전: 범위 대조(backend 18 파일 · front 4 파일 — origin/main 기준 말한 범위와 같음) · push-scan 걸린 것 0 · AI 표기 0. 배포 직전(04:52 · READ ONLY): `cs/os` 의 예측 · 대조 · 연결 기록 0줄 · 음수 번호 시도 0줄(고침 1 의 9 — 닫히는 절의 영향 0) · 색인 중 아님. **운영 API**(읽기만 · 38주제): 38 모두 200 · available · 네 단계 절의 수와 통합 퀴즈의 이름이 글 파일과 같음(38/38 — 12-09 에는 다섯 주제의 통합이 비어 있었다) · **통합 퀴즈의 새 질문 5**(04 · 23 · 25 · 30 · 31 — 04 는 `N1. (연결) …` 이 LOCKED 로 실림) · `/api/review/today` · `/api/quiz/review` · `/api/learning/paths` 200 · backend 로그의 ERROR · 예외 0 · 새 컨테이너 healthy · front 배포 뒤 `/` · `/study/cs/os/04…` · `/review` 200. **확인하지 못한 것**: 절에 놓인 새 질문 14개가 운영 화면에 나오는 것(잠긴 절은 응답에 퀴즈를 싣지 않는다 — 예측을 내야 보이고 그것은 운영 DB 에 기록을 남긴다: 로컬의 실제 글 스모크가 19개를 셈) · 새 질문에 답 · 복습(다음 날부터)의 운영 흐름 · 운영 git 의 읽기 시간 · 기억의 힙 크기. 되돌림의 한계선: 누가 새 질문을 확정한 다음 날부터는 `b0ec40a` 로 되돌리지 않는다(고침 1 의 10) |
 | 12-10 05:12 | 사용자: "올려도 돼, 순서대로 진행하자" → 마감 착수: 요구 대조 S3 · S4 를 채워 닫음(표의 모든 줄 닫음) · 진행 중 결정 세 줄 · 완료 요약 워커(Opus) 착수 · **아카이브 보류(범위 미확인 — 명세에 study-note `issue/` 쓰기가 없다: 사용자에게 범위를 묻는다)** | CS 이슈 후보(원 식별자는 이 log 에만 — 카드에는 넣지 않는다): ① 바뀌지 않는 판(커밋)의 글을 "장애를 새로 보려고" 기억하지 않아 비용과 판정 갈림이 생김(`contentOf` · `ReviewContents`) ② 같은 표에 음수 번호로 새 종류를 넣을 때 옛 코드와의 되돌림 호환(`quiz_attempt.question_number`) ③ LIMIT 뒤에 걸러 창이 줄어드는 조회(`recentAttemptsOf`) ④ 리뷰어가 읽는 작업 트리에 고장 내기를 걸어 거짓 지적이 나옴(테스트 신뢰성) ⑤ 장애 테스트가 기억이 빈 갈래만 봐서 고침이 절반만 닫힘(`freshHead`) |
+| 12-10 05:16 | 마감: 완료 요약 초안 회수(Opus 워커 05:16:06 · 211k 토큰 · 스니펫 열둘은 병합 커밋에서 복사) → 메인의 교차 확인 → 이 log 에 붙임 · 사용자: "이슈 카드로 정리하고 순서대로 진행하자" → 아카이브 워커 착수(글 저장소 worktree `archive/2026-12-10`) · 임시 작업 트리 13개 정리 | 교차 확인: 초안의 `QuestionName` 스니펫이 backend `5aa099b` 의 `StudyRetrieval.kt:35-46` 과 같음 · `PathGuard` 스니펫이 `bb5b30b` 의 20 ~ 27행과 같음. 초안이 짚은 이 log 의 빈 곳 셋: 요구 대조 S3 · S4(이미 닫음) · 생략한 검증(12-09 01:44 의 미확인을 옮김) · 고장 내기 표(S3a 까지 — 뒤는 타임라인). worktree: backend 다섯(`-newq` · `-predict` · `-review` · `-section` · `-study`) · front 다섯(`-header-roadmap` · `-newq` · `-predict` · `-review` · `-section`) · 글 저장소 둘(`-os` · `-section`) · 러너 하나(`runner-grading`) — 모두 origin/main 에 병합됨 · 변경 0 을 확인한 뒤 `git worktree remove`(강제 없음 · 브랜치는 둠). docs push 전 검사: 저장소 PUBLIC · origin 기준 파일 6 · push-scan 걸린 것 0 · IP 꼴은 127.0.0.1 뿐 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -311,4 +312,335 @@
 
 ## 생략한 검증
 
+- 12-09 01:44(S3b 고침 4): Spring `execute` 의 반환형 경로는 확인하지 않았다(예외는 삼키고 120초 만료로 풀린다는 것까지만 봄) — 긴급 경로의 빚이 아니라 확인하지 않은 것(NEXT "다음에 확인할 것"으로).
+
 ## 완료 요약
+
+> 초안(12-10 05:1x) — 날짜 · 시각 · 수는 이 log 의 타임라인에서 옮겼고 스니펫은 각 저장소의 병합 커밋에서 `git show` 로 복사했다. log 에 없는 것은 "기록에 없음"으로 적는다.
+
+### 무엇이 됐나
+
+| 조각 | 무엇 | PR · 병합 커밋 | 운영 |
+|---|---|---|---|
+| S1 절 나누기와 절 단위 질의 | 정리 글을 `##` · `###` 절로 나누는 `DocumentSections`(식별자 = 부모 제목 + 제목의 sha256 앞 8자) · `GET /api/doc/sections` · 주제 화면이 절마다 그림(목차 · "이 절에 질문") · 채팅이 고른 절 + 목차 + 앞 절의 끝을 싣고, 로컬 모델에 가는 메시지를 4,000 코드 포인트 안으로(옛 글 몫 12,000자 — 앞이 잘리던 문제) | backend #64 `531a749` · front #75 `52b4052` | 12-08 03:02(backend) · 03:06(front) |
+| S2 콘텐츠의 꼴과 시범 주제 셋 | 새 파일 `4-study.md`(절 ↔ 읽기 전 질문 · 퀴즈 · 새 질문 · 힌트 셋 · 정답의 요소 · 바꾼 질문 · 통합)의 꼴과 작성 규칙(`cs/README.md` §9) · 검사기 `check_notes.py` · backend 는 `PathGuard` 로 모든 읽기 길에서 숨기고 읽는 도메인 `StudyContentReader` 만 · 시범 `cs/os` 01 · 02 · 10. 고침 3(사용자 재합의): 꼴의 정본은 backend 의 읽기, 검사기는 보조 | backend #65 `bb5b30b` · study-note #15 `6a19e40a` | 12-08 14:29(backend) · 15:20(글) |
+| S3 네 단계의 흐름(3a 예측 · 대조 + 3b 인출 · 통합) | 새 학습 화면 `/study/<주제>` · 절 상태(LOCKED · PREDICT · CONTRAST · QUIZ · CONTRASTED · OPEN)를 서버가 계산해 닫힌 절의 제목 · 글을 학습 API · 학습 채팅에서 뺌 · 힌트는 시도해야 한 칸씩 · Claude 가 요소마다 있음/없음을 제안하고 학습자가 확정 · 틀린 뒤 한 번 더 · 포기 = 틀림 · 통합(연결 쓰기 → 통합 퀴즈) · 러너에 `grading` 용도 | 러너 claude#5 `c49b976` · backend #66 `7b7dd8e` · front #76 `b348554` | 12-09 03:16(backend 배포) · 03:20(front 배포) · 운영 끝까지 검증 03:26 |
+| S4 복습 | 일정 1 · 3 · 7 · **21 · 60 · 180**일(익힘은 180일 단계를 맞힌 뒤) · 새 "오늘의 복습" 화면 `/review` · 단계 주제는 요소 대조, 나머지는 스스로 채점 · 바꾼 질문 · 오늘 복습이 남으면 새 절이 잠김(하루 상한 20) · 고침 4(화면 확인 뒤): 다음 복습일 · 단계 · 내 답 표시 | backend #67 `b0ec40a` · front #77 `ea21a1b` | 12-09 18:43(backend 확인) · front 배포 ~18:47 · 운영 검증 18:50 |
+| S5 `cs/os` 나머지 35주제 | 작성 워커 → 다른 워커의 검수 → 반영 → 검사기 38 PASS → backend 의 읽기 35 받아들임 · 한 커밋 · 파일 35 · +7,129 | study-note #16 `f3f8e86c` | 12-09 22:24 |
+| S5b 새 질문 N | 운영 확인에서 드러남(새 질문 19개가 퀴즈로 안 나옴 · 통합이 새 질문뿐인 다섯 주제는 통합이 연결 쓰기에서 끝남) → 새 질문을 학습 흐름 · 복습에 받음(이름 `N<k>` ↔ 저장 `-k` · 스키마 그대로 · 정답 글 = 요소의 목록) · 끝냄 · 학습 경로 · 위키 응답은 글자까지 같게 · 글 저장소 장애의 규칙 · (판, 주제)별 학습 콘텐츠 기억 | backend #68 `5aa099b` · front #79 `fafa951`(테스트 · 표본만) | 12-10 04:58(backend 배포) · 05:04(front 배포) |
+
+- front #78(`fe9a862` · `feat/header-review-roadmap`)은 같은 기간에 병합됐으나 이 작업이 아니다 — 별도 작업 폴더 `docs/cross-cutting/plans/2026-12-09/header-progress-review/`.
+- 운영 배포 때의 한도 변경: 러너 `PUT /limits`(전체 360 · 80 · grading 300 · 60 — 12-09 03:10:37 · `changed_by=deploy-s3-grading`). 측정 동안의 일시 상향(12-08 21:51)은 21:58 에 30 · 10 으로 되돌림.
+
+### 핵심 diff (before / after — 실파일에서 복사)
+
+**S1 — 채팅의 글 몫** · backend `src/main/kotlin/xyz/junproject/backend/chat/usecase/ChatService.kt`
+
+before(`d892823` :40-41)
+
+```kotlin
+        const val HISTORY_TURNS = 10          // 모델에 싣는 최근 항목 수 [구현 검증]
+        const val DOC_CONTEXT_CHARS = 12_000  // 문서 컨텍스트 상한(함께 보는 글이 있으면 두 글의 합) [구현 검증]
+```
+
+after(`531a749` :43-54)
+
+```kotlin
+        const val HISTORY_TURNS = 10          // 모델에 싣는 최근 항목 수의 상한 [구현 검증]
+        /**
+         * 로컬 모델에 가는 메시지의 글자 예산(코드 포인트) — 문맥 4,096 토큰 · 한글 산문 0.73 토큰/자의 측정(12-07)에서:
+         * 메시지 전체(system + 기록 + 질문) · 그 가운데 글의 몫(글 · 함께 보는 글 · 진행 조각 — 절을 고르면 목차 · 앞 절의 끝 · 절) ·
+         * 목차 · 앞 절의 끝 · 기록 한 항목 · 기록을 싣는 글의 몫의 바닥(쓸 수 있는 몫이 이 아래면 기록을 싣지 않는다)
+         */
+        const val MESSAGE_CODE_POINTS = 4_000
+        const val DOCUMENT_CODE_POINTS = 3_400
+        const val TABLE_OF_CONTENTS_CODE_POINTS = 600
+        const val PREVIOUS_END_CODE_POINTS = 300
+        const val HISTORY_ITEM_CODE_POINTS = 600
+        const val DOCUMENT_FLOOR_CODE_POINTS = 1_500
+```
+
+**S1 — 절 나누기(새 파일)** · backend `src/main/kotlin/xyz/junproject/backend/content/domain/DocumentSections.kt`(`531a749` :49-60 — before 없음)
+
+```kotlin
+        var currentParent: String? = null
+        val seenIds = mutableMapOf<String, Int>()
+        heads.forEachIndexed { index, head ->
+            if (head.level == 2) currentParent = head.title
+            val parentTitle = if (head.level == 3) currentParent else null
+            val baseId = sha256Prefix(parentTitle.orEmpty() + "\n" + head.title)
+            val seen = (seenIds[baseId] ?: 0) + 1
+            seenIds[baseId] = seen
+            val end = heads.getOrNull(index + 1)?.start ?: markdown.length
+            sections += DocumentSection(if (seen == 1) baseId else "$baseId-$seen", head.title, parentTitle, head.level,
+                markdown.substring(head.start, end))
+        }
+```
+
+**S1 — 채팅 요청에 고른 절** · front `src/features/chat/ui/ChatPanel.tsx`
+
+before(`8d7da61` :63-64)
+
+```tsx
+  const requestBody = (question: string) => JSON.stringify(
+    companionDocPath ? { doc_path: docPath, companion_doc_path: companionDocPath, question } : { doc_path: docPath, question });
+```
+
+after(`52b4052` :72-75)
+
+```tsx
+  const requestBody = (question: string) => JSON.stringify({
+    doc_path: docPath, ...(companionDocPath ? { companion_doc_path: companionDocPath } : {}), question,
+    ...(targetSection ? { section_id: targetSection.id } : {}),
+  });
+```
+
+**S2 — `4-study.md` 숨김 한 줄** · backend `src/main/kotlin/xyz/junproject/backend/content/domain/PathGuard.kt`
+
+before(`531a749` :19)
+
+```kotlin
+    fun isHidden(path: String): Boolean = path.substringBefore("/") in HIDDEN_TOP_LEVEL || isPracticePath(path)
+```
+
+after(`bb5b30b` :20-27)
+
+```kotlin
+    fun isHidden(path: String): Boolean =
+        path.substringBefore("/") in HIDDEN_TOP_LEVEL || isPracticePath(path) || isStudyContentPath(path)
+
+    /** 학습 콘텐츠의 파일 이름 — 힌트 · 정답의 요소를 담아 글 읽기 길에서 숨긴다(절 단위 학습 프로세스 조각 2) */
+    const val STUDY_CONTENT_FILENAME = "4-study.md"
+
+    /** 학습 콘텐츠 경로 — 마지막 조각(파일 이름)이 [STUDY_CONTENT_FILENAME] 와 대소문자 무관하게 같다(폴더 깊이 무관 · 그 이름의 폴더 아래 글은 아니다) */
+    fun isStudyContentPath(path: String): Boolean = path.substringAfterLast("/").equals(STUDY_CONTENT_FILENAME, ignoreCase = true)
+```
+
+**S2 — 콘텐츠의 꼴(시범 주제의 실제 글)** · study-note `cs/os/10-paging-and-tlb/4-study.md`(`6a19e40a` :1-10 — 새 파일)
+
+```markdown
+# os/10-paging-and-tlb — 학습
+
+## 절
+
+### 해결하는 문제
+- 읽기 전 질문: 앞 주제(09)에서는 프로세스마다 크기가 제각각인 메모리 덩어리를 주었다. 그랬더니 빈 곳의 합은 넉넉한데 자잘하게 흩어져 큰 요청을 받지 못하는 일이 남았다. 이 흩어짐을 없애려면 메모리를 어떻게 나누어 주겠는가? 그렇게 바꾸면 가상 주소를 물리 주소로 바꾸는 쪽에 어떤 새 부담이 생길지도 적어 보라.
+
+### 주소 한 개의 분해 — x86-64 4단계
+- 읽기 전 질문: 앞 절에서 x86-64는 페이지 테이블을 4단계로 둔다고 했다. 가상 주소 하나가 네 단계의 표를 차례로 거쳐 물리 주소에 닿게 하려면, 주소의 비트를 어떻게 나눠 각 단계에서 쓰겠는가? 단계마다 표 한 장의 크기는 무엇에 맞추겠고, 맨 첫 표는 CPU가 어떻게 찾게 하겠는가?
+- 퀴즈: Q1
+```
+
+**S3 — 절 상태 계산(새 파일)** · backend `src/main/kotlin/xyz/junproject/backend/study/domain/StudySectionStates.kt`(`7b7dd8e` :29-47 — before 없음)
+
+```kotlin
+object StudySectionStates {
+    fun of(sections: List<DocumentSection>, staged: List<StudySection>, predicted: Set<String>, contrasted: Set<String>,
+           quizPending: Set<String> = emptySet()): List<SectionStatus> {
+        val stagedById = staged.associateBy { it.sectionId }
+        var open = true
+        return sections.mapIndexed { order, section ->
+            val stagedSection = stagedById[section.id]
+            val state = when {
+                !open -> SectionState.LOCKED
+                stagedSection == null -> SectionState.OPEN
+                section.id in predicted && section.id in contrasted && section.id in quizPending -> SectionState.QUIZ.also { open = false }
+                section.id in predicted && section.id in contrasted -> SectionState.CONTRASTED
+                section.id in predicted -> SectionState.CONTRAST.also { open = false }
+                else -> SectionState.PREDICT.also { open = false }
+            }
+            SectionStatus(order, section, stagedSection, state)
+        }
+    }
+}
+```
+
+**S3 — 힌트는 연 칸까지만 그린다** · front `src/features/study/ui/StudyRetrieval.tsx`(`b348554` :90 — 새 파일)
+
+```tsx
+  const openedHints = question.hint_texts.slice(0, question.hints_opened);   // 연 칸까지만 — 더 실려 와도 그리지 않는다
+```
+
+**S4 — 일정 단계** · backend `src/main/kotlin/xyz/junproject/backend/progress/domain/ReviewSchedule.kt`
+
+before(`7b7dd8e` :11 · :61)
+
+```kotlin
+enum class ReviewStage(val intervalDays: Long?) { ONE_DAY(1), THREE_DAYS(3), SEVEN_DAYS(7), MASTERED(null) }
+```
+```kotlin
+            ReviewStage.SEVEN_DAYS, ReviewStage.MASTERED -> ReviewStage.MASTERED
+```
+
+after(`b0ec40a` :11-13 · :64-67)
+
+```kotlin
+enum class ReviewStage(val intervalDays: Long?) {
+    ONE_DAY(1), THREE_DAYS(3), SEVEN_DAYS(7), TWENTY_ONE_DAYS(21), SIXTY_DAYS(60), ONE_HUNDRED_EIGHTY_DAYS(180), MASTERED(null)
+}
+```
+```kotlin
+            ReviewStage.SEVEN_DAYS -> ReviewStage.TWENTY_ONE_DAYS
+            ReviewStage.TWENTY_ONE_DAYS -> ReviewStage.SIXTY_DAYS
+            ReviewStage.SIXTY_DAYS -> ReviewStage.ONE_HUNDRED_EIGHTY_DAYS
+            ReviewStage.ONE_HUNDRED_EIGHTY_DAYS, ReviewStage.MASTERED -> ReviewStage.MASTERED
+```
+
+**S4 — 결과의 다음 복습 줄(고침 4)** · front `src/features/review/ui/ReviewTodayView.tsx`(`ea21a1b` :137-148 — 새 파일)
+
+```tsx
+/** 단계의 이름(고침 4 의 1) — 응답의 `stage` */
+const STAGE_WORDS: Record<string, string> = {
+  ONE_DAY: "1일", THREE_DAYS: "3일", SEVEN_DAYS: "7일", TWENTY_ONE_DAYS: "21일", SIXTY_DAYS: "60일", ONE_HUNDRED_EIGHTY_DAYS: "180일",
+};
+
+/** 결과의 다음 복습 줄 — 익힘이면 날짜 없이 · 날짜를 모르면 그리지 않는다 */
+function NextReviewLine({ item }: { item: ReviewItem }) {
+  if (item.stage === "MASTERED") return <p className={styles.record}>익힘 — 복습 끝</p>;
+  if (item.next_review_on === undefined || item.next_review_on === null) return null;
+  const stage = item.stage !== null ? STAGE_WORDS[item.stage] : undefined;
+  return <p className={styles.record}>다음 복습: {item.next_review_on}{stage !== undefined ? ` (${stage})` : ""}</p>;
+}
+```
+
+**S5 — 통합 퀴즈가 새 질문뿐인 주제(S5b 를 부른 글)** · study-note `cs/os/04-process-and-lifecycle/4-study.md`(`f3f8e86c` :36-38 · :193-195 — 새 파일)
+
+```markdown
+## 새 질문
+
+- N1. (연결) 끝난 자식을 회수하지 않는 부모가 있는 서버와 NFS 서버가 끊긴 서버에서 각각 `ps`의 어느 글자가 쌓이고, 어떤 숫자나 한도가 움직여 어떤 장애가 되나?
+```
+```markdown
+## 통합
+- 연결 쓰기: 교과서의 상태 그림이 리눅스의 글자와 `task_struct`에 어떻게 옮겨지고, 프로세스 하나가 태어나 회수되기까지 그 기록이 언제 남고 언제 사라지는지 이어 써라.
+- 퀴즈: N1
+```
+
+**S5b — `numberOf` 가 새 질문을 받는다** · backend `src/main/kotlin/xyz/junproject/backend/study/domain/StudyRetrieval.kt`
+
+before(`b0ec40a` :33-34)
+
+```kotlin
+    /** 기존 질문의 번호(새 질문 N 은 이 조각에서 받지 않는다 — null) */
+    fun numberOf(question: StudyQuestion): Int? = (question.reference as? StudyQuestionReference.Existing)?.number
+```
+
+after(`5aa099b` :35-46 · :54-61)
+
+```kotlin
+object QuestionName {
+    private val FORM = Regex("([QN])([1-9][0-9]{0,3})")
+
+    /** 이름의 저장 번호 — 꼴이 아니면(`Q0` · `N01` · `N10000` · `n1` 등) null */
+    fun numberOf(name: String?): Int? {
+        val match = name?.let(FORM::matchEntire) ?: return null
+        val value = match.groupValues[2].toInt()
+        return if (match.groupValues[1] == "Q") value else -value
+    }
+```
+```kotlin
+    /** 질문의 저장 번호(기존 `Q<n>` = n · 새 `N<k>` = -k — [QuestionName]) — 받는 범위 밖의 새 질문(`N10000` 부터)은 null(퀴즈 목록에서 빠진다 · 고침 1 의 4) */
+    fun numberOf(question: StudyQuestion): Int? = when (val reference = question.reference) {
+        is StudyQuestionReference.Existing -> reference.number
+        is StudyQuestionReference.New -> QuestionName.numberOf(reference.label)
+    }
+
+    /** 새 질문의 정답 글 — 요소의 줄을 `- <요소>` 로 `\n` 으로 이은 목록(끝 줄바꿈 없음 · 계약 3 · 고침 1 의 3 · 덧붙임 라) */
+    fun elementListOf(question: StudyQuestion): String = question.answerElements.joinToString("\n") { "- $it" }
+```
+
+**S5b — `contentOf` 의 기억(고침 3)** · backend `src/main/kotlin/xyz/junproject/backend/study/usecase/StudyService.kt`
+
+before(`b0ec40a` :307-308 — 요청마다 글 저장소를 읽음)
+
+```kotlin
+    private fun contentOf(topic: String, head: String = currentHead(), known: StudyTexts? = null): TopicContent {
+        val questions = readAt(head, "$topic/1-question.md") ?: return TopicContent.NotFound
+```
+
+after(`5aa099b` :314-321 · :263-267)
+
+```kotlin
+    private fun contentOf(topic: String, head: String = currentHead(), known: StudyTexts? = null): TopicContent =
+        studyContents.at(head, topic) { readContentOf(topic, head, known) } ?: TopicContent.NotFound
+
+    /**
+     * (판의 SHA, 주제) → 그 판의 학습 콘텐츠(조각 5 의 계약(새 질문 N) 고침 3 의 1) — 글이 정한 결과(읽힘 · 꼴 어긋남 · 없음 · 없는 주제)만 기억하고 장애는 기억하지 않는다.
+     * 지금 판(head)의 학습 흐름 · 복습 · 관문의 읽기는 모두 [contentOf] 의 이 한 길을 지난다(시도의 옛 판은 [Versions] 가 따로 읽는다). 버리는 규칙은 퀴즈의 쪼갠 결과의 기억과 같고 크기는 [STUDY_CONTENT_CACHE_SIZE]
+     */
+    private val studyContents = ShaTopicMemory<TopicContent>(STUDY_CONTENT_CACHE_SIZE)
+```
+```kotlin
+        /**
+         * 학습 콘텐츠의 기억((판, 주제))의 상한 — 항목 하나가 60 ~ 100 KB 라 최악 약 30 MB(학습 콘텐츠가 있는 주제 38 의 일곱 판쯤).
+         * 단순화: 학습 콘텐츠가 있는 주제가 상한보다 많아지면 한 판도 다 담지 못해 읽기가 다시 는다, 주제 수가 200 을 넘거나 힙을 잰 뒤 바꾼다
+         */
+        const val STUDY_CONTENT_CACHE_SIZE = 300
+```
+
+### 검증의 요지(메인의 마지막 재실행 — log 의 수 그대로)
+
+| 조각 | 테스트 | 리뷰 | 운영 확인 |
+|---|---|---|---|
+| S1 | backend 1144 · 실패 0 · 건너뜀 55(12-07 23:22) · front 2116 통과(22:55) | 듀얼 1패스(backend · front 각각 Opus 실행 ∥ codex) · ledger 1 ~ 18 | 가정 1 의 스모크: 운영 모델로 절 아홉 모두 문맥 안(830 ~ 2,366 토큰) · `/api/doc/sections` 절 21 · 이어 붙인 글 = `/api/doc`(15,696자) · 화면 |
+| S2 | backend 1259 · 0 · 55(12-08 14:01) · 검사기 unittest 249 OK · `--all` 786 PASS | 듀얼 1패스 + 반영의 재점검(Opus — 두 쪽 판정 72건 중 63 같음 · 9 다름 → 정지 규칙 → 사용자 재합의 "backend 가 정본") · ledger 19 ~ 27 | 운영 backend 에 `4-study.md` 셋이 있고 `/api/doc` · `/api/doc/sections` · 이력 404 · 트리 · 검색에 없음 |
+| S3 | backend 단위 1418 · 0 · 55(12-09 01:42) · 엔진 131(워커 실행) · front 2433 통과(12-09 00:36 — 고침 4 뒤 front 전체 수는 기록에 없음 · 재점검 리뷰어의 StudyRetrieval 66 통과) · 러너 unittest 408 OK | 3a: 설계 선검증 + 루프 3 / 3b: 설계 선검증 + 루프 3 + 고침 4 재점검 1 · Claude 기준표 채점 측정(48건 · B 판 요소 209/212 · 속임 0/6) | 새 방문자로 `cs/os/01` 네 단계 끝까지(HTTP 60 요청 200 · Claude 제안 12/12 · 기록 지우기 13 시도) |
+| S4 | backend 1497 · 0 · 55(12-09 17:43) · front 2620 통과(06:38 — 고침 4 뒤 메인 수는 기록에 없음 · 재점검 리뷰어 2617) | 설계 선검증 + 루프 3 + post-fix 재점검(codex "없음") + 고침 4 재점검(Opus ∥ codex) | 배포 전 운영 DB 읽기 전용 집계(옛 익힘 영향 0) · 새 방문자 요청 31 · 5xx 0 |
+| S5 | 검사기 `cs/os` 38 PASS / 0 FAIL · backend 의 읽기(임시 테스트) 35 받아들임 · 깨뜨린 글 거절 | 묶음마다 다른 워커의 검수(A ~ K) → 작성 워커 반영 | `/api/study/topic` 38주제 200 · 절 수 · 통합 질문이 글 파일과 38/38 · 숨김 404 · 검색 0 |
+| S5b | backend 1545 · 0 · 55(12-10 03:11) · 엔진 `NewQuestionEngineTest` 2/2 · `QuizRecordsEngineTest` 4/4 · front 2696 통과 · tsc 0(01:18) | 설계 선검증 + 루프 3 + post-fix 재점검 · 응답 동일성 59,717 · 27,071 바이트 · 비용 64 → 0 읽기 | 38주제 200 · 통합의 새 질문 5 · today · quiz/review · learning/paths 200 · ERROR 0 |
+
+- 고장 내기: log 의 표(14줄 — S1 ~ S3a)와 타임라인의 줄마다(S3b ~ S5b — 예: 12-09 01:44 Lua `==` → `~=` 는 단위 테스트가 못 잡아 실제 Redis 로 스모크 · 12-10 03:1x 기억을 빼 6 실패).
+- push 전 검사: 매 PR 마다 push-scan 걸린 것 0 · AI 표기 0(타임라인의 PR 줄).
+
+### 배운 것
+
+- 두 언어로 따로 짠 파서 둘을 "같게 판정"하게 맞추는 설계는 가장자리에서 끝없이 갈린다(S2 — 두 번째 고침 뒤에도 72건 중 9 다름) → 한쪽을 정본으로 두는 결정으로 끝냈다(정지 규칙이 제때 걸린 사례).
+- 압축 뒤 앞 조각의 계약 한 줄(3b 의 17 "새 질문은 S5 에서")을 놓쳐 S5 를 운영 확인에서야 미완으로 알았다(12-09 22:2x) — 콘텐츠 조각을 닫을 때 "이 콘텐츠의 모든 갈래를 backend 가 받는가"를 대조하지 않았다.
+- 리뷰어가 작업 트리를 읽는 동안 메인이 같은 트리에서 고장 내기를 걸어 codex 가 그 상태를 읽고 높음을 냈다(12-10 03:27 — 기각) → 리뷰 중에는 고장 내기를 사본에서만.
+- 로컬 qwen3:8b 의 채점 제안 형식 3/10 대비 Claude(sonnet)의 기준표 채점 제안은 요소 98.6 ~ 99.1% 일치 · 속임 0/6(12-08 21:58).
+
+### 남은 빚 / 이월
+
+- 긴급 경로가 아니라 DEBT 없음. 12-09 01:44 줄의 미확인(Spring `execute` 의 반환형 경로)은 마감 때 `## 생략한 검증` 에 옮겨 적었다.
+- `## 요구 대조` 는 마감 때(12-10 05:1x) S3 · S4 까지 채워 모든 줄을 닫았다.
+- `## 고장 내기` 표는 S3a 까지이고 S3b 이후의 고장 내기는 타임라인의 줄("메인의 고장 내기")에 있다 — 표로 옮기지 않았다.
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- 운영에서 실제 복습 흐름 전부(목록 · 답 · 제안 · 확정 · 채점 · 포기 · my_answer · 다음 복습일 · 상한 · 잠금(pending > 0) · 바꾼 질문) — 첫 복습일 이후에만 볼 수 있음(12-09 18:50 줄).
+- 절에 놓인 새 질문 14개가 운영 화면에 나오는 것 · 새 질문에 답하는 길 · 새 질문의 복습 — 운영 DB 에 기록을 남겨 하지 않음(로컬 실제 글 스모크 19개로 갈음 · 12-10 05:0x 줄).
+- 운영 git 의 읽기 시간 · `ShaTopicMemory` 의 실제 힙 크기(300 은 어림).
+- Redis 판 점유 풀기의 Spring `execute` 반환형 경로(예외는 삼키고 120초 만료) · Redis 판 토큰 풀기의 단위 테스트 없음.
+- "도움 받은 맞음"은 운영 첫날 모두 ONE_DAY 라 운영에서 구별 못 함(단위 테스트로만).
+- Claude 제안의 `present: null` 이 질문에 따라 1 ~ 3개(까닭 미확인 — 근거 구절 40자 상한 의심).
+- S5 의 검수 반영분은 재검수하지 않음(검사기 · backend 읽기만) · 읽힌 글의 원문 대조는 구조의 수만.
+- 되돌림의 한계선: 누가 새 질문을 확정한 다음 날부터는 backend 를 `b0ec40a` 로 되돌리지 않는다(S5b 고침 1 의 10).
+- 엣지의 504(글 저장소 `sync-wiki` 두 번 · 러너 배포 때) — 기존 후보.
+- `PracticeSourceReadFailureTest` 가 한 번 실패(10ms 기한 · 다시 돌려 통과).
+
+### 뺀 것과 다시 더할 조건
+
+- 운영 모델의 "앞 절의 끝이 이 절의 것으로 섞이는" 답 셋/열여섯 → 표지 글자를 바꾸는 안은 후보로만(12-08 02:56) — 다시 더할 조건: 기록에 없음.
+- 새 질문은 겹치면 쓰지 않는다(12-08 12:08 사용자 선택) — 38주제 합 새 질문 19.
+- 학습 채팅에는 복습 잠금을 걸지 않음(S4 구현 워커가 뺌 · 리뷰 "결함 아님") — 다시 더할 조건: 기록에 없음.
+- S4 front: DONE 에 요소 목록 · GRADE 의 포기 · content_changed 뒤 재조회(12-09 03:45 — "화면 확인 때") — 고침 4 에서 다룬 범위 밖은 기록에 없음.
+- 정답 글을 마크다운으로 그리기(새 질문 정답의 `-` 가 글자로 보임) — NEXT 후보(기존 질문의 정답 표시도 함께 바뀜).
+- `cs/os` 밖의 콘텐츠(명세 금지영역 — 시범 뒤 따로) · 연속 기록 · 점수 · 배지(금지영역).
+
+### 더 나은 대안
+
+- 기록에 "더 나은 대안"으로 적힌 줄 없음. 가까운 것: S2 의 "두 쪽이 같게 판정" 대신 backend 를 정본으로(이미 채택) · S5b 의 음수 번호 대신 전용 표(codex 권고 — 사용자가 "기존 표에 음수 번호"를 골라 기각 · 12-09 23:27).
+
+### 이번 변경의 `단순화:` 주석
+
+- backend `src/main/kotlin/xyz/junproject/backend/study/usecase/StudyService.kt:265`(`5aa099b`) — "학습 콘텐츠가 있는 주제가 상한보다 많아지면 한 판도 다 담지 못해 읽기가 다시 는다, 주제 수가 200 을 넘거나 힙을 잰 뒤 바꾼다".
+- front `src/features/study/lib/studyRetrievalFixtures.testing.ts:110`(`fafa951` · 처음 `3ca1824`) — "구현의 `StudyIntegration.connections` 타입이 아직 string[] 이라 가짜를 고침 2 의 꼴로 만들고 타입을 넘는다 — 구현이 타입을 고치면 이 변환은 아무 일도 하지 않는다"(테스트 받침).
+- 러너 · study-note: 이번 diff 가 더한 것 0(`25bd3c7..c49b976` · `ab609e0c..f3f8e86c` 에서 0건).
+
+### 사용자가 마감 때 확인할 진행 중 결정
+
+`## 진행 중 결정` 의 일곱 줄(12-07 20:49 · 21:09 S1 · 12-08 03:16 S2 · 16:43 S3a · 12-09 21:4x S5 · 23:5x · 12-10 02:5x S5b) — 12-10 마감 보고에서 사용자에게 한꺼번에 올린다.
+
+### CS 이슈
+
+기록에 없음(아카이브 대상 판단은 메인).
