@@ -175,7 +175,7 @@
 - 답의 차례: 401 → 본문이 JSON 이 아니거나 칸이 빠짐 422 `invalid_request` → 404 → 409 → 검사 422 → 저장 실패 503.
 - 422 의 본문: `errors[]` = `{index(0 부터 · 목록 밖의 칸이면 null), field, code}` — 틀린 것 전부. 목록의 줄 수가 한도를 넘으면 줄마다 검사하지 않고 그 오류 하나만 낸다.
 - 메서드 · `Content-Type` 이 틀린 요청은 스프링이 인증보다 먼저 405 · 415 로 답한다(7-1 과 같다 — 드러나는 것은 경로가 있다는 사실뿐).
-- 판의 목록과 한 판 읽기에는 `readable`(bool)이 있다. 깨진 판은 `readable: false` 이고 목록의 `monitor_count` · `summary` 와 한 판의 `monitors` 가 **null** 이다(A3 의 화면은 null 을 "읽을 수 없음"으로 그린다) · 그 판으로 되돌리기는 422 `unreadable_revision`(낡은 base 의 409 가 먼저).
+- 판의 목록과 한 판 읽기에는 `readable`(bool)이 있다. 깨진 판은 `readable: false` 이고 목록의 `monitor_count` · `summary` 와 한 판의 `monitors` 가 **null** 이다(A3 의 화면은 null 을 "읽을 수 없음"으로 그린다) · 그 판으로 되돌리기는 다른 검사 실패와 같은 꼴의 422 — `error.code = validation_failed` · `errors[] = {index: null, field: "monitors", code: "unreadable_revision"}`(낡은 base 의 409 가 먼저).
 - 뜰 때 판은 있는데 적용된 판이 하나도 없으면(첫 판을 쓴 직후 다시 뜬 경우) 파일로 뜨고 까닭은 `store_unavailable` 로 낸다 — 저장소가 죽은 것은 아니지만 이 경우만을 가리키는 낱말을 따로 두지 않는다(첫 바퀴가 적용하면 풀린다).
 - 저장된 판의 글이 깨져 있으면(DB 를 손으로 고친 경우) 그 판은 "풀 수 없는 판"으로 다룬다 — 목록 · 한 판 읽기가 500 이 되지 않고, 새 판 쓰기의 "같은 목록" 견주기는 "같지 않음"으로 본다(고친 판을 새로 써서 벗어날 수 있게).
 - `probe`: 기한 3초 · 자리 안의 기억으로 5초에 한 번(429 의 칸은 시험 발송과 같다 · 시험 발송의 간격과 서로 막지 않는다).
