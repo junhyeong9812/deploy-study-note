@@ -43,6 +43,7 @@
 | 12-10 18:22 | **alert PR #11 병합**(`303039e2` · 18:09) → 배포 실패(엣지 504 다섯 번 — 18:09 ~ 18:17 집 쪽 단절) → 연결 회복 뒤 다시 실행 → 성공 · 운영 확인 → 백업 PR #13 생성 · 병합 진행 | 새 자리 `alert-app-blue`(이미지 `303039e2`) healthy · 로그 `revision 1 seeded from the monitors file` · `watching 12 monitors (revision 1)` · ERROR 0. 서버(읽기): `ALERT_SETTINGS_SECRET` 있음 · 디스크 여유 335G · 데이터 폴더 = 일반 사용자 소유 · DB 파일 root. 백업 PR #13: 파일 10 · 걸린 것 0 |
 | 12-10 19:52 | **alert PR #13(백업) 병합 · 배포**(`ed9f45c8` · 한 번에 성공) → **admin PR #16 병합 · 배포**(`372b5f91` · 19:49 병합 · 19:52 성공) → 운영 화면 확인(읽기만) | 백업: 새 자리 healthy · `watching 12 monitors (revision 1)` · 백업의 ERROR 0(예약 등록됨) · `backup/` 은 아직 없음(첫 백업 = 내일 04:10 — 그 뒤 사본을 확인). admin: 로그인 200 · `/alert-settings` 에 도는 판 표시 · 감시 대상 12줄마다 고치기 · 빼기(각 12 × 2 = 24) · 감시 대상 더하기 폼 · 판의 기록(판 1 · 2026-12-10 18:21:26 · seed · 대상 12 · 되돌리기 칸 "최신 판") · 폼 25 · 주소 설정 11 · 비상 표시 0 · "판 기능을 쓸 수 없" 0. **확인하지 않은 것**: 운영에서 실제로 더하기 · 고치기 · 빼기 · 되돌리기(A5 — 사용자 확인 뒤) · 내일의 첫 백업 사본 |
 | 12-10 21:04 | 사용자: "둘 다 진행하고 순서대로 진행하자"(시험 발송 · 운영의 편집 시험) → **A5 운영 시험**(어드민의 공개 주소로 로그인 → 폼 POST 그대로 · 값은 출력하지 않음 · 끝나고 로그아웃 · 쿠키 파일 삭제) | 첫 로그인은 504(집 쪽 끊김 — 몇 초 뒤 회복). **채널**: 화면에 discord · slack 은 "설정 안 됨" · mail 만 설정됨 — 메인이 앞서 "디스코드로 간다"고 말한 것은 틀렸다(알림은 전부 메일로만 나간다). **시험 발송**(21:01:02): 성공 1 · 실패 0(mail) · 알림 서버 로그 `test send … mail=delivered`. **편집**(시험용 대상 `a5-test` — 정상인 주소만 골라 가짜 장애를 만들지 않음): 더하기(판 2 · 불러 본 결과 정상 · 21:01:11 저장 → 21:01:15 적용 · 13개) → 고치기(판 3 · 주소 설정과 경로를 바꿈 · 확인 화면에 지금 / 바뀐 뒤 · 21:01:48 적용) → 판 2 로 되돌리기: 틀린 비밀번호 → 401 "비밀번호가 맞지 않습니다" · 판이 늘지 않음(로그인 실패 수 1 을 씀) / 맞는 비밀번호 → 판 4(21:02:21 적용) → 빼기(비밀번호 · 판 5 · 21:02:54 적용 · 12개). **센 것**(알림 DB 를 읽기 전용으로): 판 5개 모두 적용 표식 · 설정 변경 사건 넷(판 2 더함 · 3 고침 · 4 고침 · 5 뺌 — 모두 `delivered_by = mail`) · 씨앗은 사건 없음 · 판 1 의 목록 글 = 판 5 의 목록 글(같음) · `monitor_state` 에 `a5-test` 줄 없음 · 알림 서버 ERROR 0. 화면: 판의 기록 다섯 줄 · 최신 판에만 "최신 판" · 나머지에 되돌리기 단추. **본 흠(후보)**: 결과 화면의 "판 2 은"(조사). **확인하지 않은 것**: 받은 메일의 실제 모습(사용자의 메일함) · 장애 중인 대상을 뺄 때의 경고(운영에서 만들지 않음) · 409 갈래 · 내일 04:10 의 첫 백업. **시험과 무관한 실제 장애**: 21:01:15 에 `llm` · `deploy-agent-llm` 이 DOWN(unreachable · 같은 호스트 · 메일 발송됨) · observe 의 지표는 20:59:28 부터 끊김 · 어드민 서버에서 그 호스트로 ping 응답 없음 · ARP 도 풀리지 않음(21:04) — 오늘 14:09 ~ 16:48 에도 같은 둘이 내려갔다 올라왔다. 다른 열 대상은 UP. 메인은 그 서버를 건드리지 않음 · 사용자에게 알림 |
+| 12-10 21:14 | 마감 초안 회수(Opus 조사 워커 — 저장소를 고치지 않음 · `origin/main` 에서 읽음) → 메인이 표본을 맞춰 본 뒤 요구 대조 · 완료 요약에 옮김 | 요구 줄 117(모두 닫음 — 구현은 있고 테스트가 없는 줄 둘: 감시 바퀴의 참조 하나 · 390px 표 / 405 · 415 는 스프링 기본 동작). 메인의 표본: `단순화:` 주석 다섯의 파일 · 줄을 `origin/main` 에서 grep 해 같음 · `MonitorSet.kt:7-15` 를 열어 같음. 워커가 테스트를 돌리지 않았고 테스트는 이름과 일부 본문만 봄. **마감에 남은 것**: 「진행 중 결정」 표가 비어 있다 — 메인이 정하고 진행한 것(08:31 사유 계약을 좁힘 · 14:06 `validation_failed` 꼴 · 15:59 틀린 cron 에서 뜸과 링크면 정리 안 함 · 16:14 위험 단추의 색 · 08:18 비워 둔 둘)을 사용자에게 한꺼번에 확인받는다 · 리뷰 ledger 에 A3 · A4 의 지적이 표로 없다(타임라인에만) · codex 를 Opus 둘로 대체한 것은 알렸으나 확인의 말은 따로 받지 않았다 · 측정로그 한 줄 · NEXT 갱신 · CS 이슈 아카이브 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인)
 
@@ -54,6 +55,123 @@
 <!-- req-check:v1 -->
 | task | 원문 위치 | 요구 | 만든 곳 / 넘긴 곳 | 상태 |
 |---|---|---|---|---|
+| TA1 | spec 2절 1행 | 틀린 설정은 저장되지 않는다 — 이름 꼴 · 겹침 · 모르는 주소 설정 · 경로 꼴 · 0개 거절, 거절 뒤 켜진 판 그대로 | `MonitorRevisions.kt:272-277`(검사 뒤에만 넣기) · `:311-333`(검사) · 테스트 `RevisionValidationTest.kt`(전체 · `:88` 0줄 · `:199` 틀린 것 전부) | 닫음 |
+| TA1 | spec 2절 2행 | 설정 쓰기는 `ALERT_SETTINGS_SECRET` 으로만 · 401 꼴은 7-1 과 같음 · 인증이 입력 검사보다 먼저 | `SettingsController.kt:51-68`(열림 판정 · 상수 시간 비교 · 같은 401) · 경로마다 첫 줄 `:74` `:102` `:120` `:133` `:149` `:160` `:171` · 테스트 `RevisionRoutesTest.kt:58`(`ALERT_SECRET` 으로도 401 · 7-1 과 글자까지 같음) | 닫음 |
+| TA1 | spec 2절 3행 | 바꾼 것은 전부 남고 되돌릴 수 있다 — 판은 덧붙이기만 · 되돌리기는 앞 판 목록으로 새 판 · 두 자리가 동시에 써도 켜진 판은 하나 | `IncidentStore.kt:77-87`(표) · `:235-250`(조건 붙은 한 문장) · `MonitorRevisions.kt:296-307`(되돌리기 = 새 판) · 테스트 `RevisionStoreTest.kt:161` · `:134` · `RevisionRoutesTest.kt:211` | 닫음 |
+| TA1 | spec 2절 4행 | 설정 저장소가 죽어도 감시는 돈다 — 못 읽으면 마지막 목록 · 뜰 때 못 읽으면 `monitors.yml` + `/settings` 에 드러냄 · `/health` 상태 코드 그대로 | `MonitorRevisions.kt:147-177`(읽기 실패면 도는 판) · `:72-96`(파일로 뜸 + `emergency_reason`) · `SettingsController.kt:93-96` · `/health` 는 diff 밖(바뀐 파일 목록에 없음) · 테스트 `RevisionRoundTest.kt:250` · `RevisionStartupTest.kt:108` | 닫음 |
+| TA1 | spec 2절 5행 | 바뀌지 않은 대상의 상태는 이어진다(연속 실패 수 · 진행 중 DOWN · 가짜 복구 · 가짜 장애 없음) | `MonitorRound.kt:93-105` · 테스트 `RevisionRoundTest.kt:48` | 닫음 |
+| TA1 | spec 2절 6행 | 뺀 대상은 닫힌다 — 메모리 · `monitor_state` 줄 치움 · DOWN 은 설정 변경 사건에 "감시에서 뺌" 한 번 · 다시 더해도 옛 DOWN 을 잇지 않음 | `IncidentStore.kt:276-280`(닫힌 DOWN 과 지우기) · `MonitorRevisions.kt:235-238` · `MonitorRound.kt:98-99` · 테스트 `RevisionRoundTest.kt:71` · `:98` · `RevisionApplyEdgeTest.kt:131` | 닫음 |
+| TA1 | spec 2절 7행 | 설정을 바꾸면 판이 켜질 때마다 알림 한 건(누가 · 더한 · 뺀 · 고친 것 · 닫힌 DOWN) | `MonitorRevisions.kt:198-218` · `:221-242` · 테스트 `RevisionRoundTest.kt:134` · `:149`(두 자리 · 한 줄) | 닫음 |
+| TA1 | spec 2절 8행(alert 몫) | 화면 · 응답 · 기록에 IP 없음 — 주소는 설정 이름 + 경로의 가린 꼴 · 비밀값 없음 | `MonitorRevisions.kt:21-24`(가린 꼴) · `:396-401`(이름만 냄) · `SettingsController.kt:76-78` · `:139-140` · 테스트 `RevisionLeakTest.kt:107` | 닫음 |
+| TA2 | spec 2절 8행(admin 몫 · A2) | 화면 · 응답 · 기록에 IP · 비밀값 없음(어드민 화면 · 시험 발송) | `AlertSettingsScreen.tsx:30-34`(이름만 안내) · `alert-test-send.ts:11` · `:69-71`(로그) · `scripts/check-client-bundle.sh:37` · `:88`(번들 검사) · 테스트 `page.test`("화면 · 로그에 비밀값 · 알림 서버의 주소가 없다") · `test-send-route.test`(로그 describe) · log 12-10 13:03 운영 화면 IP 0 | 닫음 |
+| TA3 | spec 2절 8행(admin 몫 · A3) | 편집 화면 · 확인 화면 · 로그에 IP · 비밀값 없음 | `alert-monitor-change.ts:192-215`(받은 글 escapeHtml) · `:98-102`(로그) · 테스트 `change-route.test`("새지 않음" describe · 로그 describe) | 닫음 |
+| TA2 | spec 2절 9행(A2) | 어드민의 쓰기 차례 — 출처 → 세션 → 입력 · POST 만 · 스크립트 없는 폼 · 시험 발송은 묻지 않음 | `alert-test-send.ts:135-174` · `src/app/api/alert-settings/test-send/route.ts`(POST 만) · 테스트 `test-send-route.test`("차례 1 출처" · "차례 2 세션" · "메서드") | 닫음 |
+| TA3 | spec 2절 9행(A3) | 어드민의 쓰기 차례 · 빼기와 되돌리기만 확인 값 + 비밀번호 재확인 · 더하기 · 고치기는 비밀번호 없음 | `alert-monitor-change.ts:519-566`(차례) · `:62`(`NEEDS_PASSWORD`) · `:483-504` · 테스트 `change-route.test`("차례" describe · "빼기 · 되돌리기의 둘째 걸음") | 닫음 |
+| TA1 | spec 2절 10행(alert 몫) | 7-1 의 `GET /settings` · 시험 발송 응답의 칸 이름과 뜻 그대로(더하기만) | `SettingsController.kt:92-96`(기존 칸 뒤에 더함) · 테스트 `RevisionRoutesTest.kt:120`("기존 칸은 그대로") | 닫음 |
+| TA2 | spec 2절 10행(admin 몫) | admin 의 기존 쓰기 동작 넷의 동작 그대로 | 기존 쓰기 동작 파일은 #15 · #16 의 diff 에 없음(`git diff --stat` 로 확인) · 기존 테스트 통과(log 12-10 08:39 8,107 · 16:41 8,543) | 닫음 |
+| TA1 | spec 9절 A1 결과 | 감시 대상이 `alert.db` 의 판으로 저장 · 새 판은 다음 바퀴(30초 안)부터 그 목록 · 되돌릴 수 있음 · 바뀔 때마다 알림 | alert PR #11 `303039e` · `MonitorRevisions.kt:147-171` · 테스트 `RevisionRoundTest.kt:30` | 닫음 |
+| TA1 | spec 9절 A1 끝났을 때 | 판의 목록 · 새 판 · 되돌리기 경로 · `GET /settings` 에 켜진 판 번호와 "비상" 칸 · 판이 없으면 `monitors.yml` 이 씨앗 | `SettingsController.kt:72-187` · `MonitorRevisions.kt:119-138` · 테스트 `RevisionStoreTest.kt:35` | 닫음 |
+| TA1 | A1 계약 「저장」 1 | 표 `settings_revision`(id · created_at · created_by · monitors · applied_at) · 고치거나 지우지 않음(표식만 한 번) | `IncidentStore.kt:77-87` · `:275` · 테스트 `RevisionStoreTest.kt:161` · `:186`(30일 정리가 판을 지우지 않음) | 닫음 |
+| TA1 | A1 계약 「저장」 2 | 한 줄은 칸 넷 · 주소 = 변수 값 + `path` · `path` 는 치환하지 않음 · 가린 꼴 `${변수}` + `path` | `MonitorRevisions.kt:21-24` · `:335-337` · `:361-363` · 테스트 `RevisionRoutesTest.kt:302` | 닫음 |
+| TA1 | A1 계약 「저장」 3 | 새 판 `id = base+1` 한 문장 · 이미 있으면 409 `stale_revision` + `latest_revision` · 잠금 기한 넘으면 503 | `IncidentStore.kt:235-250` · `MonitorRevisions.kt:284-291` · `SettingsController.kt:201-202` · 테스트 `RevisionStoreTest.kt:111` · `:134` · `:271` | 닫음 |
+| TA1 | A1 계약 「저장」 4 | 씨앗 — 판이 없고 파일의 모든 줄이 꼴에 맞으면 1번 판을 적용된 채 `seed` 로 한 문장 · 아니면 파일로 돌고 `seed_unconvertible` | `MonitorRevisions.kt:119-138` · `IncidentStore.kt:252-261` · 테스트 `RevisionStoreTest.kt:35` · `:64` · `:84` | 닫음 |
+| TA1 | A1 계약 「저장」 5 | 새 표의 `CREATE` 실패는 따로 — 판 기능만 꺼지고 기존 기록은 삶 · 같은 연결 · 같은 잠금 | `IncidentStore.kt:77-87` · `:295-298` · `MonitorRevisions.kt:59-60` · 테스트 `RevisionStoreTest.kt:238` · `:195` | 닫음 |
+| TA1 | A1 계약 「검사」 name · 줄 수 | `^[a-z0-9-]{1,40}$` · 목록 안 겹침 없음 · 1 ~ 40줄 | `MonitorRevisions.kt:312-319` · `:382-384` · 테스트 `RevisionValidationTest.kt:70` · `:77` · `:88` | 닫음 |
+| TA1 | A1 계약 「검사」 address_variable | `^MONITOR_[A-Z0-9_]+_URL$` 이고 이 서버에 비지 않은 http(s) 값이 있는 것만 | `MonitorRevisions.kt:392-401` · `:326-329` · 테스트 `RevisionValidationTest.kt:112` | 닫음 |
+| TA1 | A1 계약 「검사」 path | 허용 글자 정규식 · `..` `//` 없음 · 풀어 쓴 주소가 URI 로 읽히는지까지 | `MonitorRevisions.kt:386` · `:390` · `:330` · 테스트 `RevisionValidationTest.kt:123` · `:128` | 닫음 |
+| TA1 | A1 계약 「검사」 expect · requested_by | expect 는 감시 파일이 받는 값만 · requested_by 1 ~ 200자 · 판에는 무력화한 꼴 | `MonitorRevisions.kt:331` · `:388` · `:339-343` · `:284` · 테스트 `RevisionValidationTest.kt:139` · `:146` | 닫음 |
+| TA1 | A1 계약 「검사」 no_change · 파일 | 저장된 최신 판과 같은 목록이면 422 `no_change` · 파일에는 지금의 검사만(씨앗 옮길 때만 꼴을 봄) | `MonitorRevisions.kt:278-283` · `:123-132` · 테스트 `RevisionValidationTest.kt:185` · `RevisionStartupTest.kt:95` | 닫음 |
+| TA1 | A1 계약 「경로」 표 `GET /settings` | 지금 칸 + `revision` · `latest_revision` · `emergency` · `emergency_reason` · `address_variables`(값 없음) | `SettingsController.kt:72-97` · 테스트 `RevisionRoutesTest.kt:120` | 닫음 |
+| TA1 | A1 계약 「경로」 표 `GET /settings/revisions` | 최근 50 · 번호 내림차순 · id · created_at · created_by · monitor_count · summary · applied | `SettingsController.kt:117-128` · `MonitorRevisions.kt:249-259` · 테스트 `RevisionRoutesTest.kt:161` | 닫음 |
+| TA1 | A1 계약 「경로」 표 `GET /settings/revisions/{id}` | 칸 넷 + 가린 주소 · 없음 · 숫자 아님은 404 · 503 | `SettingsController.kt:130-144` · `:216-217` · 테스트 `RevisionRoutesTest.kt:191` | 닫음 |
+| TA1 | A1 계약 「경로」 표 `POST /settings/revisions` · restore | 새 판 201 `{revision}` / 409 / 422 / 503 · 되돌리기 201 / 404 / 409 / 422 / 503 | `SettingsController.kt:146-166` · `:199-208` · 테스트 `RevisionRoutesTest.kt:91` · `:211` | 닫음 |
+| TA1 | A1 계약 「경로」 표 `POST /settings/monitors/probe` | 한 번 불러 봄 · 저장 · 알림 없음 · 저장소 없어도 됨 · 200 / 422 / 429 | `SettingsController.kt:168-187` · 테스트 `RevisionRoutesTest.kt:233` · `:318` | 닫음 |
+| TA1 | A1 계약 「경로」 답의 차례 | 401 → 422 `invalid_request` → 404 → 409 → 검사 422 → 503 · 번호 · 본문은 인증 뒤에 읽음 | `SettingsController.kt:147-166` · `MonitorRevisions.kt:272-277` · `:297-306` · 테스트 `RevisionRoutesTest.kt:58` · `:91` · `RevisionValidationTest.kt:163` · `:211` | 닫음 |
+| TA1 | A1 계약 「경로」 422 본문 | `errors[]` = `{index, field, code}` 틀린 것 전부 · 줄 수 한도를 넘으면 오류 하나만 | `SettingsController.kt:210-211` · `MonitorRevisions.kt:313-314` · 테스트 `RevisionValidationTest.kt:98` · `:199` | 닫음 |
+| TA1 | A1 계약 「경로」 405 · 415 | 메서드 · `Content-Type` 이 틀리면 스프링이 인증보다 먼저 405 · 415(7-1 과 같다) | 만든 코드 없음 — 스프링 기본 동작을 계약에 적음(ledger #18 기각 · 문서) | 닫음 |
+| TA1 | A1 계약 「경로」 readable | 목록 · 한 판에 `readable` · 깨진 판은 `monitor_count` · `summary` · `monitors` null · 되돌리기는 422 `validation_failed` + `unreadable_revision`(409 가 먼저) | `SettingsController.kt:124-126` · `:138` · `MonitorRevisions.kt:300-305` · 테스트 `RevisionApplyEdgeTest.kt:157` | 닫음 |
+| TA1 | A1 계약 「경로」 적용된 판 없이 뜸 | 판은 있는데 적용된 판이 없으면 파일로 뜨고 까닭 `store_unavailable` | `MonitorRevisions.kt:84-89` · 테스트 `RevisionStartupTest.kt:49` | 닫음 |
+| TA1 | A1 계약 「경로」 깨진 판 | 목록 · 한 판 읽기가 500 이 아님 · "같은 목록" 견주기는 "같지 않음" | `MonitorRevisions.kt:355-359` · `:280-282` · 테스트 `RevisionApplyEdgeTest.kt:157` | 닫음 |
+| TA1 | A1 계약 「경로」 probe 기한 · 간격 | 기한 3초 · 자리 안 기억으로 5초에 한 번 · 429 꼴은 시험 발송과 같음 · 시험 발송과 서로 막지 않음 | `SettingsController.kt:43-45` · `:179-184` · `:189-197` · `:244-245` · 테스트 `RevisionRoutesTest.kt:262` · `:275` · `:291` | 닫음 |
+| TA1 | A1 계약 「경로」 사유에 예외 문구 없음 | probe · 감시의 예외 실패는 고정 낱말(`unreachable` · `failed`)만 · 기존 사유 꼴은 그대로 | `MonitorProbe.kt:46-55` · `MonitorRound.kt:149-150` · 테스트 `RevisionLeakTest.kt:40` · `:71` · `:81` | 닫음 |
+| TA1 | A1 계약 「경로」 주소 설정의 원천 · base | 원천은 스프링 Environment · `monitors.yml` 치환도 같은 원천 · 판이 없으면 base 0 · 최신보다 큰 base 는 409 | `AlertConfiguration.kt:91-107` · `MonitorRevisions.kt:275` · 테스트 `RevisionStoreTest.kt:123` | 닫음 |
+| TA1 | A1 계약 「뜰 때」 | 적용된 최대 판 → 풀 수 없으면 앞 판 차례로 → 씨앗 → 파일(`emergency`) → 파일도 못 풀면 기동 실패 · 판으로 떴으면 파일 안 읽음 · 뜨는 것은 적용 아님 | `MonitorRevisions.kt:65-117` · `AlertConfiguration.kt:117-118` · 테스트 `RevisionStartupTest.kt:27` · `:76` · `:95` · `:124` · `:132` · `:139` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 참조 하나 | 도는 판을 바뀌지 않는 값 하나로 묶어 참조 하나로 갈아 끼움 · 바퀴와 HTTP 는 한 번 읽어 씀 | `MonitorSet.kt:7-15` · `MonitorRound.kt:33-35` · `SettingsController.kt:75` · 테스트 없음(log 12-10 08:31 "못 쓴 문장 다섯" — 리뷰가 코드로 봄) | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 시작 · 읽기 실패 | 바퀴 시작에 최신 번호를 읽어 크면 적용 · 읽기 실패면 도는 판 · 로그는 상태가 바뀔 때만 | `MonitorRevisions.kt:147-177` · `:55-57` · 테스트 `RevisionRoundTest.kt:30` · `:250` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 적용 트랜잭션 | ① 빈 표식 채움 ② 채운 줄이 있으면 줄 지우기 + 사건 한 줄 · 없으면 목록만 갈아 끼움 | `IncidentStore.kt:263-288` · `:300-311` · 테스트 `RevisionApplyEdgeTest.kt:91` · `RevisionRoundTest.kt:149` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 차이의 기준 | 차이는 앞서 적용된 판과 계산 · 건너뛴 판의 번호와 누가 | `IncidentStore.kt:273-274` · `MonitorRevisions.kt:221-240` · 테스트 `RevisionRoundTest.kt:114` · `:269` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 갈아 끼운 뒤 | 같은 이름은 이어짐 · 없어진 이름 치움 · 새 이름은 저장소 DOWN 을 이어받거나 처음 | `MonitorRound.kt:88-105` · 테스트 `RevisionRoundTest.kt:48` · `:203` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 풀 수 없는 판 | 갈아 끼우지 않고 `revision_unresolvable` · 표식 안 채움 · 풀리는 새 판이 오면 꺼짐 | `MonitorRevisions.kt:183-197` · 테스트 `RevisionRoundTest.kt:223` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 넘겨받는 바퀴 | 최신 판을 풀 수 없으면 적용된 판 가운데 풀리는 가장 큰 것으로 갈아 끼움(표식 · 알림 · 닫기 없음) | `MonitorRevisions.kt:98-108` · `:191-196` · 테스트 `RevisionApplyEdgeTest.kt:28` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 바퀴마다 지우기 | 도는 판에 없는 이름의 줄을 한 문장으로 · 도는 판이 적용된 최신 판일 때만 | `MonitorRevisions.kt:165-169` · `IncidentStore.kt:290-293` · 테스트 `RevisionRoundTest.kt:188` · `RevisionApplyEdgeTest.kt:58` · `:76` | 닫음 |
+| TA1 | A1 계약 「감시 바퀴」 판 먼저 · 씨앗 재시도 | 넘겨받는 바퀴는 판을 먼저 정하고 DOWN 을 이어받음 · 판이 없고 저장소가 되면 바퀴가 씨앗을 다시 시도 | `MonitorRound.kt:66-68` · `MonitorRevisions.kt:150-156` · 테스트 `RevisionRoundTest.kt:203` · `RevisionStartupTest.kt:151` | 닫음 |
+| TA1 | A1 계약 「알림」 | `kind = settings_change` · 열쇠 = 판 번호 · 본문(누가 · 더한 · 뺀 · 고친 · 닫힌 DOWN · 건너뛴 판) · 지금의 기록 · 발송 · 되살리기 길 · 판 하나에 한 번 · 씨앗은 알리지 않음 | `MonitorRevisions.kt:198-218` · `:381` · `IncidentStore.kt:281-286` · 테스트 `RevisionRoundTest.kt:134` · `RevisionStoreTest.kt:35` | 닫음 |
+| TA1 | A1 계약 「알림」 "감시에서 뺌" | 이 사건에만 적음 · `monitor_change` 에 새 상태 글자 없음 | `MonitorRevisions.kt:235-238` · `IncidentStore.kt:26-32`(상태 글자는 DOWN · UP 그대로) · 테스트 `RevisionRoundTest.kt:71` | 닫음 |
+| TA1 | A1 계약 「그대로 두는 것 · 알려 둘 것」 | `/health` · 바깥 대상 머리글 · 하루 요약 · 보존 기한 그대로 · README 에 "판이 있으면 파일을 고쳐도 안 바뀜" · "앞 이미지로 되돌리면 파일 목록" | 해당 파일은 diff 밖 · alert `README.md:28` · `:29` · `:30` · 테스트 `RevisionStartupTest.kt:108` | 닫음 |
+| TA1 | A1 계약 「알려 둘 것」 3 | 쓴 뒤 다음 바퀴까지 `revision` < `latest_revision` · 화면은 "곧 적용" · 새 판 base 는 `latest_revision` | `SettingsController.kt:94` · admin `AlertSettingsScreen.tsx:180-191` · `alert-monitor-change.ts:381` · 테스트 `RevisionRoutesTest.kt:149` · `edit-page.test`("도는 판 · 곧 적용") | 닫음 |
+| TA2 | spec 9절 A2 결과 | 로그인한 주인이 감시 대상 · 채널(설정됨/안 됨) · 규칙을 보고 시험 알림을 보내 채널별 성공 · 실패를 봄 | admin PR #15 `3ed1f30` · `AlertSettingsScreen.tsx:337-371` · `alert-test-send.ts:96-110` · log 12-10 21:04(운영 시험 발송 mail 성공 1) | 닫음 |
+| TA2 | spec 9절 A2 끝났을 때 | 메뉴 "알림 설정" · 결과 화면 · "잠시 뒤 다시" · 기한 넘김 "결과를 알 수 없음 — 채널을 직접 확인" | `admin-screens.ts:2` · `:23` · `alert-test-send.ts:90-93` · `:124-128` · 테스트 `page.test`("화면 목록과 메뉴에 든다") · `test-send-route.test`("결과 화면의 갈래") | 닫음 |
+| TA2 | A2 계약 「설정」 | `ALERT_SETTINGS_SECRET` 선택 키 · `.env.example` · compose · 번들 검사 목록 · 값은 서버 코드에서만 | `server-config.ts:19` · `:63` · admin `.env.example:6` · `:29` · `docker-compose.yml:16` · `scripts/check-client-bundle.sh:37` · `:61` · `:88` · 테스트 `secret-config.test` | 닫음 |
+| TA2 | A2 계약 「화면」 보이는 것 | 감시 대상(이름 · 가린 주소 · 기준) · 채널 셋 · 규칙 여섯 · 감시를 맡는가 · 시험 발송 단추(스크립트 없는 POST) | `AlertSettingsScreen.tsx:151-178` · `:282-303` · `:315-335` · `:366-371` · 테스트 `page.test`("화면 — 제목 · 메뉴 · 네 칸") | 닫음 |
+| TA2 | A2 계약 「화면」 무력화 · 칸 단위 "알 수 없음" | 받은 글 무력화 · 모르는 칸 무시 · 아는 칸이 빠지거나 꼴이 다르면 그 칸만 "알 수 없음" | `alert-settings-client.ts:193-229` · `AlertSettingsScreen.tsx:75-85` · 테스트 `page.test`("알림 서버가 준 글" describe) · `client.test`("readSettings") | 닫음 |
+| TA2 | A2 계약 「화면」 볼 수 없을 때 | 화면은 뜨고 까닭 한 줄 — 비밀값 없음(부르지 않음) · 401 · 닿지 않음 / 기한 · 그 밖 · 주소 · 비밀값 없음 | `alert-settings-screen.ts:25-34` · `AlertSettingsScreen.tsx:30-34` · `:363-365` · 테스트 `page.test`("볼 수 없을 때" describe) | 닫음 |
+| TA2 | A2 계약 「시험 발송」 차례 | 출처 → 세션 → 어드민 속도 제한(세션마다 10초) → 알림 서버 호출(requested_by · 28초 · 호출자 · 요청 ID) → 결과 화면 → 로그 한 줄 | `alert-test-send.ts:135-174` · `alert-settings-client.ts:29-30` · `:371-392` · `:455-461` · 테스트 `test-send-route.test`("차례 3" · "차례 4") | 닫음 |
+| TA2 | A2 계약 「시험 발송」 로그 | 누가 · 결과의 갈래 · 요청 ID — 채널의 사유 글 없음 | `alert-test-send.ts:69-71` · `:105-133` · 테스트 `test-send-route.test`("로그" describe) | 닫음 |
+| TA2 | A2 계약 「시험 발송」 거절 | GET 등 다른 메서드 안 받음 · 출처 다르면 403 · 세션 없으면 기존과 같은 응답 · 둘 다 알림 서버 안 부름 · 확인 값 · 비밀번호 없음 | `src/app/api/alert-settings/test-send/route.ts` · `alert-test-send.ts:141-151` · 테스트 `test-send-route.test`("차례 1" · "차례 2" · "메서드") | 닫음 |
+| TA2 | A2 계약 「시험 발송」 결과 갈래 | 보냄(채널마다) · 너무 잦음 · 비밀값 없음 / 다름 · 기한 넘김 · 닿지 않음 · 그 밖 · 모든 갈래에 돌아가기 링크 | `alert-test-send.ts:73-133` · 테스트 `test-send-route.test`("결과 화면의 갈래") | 닫음 |
+| TA2 | A2 계약 「시험 발송」 그대로 | 기존 쓰기 동작 넷 · 그 테스트 · 다른 호출의 기한(5초) 그대로 | 기존 파일 diff 밖 · `alert-settings-client.ts:29` 주석(다른 호출 5초) · `deploy/nginx/nginx.conf:112`(28초 주석) · 기존 테스트 통과(log 12-10 12:19 8,118) | 닫음 |
+| TA3 | spec 9절 A3 결과 | 어드민에서 더하고 · 고치고 · 빼고 · 되돌림 · 저장 전에 그 주소를 한 번 불러 본 결과를 보임 | admin PR #16 `372b5f9` · `alert-monitor-change.ts:372-426` · log 12-10 21:04(운영 더하기 · 고치기 · 되돌리기 · 빼기) | 닫음 |
+| TA3 | spec 9절 A3 끝났을 때 | 편집 폼(이름 · 주소 설정 고르기 · 경로 · 정상의 기준) · 판의 목록과 "이 판으로 되돌리기" · 빼기와 되돌리기에만 확인 화면의 비밀번호 | `AlertSettingsScreen.tsx:104-149` · `:193-207` · `:222-275` · `alert-monitor-change.ts:220-232` · 테스트 `edit-page.test` · `change-route.test` | 닫음 |
+| TA3 | A3 계약 「화면」 감시 대상 칸 | 도는 판의 목록 + "판 N" · 최신이 크면 "판 M 이 곧 적용" · 비상이면 까닭 한 줄 · 줄마다 고치기 · 빼기 | `AlertSettingsScreen.tsx:36-41` · `:128-191` · 테스트 `edit-page.test`("감시 대상 칸" describe 둘) | 닫음 |
+| TA3 | A3 계약 「화면」 더하기 폼 | 이름 · 주소 설정(`address_variables` 에서 고르기) · 경로 · 정상의 기준(고르기) · 스크립트 없는 POST | `AlertSettingsScreen.tsx:87-126` · `:193-207` · 테스트 `edit-page.test`("더하기 칸") | 닫음 |
+| TA3 | A3 계약 「화면」 판의 기록 칸 | 번호 · 시각 · 누가 · 대상 수 · 더한 · 뺀 · 고친 · 적용됨 · 줄마다 되돌리기 · 읽을 수 없는 판은 "읽을 수 없음" | `AlertSettingsScreen.tsx:209-275` · 테스트 `edit-page.test`("판의 기록 칸") | 닫음 |
+| TA3 | A3 계약 「화면」 503 | 판 기능을 못 쓰면 편집 칸들은 까닭 한 줄 · 폼 없음 · 읽기 칸 그대로 | `AlertSettingsScreen.tsx:45-63` · `:193-194` · `:222-223` · `alert-settings-screen.ts:32` · 테스트 `edit-page.test`("판 기능을 못 쓸 때") | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 네 동작 | 출처 → 세션 → 계정 → 설정 → 입력 | `alert-monitor-change.ts:519-566` · 테스트 `change-route.test`("차례" describe) | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 더하기 · 고치기 ① | 어드민이 뻔한 꼴만 보고 probe 결과와 함께 확인 화면(정상 / 아님과 사유 / 너무 잦음 — 어느 쪽도 저장 가능) + 확인 값(동작 · 내용 · 그때 최신 판 · 5분) | `alert-monitor-change.ts:148-156` · `:234-248` · `:372-426` · `:340-349` · `alert-monitor-confirmation.ts:41-75` · 테스트 `change-route.test`("더하기 · 고치기의 첫 걸음") · `confirmation.test` | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 더하기 · 고치기 ② | 확인 POST → 최신 판 목록에 바꿀 것을 넣은 목록 전체를 `base_revision` = 확인 화면이 본 판으로 | `alert-monitor-change.ts:508-516` · 테스트 `change-route.test`("더하기 · 고치기의 둘째 걸음") | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 빼기 · 되돌리기 | ① 확인 화면(장애면 "감시에서 뺌으로 닫힙니다" · 되돌리기는 차이) + 확인 값 + 비밀번호 칸 ② 비밀번호가 맞아야 씀 · 틀리면 로그인 실패 수에 셈 | `alert-monitor-change.ts:402-413` · `:428-467` · `:483-504` · 테스트 `change-route.test`("빼기 · 되돌리기의 첫 걸음" · "둘째 걸음") · log 12-10 21:04(운영: 틀린 비밀번호 401 · 판 늘지 않음) | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 결과 갈래 | 저장됨 · 그사이 바뀜(409) · 검사 실패(422 사람의 말) · 바뀐 것 없음 · 확인 값 낡음 / 틀림 · 비밀번호 틀림 · 비밀값 없음 / 다름 · 닿지 않음 · 모름 · 판 기능 없음 · 모든 갈래에 돌아가기 | `alert-monitor-change.ts:260-336` · `:477-481` · `:72-87` · 테스트 `change-route.test`("결과 화면의 갈래") | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 한 가지 변경 | 어드민은 판을 스스로 만들지 않음 — 최신 판 목록에 한 가지 변경만 얹음(한 번에 한 대상) · 되돌리기는 restore 경로 | `alert-monitor-change.ts:174-190` · `:505-507` · `alert-settings-client.ts:441-448` · 테스트 `change-route.test`("쓰는 목록의 줄은 칸 넷만") | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 무력화 · 로그 | 받은 글 무력화 · IP · 비밀값 없음 · 로그 한 줄(누가 · 동작 · 대상 · 갈래 · 판 번호 · 요청 ID) | `alert-monitor-change.ts:98-102` · `:192-215` · `:519-520` · 테스트 `change-route.test`("로그" · "새지 않음") | 닫음 |
+| TA3 | A3 계약 「쓰기의 차례」 그대로 · 기한 | A2 시험 발송과 기존 넷 그대로 · 알림 서버 호출 기한 5초(probe 포함) | `alert-test-send.ts:73-83`(`resultPage` 를 내보내기만 — #16 의 이 파일 diff 7줄) · `alert-settings-client.ts:412` · `:450` · 테스트 `change-route.test`("기한 신호") | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 1 | 되돌리기 확인 화면 — 빠지는 대상이 장애면 대상마다 장애 문구 · 상태를 못 읽으면 한 줄(막지 않음) | `alert-monitor-change.ts:453-460` · `:364-370` · 테스트 `change-route.test`("되돌리기의 확인 화면" describe) | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 2 | 빼는 대상이 도는 판에 없으면 "아직 적용 전이라 상태가 없습니다" | `alert-monitor-change.ts:406-408` · 테스트 `change-route.test:1217` · `:1225` | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 3 + 재점검 바로잡음 | 되돌리기 단추는 저장된 최신 판과 읽을 수 없는 판에만 없고 칸에 까닭("최신 판" · "읽을 수 없음") · 도는 판은 숨기지 않음 | `AlertSettingsScreen.tsx:225-234` · `:257-266` · 테스트 `edit-page.test`("되돌리기 단추 — 저장된 최신 판과 읽을 수 없는 판에만") | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 4 | 앞 판을 읽을 수 없어 세지 못한 판은 "앞 판을 읽을 수 없어 셀 수 없음"("알 수 없음"은 꼴이 틀릴 때만) | `alert-settings-client.ts:263` · `AlertSettingsScreen.tsx:209-215` · 테스트 `edit-page.test`("판의 기록 — 앞 판을 읽을 수 없어") | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 5 · 6 | 장애 시작 시각은 한국 시각 · 되돌리기 견주는 기준은 "저장된 최신(판 N)" | `alert-monitor-change.ts:366-370` · `:444` · `:452` · 테스트 `change-route.test:1199` · "빼기의 확인 화면 — … 시작 시각" describe | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 7 · 8 | `invalid_count` 는 "감시 대상은 1 ~ 40개여야 합니다" · 그사이 바뀜 링크 하나 | `alert-monitor-change.ts:84` · `:271-274` · 테스트 `change-route.test:1241` · `:845` | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 9 | 줄마다 단추 · 접힌 고치기의 `aria-label` 에 대상(보이는 글 그대로) | `AlertSettingsScreen.tsx:134` · `:145` · `:263` · 테스트 `edit-page.test`("줄마다 단추의 이름") | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 10 | 고치기 로그 줄에 새 이름 | 「A3 — 재점검 뒤 바로잡은 계약」(16:25)이 「사용자가 정한 것」으로 대체됨 — 로그에 ` name=` 없음: `alert-monitor-change.ts:98-102` · 테스트 `change-route.test:1266` | 닫음 |
+| TA3 | A3 리뷰 뒤 계약 11 | 390px 에서 표는 가로로 밀어 봄(주소 칸이 글자마다 꺾이지 않고 되돌리기 칸이 잘리지 않음) | `AlertSettingsScreen.module.css:16` · `:31-34` · 테스트 없음 — 화면 확인(log 12-10 16:23 스크린샷 · 사용자 "지금 모양으로 두고") | 닫음 |
+| TA3 | A3 리뷰 뒤 「테스트의 빈 곳」 | 기한 신호가 실제로 넘어감 · 고치기 폼 처음 값 · 빼기 상태 읽기 실패 · 장애 시작 시각 · 첫 걸음 로그 낱말 · 마지막 하나 · 되돌리기 바뀐 것 없음은 첫 걸음 422 · 고치기 바뀐 것 없음 · `address_variables` null 이면 폼 없음 (이름 겹침 줄은 16:25 에 대체됨) | 테스트 `change-route.test`("기한 신호" · "빼기의 확인 화면" · "로그 — 첫 걸음의 낱말" · `:828` · `:920` · "고치기의 첫 걸음") · `edit-page.test`("고치기 폼의 처음 값" · "address_variables null" · "기한 신호") | 닫음 |
+| TA3 | A3 사용자가 정한 것 1 | 고치기는 이름을 바꾸지 않음 — 폼에 이름 칸 없음 · 경로는 `name` 칸을 받지 않음(400) · 안내 한 줄 | `alert-monitor-change.ts:55-61` · `:131-132` · `:143-146` · `AlertSettingsScreen.tsx:110-114` · `:137-139` · 테스트 `change-route.test`("고치기의 첫 걸음 — name 칸은 받지 않는다") · `edit-page.test`("고치기는 이름을 바꾸지 않는다") | 닫음 |
+| TA3 | A3 사용자가 정한 것 2 | 고치기의 확인 값은 대상 이름과 세 칸에 묶임 · 로그의 ` name=` 없앰 | `alert-monitor-change.ts:58` · `:347-349` · `:98-102` · 테스트 `change-route.test:1266` · `confirmation.test`("묶임") | 닫음 |
+| TA3 | A3 사용자가 정한 것 3 | 위험한 단추(빼기 · 되돌리기 · 확인 화면의 "비밀번호를 확인하고 …")는 기존 실패 색으로 테두리와 글자 · 글은 그대로 | `AlertSettingsScreen.module.css:35-37` · `AlertSettingsScreen.tsx:145` · `:263` · `alert-monitor-change.ts:217-218` · `:231` · 테스트 `edit-page.test`("위험한 단추") | 닫음 |
+| TA3 | A3 사용자가 정한 것 · 끝 문단 | 확인 / 결과 화면의 어드민 틀은 이번에 하지 않음 | 넘김: NEXT 후보(사용자 답 12-10 16:14 "권장안대로") | 닫음 |
+| TA3 | A3 재점검 뒤 · 알고 받아들인 것 | 고치기로 감시를 사실상 끌 수 있음 — 후보: 고치기 확인 화면에도 장애 한 줄 | 넘김: NEXT 후보(명세 16:25 "후보") | 닫음 |
+| TA4 | spec 9절 A4 결과 · 끝났을 때 | 하루 한 번 사본 · 같은 볼륨 백업 폴더 · 일곱 개 · 실패는 로그와 알림 · README 에 되살리는 법 | alert PR #13 `ed9f45c` · `DatabaseBackup.kt:24-178` · alert `README.md:74-117` | 닫음 |
+| TA4 | A4 계약 1 | 기본 04:10 · 하루 요약과 같은 시간대 · `ALERT_BACKUP_CRON`(빈 값 끔) · 감시를 맡은 자리만 · `backup/alert-YYYYMMDD.db` · 임시 이름 → 이름 바꾸기 · `VACUUM INTO` | `AlertSchedule.kt:32` · `:82-92` · `:97-101` · alert `application.yml:28` · `DatabaseBackup.kt:49-78` · `IncidentStore.kt:317-327` · 테스트 `AlertBackupTest.kt:81` · `:109` · `:122` · `:145` · `:189` · `:276` · `:426` · `:432` · `:443` | 닫음 |
+| TA4 | A4 계약 2 | 만든 뒤 사본을 열어 확인 · 가장 새 일곱만 · 지우는 것은 `backup/` 안 `alert-YYYYMMDD.db` 꼴 파일뿐 | `DatabaseBackup.kt:86-130` · `:175` · 테스트 `AlertBackupTest.kt:215` · `:225` | 닫음 |
+| TA4 | A4 계약 3 | 실패는 error 한 줄 + 알림 한 건(하루 한 번) · 감시 · 기록 안 멈춤 · 저장소 없는 자리는 warn 한 줄 | `DatabaseBackup.kt:50` · `:73-74` · `:140-165` · 테스트 `AlertBackupTest.kt:324` · `:367` · `:386` · `:405` | 닫음 |
+| TA4 | A4 계약 4 | 같은 날 다시 돌면 갈아 씀 · 두 자리가 함께 돌아도 안 깨짐 | `DatabaseBackup.kt:58` · `:64` · 테스트 `AlertBackupTest.kt:250` · `:297` | 닫음 |
+| TA4 | A4 계약 5 | README 되살리는 법 · 같은 볼륨의 한계 | alert `README.md:102-117` | 닫음 |
+| TA4 | A4 더한 계약 1 | 그날의 사본은 정리에서 안 지움 · 앞날 이름은 세지도 지우지도 않고 warn | `DatabaseBackup.kt:97-118` · 테스트 `AlertBackupTest.kt:456` · `:478` | 닫음 |
+| TA4 | A4 더한 계약 2 | 지우려던 파일이 이미 없으면 성공 · 두 자리가 일곱 찬 폴더에서 함께 돌아도 실패 알림 없음 | `DatabaseBackup.kt:121-128` · 테스트 `DatabaseBackupSeamTest.kt:100` · `AlertBackupTest.kt:488` | 닫음 |
+| TA4 | A4 더한 계약 3 | 옛 사본만 못 지운 것은 "사본은 만들었고 옛 사본을 지우지 못했다" | `DatabaseBackup.kt:145-158` · `:171` · 테스트 `DatabaseBackupSeamTest.kt:74` | 닫음 |
+| TA4 | A4 더한 계약 4 | 사본 확인은 적용된 판 한 줄 이상 · 아니면 `copy_unreadable` · 그날 이름 안 생김 · 임시 파일 안 남음 | `DatabaseBackup.kt:86-95` · `:61-62` · 테스트 `AlertBackupTest.kt:518` · `:542` · `DatabaseBackupSeamTest.kt:149` | 닫음 |
+| TA4 | A4 더한 계약 5 | 쓰다가 실패해도 그날 이름에 반쯤 쓴 파일 없음 | `DatabaseBackup.kt:58-64` · `:75-77` · `:132-138` · 테스트 `DatabaseBackupSeamTest.kt:115` · `:141` | 닫음 |
+| TA4 | A4 더한 계약 6 | `backup/` 이 심볼릭 링크면 사본은 만들되 정리하지 않고 warn | `DatabaseBackup.kt:67-70` · 테스트 `AlertBackupTest.kt:551` | 닫음 |
+| TA4 | A4 더한 계약 7 | `-` 는 끔 · 틀린 cron 이면 앱은 뜨고 백업만 예약 안 함 · error 한 줄과 `schedule_invalid` 알림 한 건 | `AlertSchedule.kt:77-92` · `DatabaseBackup.kt:80-84` · `:155-156` · 테스트 `AlertBackupTest.kt:571` · `:580` | 닫음 |
+| TA4 | A4 더한 계약 8 | 로그 · 알림에는 갈래 낱말과 `backup/` 아래 이름만(절대 경로 · 예외 문구 없음) | `DatabaseBackup.kt:33-34` · `:68` · `:117` · `:136` · `:145-158` · 테스트 `AlertBackupTest.kt:703` | 닫음 |
+| TA4 | A4 더한 계약 · README 문단 | 백업 확인법 · 갈래별로 볼 것 · 되살리기 걸음 · 디스크 · 남은 `.alert-*.tmp` · 빈 DB 가 좋은 사본을 밀어내는 한계 | alert `README.md:81-100`(확인법 · 갈래표 · tmp) · `:102-111`(되살리기) · `:113-117`(디스크 · 한계) | 닫음 |
+| TA4 | A4 더한 계약 · 후보 | 미실행 드러내기 · 이름 바꾼 뒤 폴더 fsync · 따로 연 연결 · 옛 임시 파일 정리 | 넘김: NEXT 후보(명세 15:59 "후보로 넘김") · `IncidentStore.kt:320` 의 `단순화:` 주석(따로 연 연결) | 닫음 |
+| TA4 | A4 재점검 뒤 계약 1 | 틀린 cron 의 알림은 자리 이름이 있는 운영에서도 한 건 — 그 자리가 처음 감시를 맡은 때 · 대기 자리는 안 냄 | `AlertSchedule.kt:35-48` · `:85-89` · 테스트 `AlertBackupTest.kt:608` · `:646` | 닫음 |
+| TA4 | A4 재점검 뒤 계약 2 · 3 | 앞날 이름 warn 은 수와 다섯까지 · README 되살리기는 멈춘 컨테이너를 그대로 `docker compose start` | `DatabaseBackup.kt:115-118` · `:174` · alert `README.md:111` · 테스트 `AlertBackupTest.kt:664` · `:685` | 닫음 |
+| TA4 | A4 재점검 뒤 · 후보 | error 로그에 예외 클래스 이름 다시 싣기 | 넘김: NEXT 후보(명세 16:53 "후보") | 닫음 |
+| TA5 | spec 9절 A5 결과 1 | 운영의 alert · admin 에 `ALERT_SETTINGS_SECRET` | log 12-10 13:03(어드민 `.env` 에 한 줄 · 알림 서버 컨테이너의 값과 해시 비교 같음) · 18:22(새 alert 자리에 있음) | 닫음 |
+| TA5 | spec 9절 A5 결과 2 | A1 ~ A4 배포 | log 12-10 12:52(admin #15) · 18:22(alert #11 — 첫 배포 실패 뒤 다시 실행 성공) · 19:52(alert #13 · admin #16) | 닫음 |
+| TA5 | spec 9절 A5 결과 3 · 끝났을 때 | 화면에서 실제 채널로 시험 알림 한 번 | log 12-10 21:04(21:01:02 · mail 성공 1 · 실패 0 · 알림 서버 로그 `mail=delivered`) | 닫음 |
+| TA5 | spec 9절 A5 끝났을 때 · spec 5절 운영 | 대상을 더했다 빼고 되돌린 판의 수와 알림의 수 | log 12-10 21:04(판 2 ~ 5 · 모두 적용 표식 · 설정 변경 사건 넷 `delivered_by = mail` · 씨앗 사건 없음 · 판 1 = 판 5 · `a5-test` 의 `monitor_state` 줄 없음) | 닫음 |
 
 ## 고장 내기
 
@@ -85,3 +203,606 @@
 ## 생략한 검증
 
 ## 완료 요약
+
+### 무엇이 됐나
+
+- alert PR #11 `303039e`(12-10 18:08 병합) — 감시 대상의 판(`settings_revision`) · 판 경로 다섯과 probe · 바퀴의 적용 · 설정 변경 알림 · WAL 전환의 다시 시도(`dd6843a`). PR #13 `ed9f45c`(18:22 병합) — `alert.db` 하루 백업.
+- admin PR #15 `3ed1f30`(12:46 병합) — "알림 설정" 화면과 시험 발송. PR #16 `372b5f9`(19:49 병합) — 감시 대상 편집 네 동작과 되돌리기.
+- 운영(A5): 두 서버에 `ALERT_SETTINGS_SECRET` · 배포 넷 · 시험 발송 mail 성공 · 시험 대상 `a5-test` 로 판 2 ~ 5(더하기 · 고치기 · 되돌리기 · 빼기)와 설정 변경 알림 넷(log 12-10 21:04).
+- 테스트: alert 253 통과(A1 을 백업 브랜치에 병합한 뒤 두 번 — log 18:22) · admin 166 파일 8,543 통과(log 16:41).
+
+### 핵심 diff — 전과 후(실파일에서 복사)
+
+**A1 — 판을 쓰는 한 문장** (`IncidentStore.kt`)
+
+전(`303039e^1`): 없음 — 판의 표와 이 메서드가 없었다.
+
+후(`origin/main` `IncidentStore.kt:235-250`):
+
+```kotlin
+    /**
+     * 새 판을 `[base] + 1` 번으로 한 문장에 넣는다 — 그때 저장된 최신 판이 [base] 일 때만. 넣었으면 그 번호, 아니면(다른 쪽이 먼저 썼다) null.
+     * 쓰기 잠금을 [BUSY_TIMEOUT_MS] 안에 얻지 못하면 예외.
+     */
+    @Synchronized
+    fun insertRevision(base: Int, createdAt: Instant, createdBy: String, monitors: String): Int? = revisions {
+        // 최신 번호를 보는 조건이 들어 있어 같은 번호가 이미 있으면 기본 키 충돌 대신 0행이다(쓰기 잠금 안이라 사이에 끼어들 쓰기도 없다)
+        val inserted = immediate {
+            jdbc.update(
+                """INSERT INTO settings_revision (id, created_at, created_by, monitors)
+                   SELECT ?, ?, ?, ? WHERE (SELECT COALESCE(MAX(id), 0) FROM settings_revision) = ?""",
+                base + 1, stamp(createdAt), createdBy, monitors, base,
+            )
+        }
+        if (inserted > 0) base + 1 else null
+    }
+```
+
+**A1 — 적용 트랜잭션** (`IncidentStore.kt`)
+
+전(`303039e^1`): 없음.
+
+후(`origin/main` `IncidentStore.kt:263-288`):
+
+```kotlin
+    /**
+     * 판 [target] 을 적용한다 — 한 트랜잭션: ① [target] 까지의 빈 적용 표식을 채우고 ② 채운 줄이 있으면 [keep] 에 없는 이름의
+     * `monitor_state` 줄을 지우고(그 가운데 DOWN 이던 것이 닫힌 장애) [compose] 가 만든 설정 변경 사건을 넣는다.
+     * 사건의 id 를 돌려준다. 채운 줄이 없으면(다른 자리가 이미 적용) 아무것도 바꾸지 않고 null.
+     */
+    @Synchronized
+    fun applyRevision(target: Int, keep: Collection<String>, now: Instant, compose: (AppliedRevision) -> Incident): Long? = revisions {
+        immediate {
+            val newlyApplied = jdbc.query("$REVISION_COLUMNS WHERE id <= ? AND applied_at IS NULL ORDER BY id", { row, _ -> revisionOf(row) }, target)
+            if (newlyApplied.isEmpty()) return@immediate null
+            val previous = jdbc.query("$REVISION_COLUMNS WHERE applied_at IS NOT NULL AND id < ? ORDER BY id DESC LIMIT 1",
+                { row, _ -> revisionOf(row) }, target).firstOrNull()
+            jdbc.update("UPDATE settings_revision SET applied_at = ? WHERE id <= ? AND applied_at IS NULL", stamp(now), target)
+            val closed = jdbc.query(
+                "SELECT name, down_since FROM monitor_state WHERE status = 'DOWN' AND name NOT IN (${keep.joinToString(",") { "?" }})",
+                { row, _ -> ClosedDown(row.getString("name"), row.getString("down_since")?.let(Instant::parse)) }, *keep.toTypedArray(),
+            )
+            jdbc.update("DELETE FROM monitor_state WHERE name NOT IN (${keep.joinToString(",") { "?" }})", *keep.toTypedArray())
+            val incident = compose(AppliedRevision(previous, newlyApplied, closed))
+            jdbc.update(
+                "INSERT INTO incident (at, kind, key, title, detail, delivered_by, suppressed, severity) VALUES (?,?,?,?,?,NULL,0,?)",
+                stamp(incident.at), incident.kind, incident.key, incident.title, incident.detail.take(4000), incident.severity,
+            )
+            jdbc.queryForObject("SELECT last_insert_rowid()", Long::class.java)!!
+        }
+    }
+```
+
+**A1 — WAL 전환의 다시 시도** (`IncidentStore.kt` · `dd6843a`)
+
+전(`303039e^1` `IncidentStore.kt:40-42`):
+
+```kotlin
+        // WAL: 쓰는 쪽이 읽는 쪽을 막지 않고 커밋이 짧다 — 두 자리가 겹치는 동안의 잠금 실패를 줄인다
+        jdbc.execute("PRAGMA journal_mode = WAL")
+        jdbc.execute("PRAGMA synchronous = NORMAL")
+```
+
+후(`origin/main` `IncidentStore.kt:52-54` · `:89-107`):
+
+```kotlin
+        // WAL: 쓰는 쪽이 읽는 쪽을 막지 않고 커밋이 짧다 — 두 자리가 겹치는 동안의 잠금 실패를 줄인다
+        switchToWal()
+        jdbc.execute("PRAGMA synchronous = NORMAL")
+```
+
+```kotlin
+    /**
+     * WAL 로 바꾼다. 아직 WAL 이 아닌 파일에서 다른 연결(배포로 함께 뜬 다른 자리)이 잠금을 쥐고 있으면 이 문장은
+     * 잠금 기한(`busy_timeout`)을 기다리지 않고 곧바로 SQLITE_BUSY 로 끝난다 — 그대로 두면 저장소 전체가 꺼진 채 뜬다.
+     * 같은 기한([BUSY_TIMEOUT_MS]) 안에서 다시 시도하고, 기한을 넘기거나 다른 오류면 그대로 던진다.
+     * 이미 WAL 인 파일(운영에서 한 번이라도 뜬 뒤)에서는 바꿀 것이 없어 잠금을 잡지 않는다.
+     */
+    private fun switchToWal() {
+        val deadline = System.nanoTime() + BUSY_TIMEOUT_MS * 1_000_000L
+        while (true) {
+            try {
+                jdbc.execute("PRAGMA journal_mode = WAL")
+                return
+            } catch (error: DataAccessException) {
+                val busy = generateSequence<Throwable>(error) { it.cause }.filterIsInstance<SQLException>().any { it.errorCode == SQLITE_BUSY }
+                if (!busy || System.nanoTime() >= deadline) throw error
+                Thread.sleep(WAL_RETRY_PAUSE_MS)
+            }
+        }
+    }
+```
+
+**A1 — 감시 목록이 뜰 때 정해지는 값에서 갈아 끼우는 참조로** (`MonitorRound.kt`)
+
+전(`303039e^1` `MonitorRound.kt:20-29` · `:56-59`):
+
+```kotlin
+class MonitorRound(
+    val definitions: List<MonitorDefinition>,
+    private val probe: MonitorProbe,
+    val tracker: MonitorTracker,
+    private val notifier: FallbackNotifier,
+    private val store: IncidentStore?,
+    private val roundBudget: Duration = Duration.ofSeconds(10),
+    private val activeSlot: ActiveSlot = ActiveSlot.always(),
+    private val clock: () -> Instant = Instant::now,
+) {
+```
+
+```kotlin
+        val now = clock()
+        if (!holding) takeOver(now)
+        restoreUndelivered(now)
+        val results = probeAll()
+```
+
+후(`origin/main` `MonitorRound.kt:21-37` · `:65-70`):
+
+```kotlin
+class MonitorRound(
+    definitions: List<MonitorDefinition>,
+    private val probe: MonitorProbe,
+    val tracker: MonitorTracker,
+    private val notifier: FallbackNotifier,
+    private val store: IncidentStore?,
+    private val roundBudget: Duration = Duration.ofSeconds(10),
+    private val activeSlot: ActiveSlot = ActiveSlot.always(),
+    monitorSet: MonitorSet = MonitorSet(definitions),
+    private val monitorSetSource: MonitorSetSource? = null,
+    private val clock: () -> Instant = Instant::now,   // 끝에 둔다 — 기존 호출이 시계를 끝의 람다로 준다
+) {
+    /** 도는 판 — 바꾸는 것은 바퀴 스레드뿐이고 읽는 쪽(HTTP · 요약)은 한 번 읽어 쓴다 */
+    @Volatile var monitorSet: MonitorSet = monitorSet
+        private set
+
+    val definitions: List<MonitorDefinition> get() = monitorSet.definitions
+```
+
+```kotlin
+        val now = clock()
+        // 판을 먼저 정한 뒤 이어받는다 — 다른 자리가 더한 대상의 DOWN 도 이어받게
+        monitorSetSource?.let { source -> switchTo(source.next(monitorSet)) }
+        if (!holding) takeOver(now)
+        restoreUndelivered(now)
+        val definitions = monitorSet.definitions
+```
+
+**A1 — 사유에 예외의 문구를 싣지 않는다** (`MonitorProbe.kt`)
+
+전(`303039e^1` `MonitorProbe.kt:41-46`):
+
+```kotlin
+    } catch (error: java.util.concurrent.TimeoutException) {
+        ProbeResult.failed("${timeout.seconds}초 안에 응답이 끝나지 않았다")
+    } catch (error: Exception) {
+        val cause = (error as? java.util.concurrent.ExecutionException)?.cause ?: error
+        ProbeResult.failed(cause.message?.take(120) ?: cause.javaClass.simpleName)
+    }
+```
+
+후(`origin/main` `MonitorProbe.kt:46-55`):
+
+```kotlin
+    } catch (error: java.util.concurrent.TimeoutException) {
+        ProbeResult.failed(timedOut())
+    } catch (error: Exception) {
+        // 예외의 문구는 싣지 않는다 — 주소를 읽지 못한 예외 · 연결 실패의 문구에는 풀어 쓴 주소(IP · 포트)가 든다
+        ProbeResult.failed(when ((error as? java.util.concurrent.ExecutionException)?.cause ?: error) {
+            is HttpConnectTimeoutException, is ConnectException, is UnknownHostException, is UnresolvedAddressException -> "unreachable"
+            is HttpTimeoutException -> timedOut()
+            else -> "failed"
+        })
+    }
+```
+
+**A2 — 시험 발송의 설정 · 간격 · 호출 차례** (`alert-test-send.ts`)
+
+전(`3ed1f30^1`): 없음 — 새 파일.
+
+후(`origin/main` `alert-test-send.ts:157-174`):
+
+```ts
+    // 4 설정 — 설정용 비밀값만(ALERT_SECRET 으로 대신하지 않는다)
+    if (!isHttpBaseUrl(config.alertUrl) || config.alertSettingsSecret.length === 0
+      || !canBuildRequest(upstreamUrl(config.alertUrl, ALERT_TEST_SEND_PATH), { [ALERT_SETTINGS_SECRET_HEADER]: config.alertSettingsSecret })) {
+      logOutcome(account, "not_configured");
+      return notConfiguredPage();
+    }
+    // 5 어드민 안의 간격 — 세션마다
+    const waitSeconds = sessionInterval.secondsUntilAllowed(String(session.issuedAt), Date.now());
+    if (waitSeconds !== null) {
+      logOutcome(account, "rate_limited");
+      return tooSoonPage(waitSeconds, `어드민의 간격 — 세션마다 ${ALERT_TEST_SEND_INTERVAL_MILLISECONDS / 1000}초에 한 번`);
+    }
+    // 6 알림 서버 호출 한 번
+    const client = createAlertSettingsClient({
+      baseUrl: config.alertUrl, settingsSecret: config.alertSettingsSecret, fetch: (input, init) => fetch(input, init),
+    });
+    return responseForTestSend(await client.testSend(requestedBy), account);
+  });
+```
+
+**A3 — 쓰기의 둘째 걸음: 확인 값 → 비밀번호 → 한 가지 변경을 얹어 한 번 쓰기** (`alert-monitor-change.ts`)
+
+전(`372b5f9^1`): 없음 — 새 파일.
+
+후(`origin/main` `alert-monitor-change.ts:471-517`):
+
+```ts
+async function secondStep(request: Request, context: Context, form: ChangeForm & { baseRevision: number; confirmation: string }): Promise<Response> {
+  const { action, config, client, subject } = context;
+  // 확인 값 — 틀리면 비밀번호를 보지 않는다(잠금 횟수가 늘지 않는다)
+  const check = verifyAlertMonitorConfirmation(form.confirmation, sessionSigningKey(), {
+    account: config.adminUser, action, subject: subjectOf(action, form.values), baseRevision: form.baseRevision,
+  }, Date.now());
+  if (!check.ok) {
+    logOutcome(subject, `confirmation_${check.reason}`);
+    if (check.reason === "expired") return resultPage(410, "확인한 지 5분이 지났습니다 — 다시 확인하세요", "아무것도 쓰지 않았습니다. 알림 설정에서 처음부터 다시 하세요.");
+    return resultPage(400, "확인 값이 맞지 않습니다", "확인 화면에서 본 내용 · 판과 보낸 것이 다릅니다. 아무것도 쓰지 않았습니다 — 알림 설정에서 처음부터 다시 하세요.");
+  }
+  // 빼기 · 되돌리기 — 비밀번호(로그인 흐름 그대로: 잠금 판정 · 시도 기록 · 임시 제한). 흐름이 만든 세션 토큰은 쓰지 않는다(쿠키를 놓지 않는다).
+  if (NEEDS_PASSWORD[action]) {
+    const sameForm = confirmationFormHtml(action, form.values, form.baseRevision, form.confirmation);
+    if (form.password.length === 0) {
+      logOutcome(subject, "password_required");
+      return resultPage(401, "비밀번호를 다시 넣어야 합니다", `${ACTION_WORDS[action]}는 로그인 비밀번호를 다시 확인합니다.`, sameForm);
+    }
+    const { flow } = loginService();
+    if (flow === null) {
+      logOutcome(subject, "password_unavailable");
+      return resultPage(401, "비밀번호를 확인할 수 없습니다", "로그인 설정이 없어 비밀번호를 확인하지 못했습니다. 아무것도 쓰지 않았습니다.");
+    }
+    const login = await flow.login({
+      id: config.adminUser, password: form.password, ip: clientIpOrUnknown(request.headers),
+      userAgent: request.headers.get("user-agent") ?? "", origin: request.headers.get("origin"), requestId: currentRequestId(),
+    });
+    if (login.kind !== "success") {
+      logOutcome(subject, `password_${login.kind}`);
+      if (login.kind === "locked") return resultPage(423, "잠겨 있습니다", "비밀번호를 여러 번 틀려 잠겼습니다. 로그인과 같은 잠금입니다 — 풀린 뒤에 다시 시도하세요.");
+      if (login.kind === "rate_limited") return resultPage(429, "비밀번호 확인이 너무 잦습니다", "잠시 뒤 다시 시도하세요.");
+      return resultPage(401, "비밀번호가 맞지 않습니다", "로그인 비밀번호를 다시 넣어 주세요. 틀린 입력은 로그인의 잠금 횟수에 듭니다.", sameForm);
+    }
+  }
+  if (action === "restore") {
+    return responseForWrite(context, await client.restoreRevision(Number(form.values.revision), context.requestedBy, form.baseRevision), null);
+  }
+  // 확인 화면이 본 판의 목록을 다시 읽어 한 가지 변경만 얹는다 — 그 판이 더는 최신이 아니면 알림 서버가 409 로 막는다
+  const base = await client.readRevision(form.baseRevision);
+  if (!base.ok) return readFailurePage(context, base, true);
+  if (base.value === null || base.value.monitors === null) return stalePage(context, `확인 화면이 본 판(판 ${form.baseRevision})을 다시 읽지 못했습니다.`);
+  const change = applyChange(action, form.values, base.value.monitors);
+  if (change.kind === "stale") return stalePage(context, `${ACTION_WORDS[action]}려던 대상이 판 ${form.baseRevision} 에 없습니다.`);
+  if (change.kind === "no_change") return noChangePage(context);
+  if (change.kind === "rejected") return rejectedPage(context, change.errors, null);
+  return responseForWrite(context, await client.createRevision(context.requestedBy, form.baseRevision, change.lines), change.lines);
+}
+```
+
+**A3 — 고치기는 이름을 받지 않는다** (`alert-monitor-change.ts` · 같은 작업 안의 바뀜 — `8fe0f89`)
+
+전(`8fe0f89^` `alert-monitor-change.ts:54-60` · `:146-148`):
+
+```ts
+/** 첫 걸음의 칸(화면의 폼이 보내는 것 — 이 차례로 확인 값의 내용 · 숨은 칸이 된다). */
+const FIRST_FIELDS: Record<AlertMonitorAction, readonly string[]> = {
+  add: ["name", "address_variable", "path", "expect"],
+  edit: ["target", "name", "address_variable", "path", "expect"],
+  remove: ["target"],
+  restore: ["revision"],
+};
+```
+
+```ts
+function lineOf(values: Record<string, string>): AlertMonitorLine {
+  return { name: values.name, address_variable: values.address_variable, path: values.path, expect: values.expect };
+}
+```
+
+후(`origin/main` `alert-monitor-change.ts:54-61` · `:143-146`):
+
+```ts
+/** 첫 걸음의 칸(화면의 폼이 보내는 것 — 이 차례로 확인 값의 내용 · 숨은 칸이 된다). */
+const FIRST_FIELDS: Record<AlertMonitorAction, readonly string[]> = {
+  add: ["name", "address_variable", "path", "expect"],
+  // 고치기는 이름을 바꾸지 않는다 — 대상(target)과 세 칸만(이름을 바꾸려면 빼고 다시 더한다 · 빼기의 비밀번호 · 장애 경고를 건너뛰지 않게)
+  edit: ["target", "address_variable", "path", "expect"],
+  remove: ["target"],
+  restore: ["revision"],
+};
+```
+
+```ts
+/** 더하기 · 고치기의 새 줄 — 고치기의 이름은 대상 그대로. */
+function lineOf(values: Record<string, string>): AlertMonitorLine {
+  return { name: values.target ?? values.name, address_variable: values.address_variable, path: values.path, expect: values.expect };
+}
+```
+
+**A3 — 되돌리기 단추를 숨기는 기준** (`AlertSettingsScreen.tsx` · 같은 작업 안의 바뀜 — `39cac8a`)
+
+전(`39cac8a^` `AlertSettingsScreen.tsx:225-234`):
+
+```tsx
+  /** 되돌리기 단추가 없는 까닭(있으면 null) — 도는 판 · 저장된 최신 판(되돌려도 바뀐 것이 없다) · 읽을 수 없는 판. 편집을 못 하면 "—". */
+  const noRestoreReason = (summary: AlertRevisionSummary): string | null => {
+    if (!edit.ok) return "—";
+    const reasons = [
+      ...(summary.id === edit.runningRevision ? ["도는 판"] : []),
+      ...(summary.id === edit.latestRevision ? ["최신 판"] : []),
+      ...(summary.readable ? [] : ["읽을 수 없음"]),
+    ];
+    return reasons.length === 0 ? null : reasons.join(" · ");
+  };
+```
+
+후(`origin/main` `AlertSettingsScreen.tsx:225-234`):
+
+```tsx
+  /** 되돌리기 단추가 없는 까닭(있으면 null) — 저장된 최신 판(되돌려도 바뀐 것이 없다) · 읽을 수 없는 판 둘뿐. 도는 판은 숨기지 않는다
+   * (최신 판이 아니면 도는 판으로 되돌리기가 곧 적용될 변경의 취소 · 깨진 최신 판에서 빠져나오는 길이다). 편집을 못 하면 "—". */
+  const noRestoreReason = (summary: AlertRevisionSummary): string | null => {
+    if (!edit.ok) return "—";
+    const reasons = [
+      ...(summary.id === edit.latestRevision ? ["최신 판"] : []),
+      ...(summary.readable ? [] : ["읽을 수 없음"]),
+    ];
+    return reasons.length === 0 ? null : reasons.join(" · ");
+  };
+```
+
+**A4 — 임시 이름 → 확인 → 이름 바꾸기 → 정리** (`DatabaseBackup.kt`)
+
+전(`ed9f45c^1`): 없음 — 새 파일.
+
+후(`origin/main` `DatabaseBackup.kt:49-78`):
+
+```kotlin
+    fun run(now: Instant) {
+        val store = store ?: return log.warn("alert:alert:backup skipped — no store on this slot (running without history)")
+        val day = LocalDate.ofInstant(now, zone)
+        val name = fileName(day)
+        var stage = "folder_unwritable"
+        var temporary: Path? = null
+        try {
+            Files.createDirectories(folder)
+            stage = "copy_failed"
+            temporary = folder.resolve(".$name.${UUID.randomUUID()}.tmp")   // 이름 꼴(FILE_NAME)에 들지 않는다 — 정리의 대상이 아니다
+            writeCopy(store, temporary)
+            FileChannel.open(temporary, StandardOpenOption.WRITE).use { it.force(true) }   // 이름을 바꾸기 전에 디스크까지
+            stage = "copy_unreadable"
+            checkReadable(temporary)
+            stage = "rename_failed"
+            Files.move(temporary, folder.resolve(name), StandardCopyOption.ATOMIC_MOVE)   // 같은 날의 파일은 갈아 쓴다
+            temporary = null
+            stage = CLEANUP_FAILED
+            if (Files.isSymbolicLink(folder)) {
+                log.warn("alert:alert:backup written: {}/{} — {} is a symbolic link, old copies not removed", FOLDER, name, FOLDER)
+                return
+            }
+            val removed = removeOld(day)
+            log.info("alert:alert:backup written: {}/{} (kept {} · removed {})", FOLDER, name, KEEP, removed)
+        } catch (error: Exception) {
+            fail(stage, day, now)
+        } finally {
+            temporary?.let(::removeTemporary)
+        }
+    }
+```
+
+**A4 — 오늘 사본을 지우지 않는 정리 · 적용된 판이 있어야 하는 확인** (`DatabaseBackup.kt` · 같은 작업 안의 바뀜 — `4485fe5`)
+
+전(`4485fe5^` `DatabaseBackup.kt:70-91`):
+
+```kotlin
+    /** 사본을 읽기 전용으로 열어 판의 표를 읽는다. 사본은 되돌림 일지 꼴이라 읽기만으로는 옆에 파일이 생기지 않는다. */
+    private fun checkReadable(copy: Path) {
+        SQLiteConfig().apply { setReadOnly(true) }.createConnection("jdbc:sqlite:$copy").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT COUNT(*) FROM settings_revision").use { rows -> check(rows.next()) { "no row" } }
+            }
+        }
+    }
+
+    /** 백업 폴더 바로 안의 `alert-YYYYMMDD.db` 꼴 평범한 파일(링크 · 폴더 제외) 가운데 이름의 날짜로 가장 새 [KEEP] 개 말고 지운다 */
+    private fun removeOld(): Int {
+        val realFolder = folder.toRealPath()
+        val backups = Files.list(realFolder).use { entries ->
+            entries.filter { FILE_NAME.matches(it.name) && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.toList()
+        }.sortedByDescending { it.name }
+        val old = backups.drop(KEEP)
+        for (path in old) {
+            check(path.toRealPath(LinkOption.NOFOLLOW_LINKS).parent == realFolder) { "outside backup folder" }
+            Files.deleteIfExists(path)
+        }
+        return old.size
+    }
+```
+
+후(`origin/main` `DatabaseBackup.kt:86-130`):
+
+```kotlin
+    /** 사본을 읽기 전용으로 열어 적용된 판이 한 줄 이상인지 본다. 사본은 되돌림 일지 꼴이라 읽기만으로는 옆에 파일이 생기지 않는다. */
+    private fun checkReadable(copy: Path) {
+        SQLiteConfig().apply { setReadOnly(true) }.createConnection("jdbc:sqlite:$copy").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("SELECT COUNT(*) FROM settings_revision WHERE applied_at IS NOT NULL").use { rows ->
+                    check(rows.next() && rows.getInt(1) >= 1) { "no applied revision" }
+                }
+            }
+        }
+    }
+
+    /**
+     * 백업 폴더 바로 안의 `alert-YYYYMMDD.db` 꼴 평범한 파일(링크 · 폴더 제외) 가운데 [today] 보다 앞의 날짜만 세어,
+     * 그날의 사본과 함께 [KEEP] 개가 되도록 오래된 것을 지운다. 앞날 이름(날짜로 읽히지 않는 것 포함)은 남기고 warn 한 줄.
+     */
+    private fun removeOld(today: LocalDate): Int {
+        val candidates = Files.list(folder).use { entries ->
+            entries.filter { FILE_NAME.matches(it.name) && Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS) }.toList()
+        }
+        val past = mutableListOf<Pair<LocalDate, Path>>()
+        val ahead = mutableListOf<String>()
+        for (path in candidates) {
+            val date = runCatching { LocalDate.parse(path.name.substring(6, 14), DateTimeFormatter.BASIC_ISO_DATE) }.getOrNull()
+            when {
+                date == today -> {}                                   // 방금 만든 그날의 사본 — 늘 남긴다
+                date == null || date.isAfter(today) -> ahead += path.name
+                else -> past += date to path
+            }
+        }
+        if (ahead.isNotEmpty()) {
+            val shown = ahead.sorted().take(AHEAD_SHOWN).joinToString(", ") { "$FOLDER/$it" } + if (ahead.size > AHEAD_SHOWN) ", …" else ""
+            log.warn("alert:alert:backup kept {} copies named after today ({}) — not counted or removed: {}", ahead.size, today, shown)
+        }
+        val old = past.sortedByDescending { it.first }.drop(KEEP - 1).map { it.second }
+        var removed = 0
+        for (path in old) {
+            try {
+                deleteOld(path)
+                removed++
+            } catch (_: NoSuchFileException) {
+                // 다른 자리가 먼저 지웠다 — 바라던 결과다
+            }
+        }
+        return removed
+    }
+```
+
+**A4 — 틀린 cron 에서도 뜨고 드러낸다** (`AlertSchedule.kt`)
+
+전(`ed9f45c^1`): 없음 — 백업 예약과 `configureTasks` 가 없었다.
+
+후(`origin/main` `AlertSchedule.kt:77-92`):
+
+```kotlin
+    /**
+     * 백업의 예약 — 빈 값 · `-` 면 등록하지 않는다(끔). 꼴이 틀리면 앱은 뜨고 백업만 예약하지 않는다 — error 한 줄(뜰 때 · 자리마다)과
+     * 알림 한 건(이 자리가 처음 감시를 맡은 바퀴에서 — 대기 자리는 내지 않는다). 백업 설정의 오타가 감시를 멈추지 않는다.
+     * `@Scheduled` 의 cron 은 빈 값 · 틀린 값에서 앱을 띄우지 않아 여기서 건다.
+     */
+    override fun configureTasks(registrar: ScheduledTaskRegistrar) {
+        val cron = backupCron.trim()
+        if (cron.isEmpty() || cron == ScheduledTaskRegistrar.CRON_DISABLED) return
+        if (!CronExpression.isValidExpression(cron)) {
+            backup.scheduleInvalid()
+            scheduleInvalidPending.set(true)
+            notifyScheduleInvalidIfActive()   // 자리 이름이 없으면 늘 맡은 자리 — 곧바로
+            return
+        }
+        registrar.addCronTask(CronTask({ backupDatabase() }, CronTrigger(cron, ZoneId.of(SUMMARY_ZONE))))
+    }
+```
+
+### 배운 것
+
+- 흔들리는 테스트 하나(`RevisionStoreTest` 의 씨앗 동시 기동)를 흔들림으로 넘기지 않고 파고들자 실제 결함이 나왔다 — 아직 WAL 이 아닌 새 파일을 두 자리가 함께 열면 `PRAGMA journal_mode = WAL` 이 잠금 기한을 거치지 않고 곧바로 BUSY 가 되어 저장소 전체 없이 뜬다(log 18:22). 메인의 회수 재실행을 한 번만 돌려 놓쳤다.
+- 같은 JVM 에서 스프링 앱 둘을 동시에 띄우면 로깅 초기화가 깨진다(`ConcurrentModificationException`) — 앞의 통과는 우연이었다(log 12:35).
+- 고장 내기가 테스트의 빈 곳을 가장 많이 드러냈다 — A3 둘째 리뷰의 고장 내기 17 가운데 10 이 살아남음(log 15:34) · A4 는 사본 확인 · 임시 이름 · 절대 경로를 빼도 19/19 통과(15:59) · A1 은 `ROLLBACK` 을 지워도 63 통과(12:57).
+- 계약 표를 메인이 잘못 적은 한 줄("도는 판에는 단추 없음")이 화면의 막다른 길을 만들었다 — 재점검이 재현해 바로잡음(16:25).
+- "알림이 디스코드로 간다"는 메인의 말이 틀렸다 — 운영 채널은 mail 하나(21:04). 운영 사실은 화면 · 설정에서 확인한 뒤에 말한다.
+
+### 남은 빚 · 이월
+
+- 긴급 경로가 아니다 — DEBT 없음. 안전선 ②(테스트 실행)를 하지 못한 task 없음.
+- 리뷰 · 설계 선검증의 codex 는 쓰지 못했다(07:49 · 07:57 `bwrap` 샌드박스 실패) — 모든 리뷰를 서로 독립인 Opus 둘로 대체했다(log 07:57 "사용자에게 알림"). core §4 는 이 생략을 "사유 기록 + 사용자 확인"으로 요구한다 — 사용자의 명시적 확인 줄은 log 에서 찾지 못함(메인이 확인할 것).
+- 이월(확인하지 않은 운영): 12-11 04:10 의 첫 백업 사본 · 받은 메일의 실제 모습 · 장애 중인 대상을 뺄 때의 경고(운영에서 만들지 않음) · 409 갈래(운영) — 아래 확인하지 않은 것과 NEXT 로.
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- 첫 백업(12-11 04:10)이 실제로 돌아 `backup/alert-20261211.db` 가 생기는지 — 배포 뒤 `backup/` 은 아직 없음(log 19:52).
+- 받은 메일의 실제 모습(사용자의 메일함) · 장애 중인 대상을 뺄 때의 경고 · 그사이 바뀜(409) 갈래를 운영에서 보지 않음(log 21:04).
+- 설계 선검증 때 남긴 "가상 스레드에서 예약 작업의 동시 실행" · "인증서 오류 문구"(log 08:05)는 뒤의 log 에서 확인한 줄을 찾지 못했다.
+- A1 테스트가 쓰지 못한 문장 다섯 — 로그의 빈도 · 참조 한 번 읽기 · 미발송 되살리기 60초 · 끊겨 있던 시간 · 저장소 없음에서 422 와 503 의 차례(log 08:31 — 리뷰가 코드로 봄, 테스트 없음).
+- 위험(받아들임 · README 에 적음): 겹친 동안 옛 이미지의 자리가 뺀 대상의 줄을 되살림 · 앞 이미지로 되돌렸다 다시 올리면 가짜 복구 알림 · 운영 DB 에 처음 올라갈 때 표 만들기가 5초 잠금에 막히면 판 기능만 꺼짐(다시 떠야 회복)(log 12:21).
+- 위험(받아들임): 고치기는 비밀번호를 묻지 않아 주소 설정 · 경로를 다른 끝점으로 바꿔 감시를 사실상 끌 수 있다(판의 기록과 설정 변경 알림에 남음 — 명세 16:25).
+- 어드민 화면: 다크 모드 · 어드민 자신의 10초 제한 화면은 찍지 않음(log 12:19) · 390px 에서 단추가 처음 화면에 안 보임(사용자가 지금 모양 유지 — 16:23).
+- 이번 작업과 무관한 운영 장애: 21:01:15 에 `llm` · `deploy-agent-llm` DOWN(같은 호스트 · ping · ARP 응답 없음 · 14:09 ~ 16:48 에도 같은 둘)(log 21:04) — 메인은 건드리지 않음.
+
+### 뺀 것과 다시 더할 조건
+
+- 채널 비밀값을 화면에서 넣기 — 사용자 답 "이 작업 뒤로"(명세 0절). 다시 더할 때: 저장 방식 · 쓰기용 비밀값 분리 · 감사 기록을 새 명세에서 설계한 뒤.
+- 규칙 · 자원 임계값의 편집 · `/health` 에 기록 상태 칸 — 명세 「뒤로 미룬 것」. 다시 더할 조건: 그 화면이 필요해질 때.
+- 확인 값을 진짜 한 번만 쓰이게 — 쓴 값을 기억하는 저장소가 필요(`alert-monitor-confirmation.ts:10` 의 `단순화:`). 다시 더할 조건: 기존 쓰기 동작 넷과 함께 올릴 때.
+- 백업을 다른 서버로 옮기기 — 같은 볼륨이라 디스크를 잃으면 함께 잃음(명세 「기본으로 정한 것」 · `README.md:116`).
+- 확인 / 결과 화면의 어드민 틀 — 사용자 답(16:14) · 시험 발송 · 재배포 · 상한 변경의 결과 화면과 한 번에.
+
+### 더 나은 대안
+
+- 확인 값의 서명 부품을 공용으로 — `alert-monitor-confirmation.ts` 가 재배포(rc1) · 상한(cc1)에 이은 세 번째 복제(log 15:34 후보) — 고칠 곳이 셋에서 하나로.
+- 백업을 따로 연 연결로 — 같은 연결이라 사본을 쓰는 동안 이 자리의 다른 기록이 기다림(`IncidentStore.kt:320` 의 `단순화:`) — DB 가 GB 단위로 커질 때 감시 바퀴가 밀리지 않음.
+- 백업 미실행을 하루 요약의 한 줄로 — 지금은 "돌지 않은 날은 알림이 없다"(`README.md:85`) — 실패 알림 없음과 성공을 가를 수 있음.
+
+### 이번 변경의 `단순화:` 주석(origin/main 에서 grep — 이번 diff 가 더한 다섯 전부)
+
+| 파일:줄 | 주석 |
+|---|---|
+| alert `MonitorRevisions.kt:278` | 같은 목록인지는 줄의 모음으로 견준다(차례 무시) — 차례만 바꾼 판은 no_change 로 거절된다. 화면에서 차례를 바꿔야 하면 견주기를 고친다. |
+| alert `IncidentStore.kt:320` | 같은 연결을 쓰므로 사본을 쓰는 동안 이 자리의 다른 기록은 이 잠금에서 기한 없이 기다린다 — 잰 값 8MB 약 50ms · 80MB 약 0.2초 · 400MB 약 0.85초. GB 단위로 커지면 따로 연 연결로 옮긴다. |
+| alert `DatabaseBackup.kt:45` | 하루 한 번의 알림을 이 자리의 메모리로 센다 — 같은 날 다시 뜬 자리 · 겹친 두 자리는 한 번 더 알릴 수 있다. 잦아지면 사건 표에서 그날의 열쇠를 본다. |
+| admin `alert-monitor-confirmation.ts:10` | 5분 안에는 같은 확인 값을 다시 쓸 수 있다(기존 쓰기 동작 넷과 같은 수준) — 진짜 한 번만이면 쓴 값을 기억하는 저장소가 필요. |
+| admin `alert-test-send.ts:33` | 간격은 이 프로세스의 메모리에서 센다 — 두 자리가 함께 받으면 자리마다 따로 세고, 다시 뜨면 비어 있다(뒤에 알림 서버의 30초 제한). |
+
+### NEXT 로 넘길 후보
+
+| # | 후보 | 나온 곳 | 지금 하지 않은 까닭 |
+|---|---|---|---|
+| 1 | 12-11 04:10 첫 백업 사본 확인(`ls -l data/backup/` · 로그 `backup written`) | log 19:52 · 21:04 | 아직 그 시각이 오지 않음 |
+| 2 | 채널 비밀값을 화면에서 넣기 | 명세 0절 · 「뒤로 미룬 것」 · log 11-25 | 사용자 답 "이 작업 뒤로" — 저장 방식 · 비밀값 분리를 새로 설계해야 |
+| 3 | 규칙 · 자원 임계값의 편집 | 명세 1절 대상 아님 · 「뒤로 미룬 것」 | 범위 밖(금지영역) |
+| 4 | `/health` 에 기록 상태 칸 | 명세 「뒤로 미룬 것」 | `/health` 는 엣지 감시자 · 배포 판정이 봐서 이번에 바꾸지 않음 |
+| 5 | 확인 값을 진짜 한 번만 쓰이게 | 명세 「뒤로 미룬 것」 · `단순화:` 주석 | 기존 넷과 같은 수준 — 저장소가 필요 |
+| 6 | 백업을 다른 서버로 옮기기 | 명세 「기본으로 정한 것」 · README 한계 | 이번 범위는 같은 볼륨 |
+| 7 | 백업이 아예 돌지 않은 것을 드러내기(하루 요약 한 줄 또는 `/settings` 칸) | 명세 A4 「후보로 넘김」 | 하루 요약의 본문이 바뀌는 일이라 따로 |
+| 8 | 이름 바꾼 뒤 백업 폴더 fsync | 명세 A4 「후보로 넘김」 · 리뷰 첫째 잠재(log 15:33) | 후보로 넘김(재현된 결함 아님) |
+| 9 | 백업을 따로 연 연결로(virtual thread 의 carrier 점유) | 명세 A4 「후보로 넘김」 · `단순화:` 주석 | 지금 크기에서 기다림이 짧음(잰 값) |
+| 10 | 남은 옛 임시 파일(`.alert-*.tmp`)의 정리 | 명세 A4 「후보로 넘김」 · README `:100` | 지금은 손으로 지움 |
+| 11 | 백업 error 로그에 예외 클래스 이름 다시 싣기 | 명세 A4 재점검 뒤 「후보」 · log 16:53 N4 | 테스트가 `Exception` 낱말을 막음 — 경로 없이 싣는 법을 따로 |
+| 12 | 확인 / 결과 화면에 어드민 틀 입히기(시험 발송 · 재배포 · 상한 변경과 함께) | 명세 A3 「사용자가 정한 것」 · log 15:23 · 16:14 | 사용자 답 "이번에 하지 않음" |
+| 13 | 고치기의 확인 화면에도 그 대상이 지금 장애면 한 줄 | 명세 A3 재점검 뒤 「알고 받아들인 것」 | 후보로 둠(고치기는 비밀번호 없음을 받아들임) |
+| 14 | 넘겨받는 바퀴의 사건이 같은 밀리초에 두 번 나갈 수 있음 | ledger #16(A1 · Opus a) | 이번 변경 앞부터 있던 것 |
+| 15 | 알림 서버 502 일 때 "예상하지 못한 응답" 문구 | ledger #7(A2 · Opus b) | 계약 안("5xx = 모름") · 기존 화면과 같은 길 |
+| 16 | 확인 값 서명의 공용화(rc1 · cc1 · am1 세 번째 복제) | log 15:34 후보 | rc1 · cc1 은 범위 밖 |
+| 17 | `readSettings` 정리 | log 15:34 후보 | 후보로 판정(자세한 내용은 리뷰 전문 `scratchpad/review/` — 이 워커는 읽지 않음) |
+| 18 | 낡은 확인 값 · 검사 실패 뒤 입력을 되살린 폼 | log 15:34 후보 | 후보로 판정 |
+| 19 | 판이 없는 자리의 안내 | log 15:34 후보 | 후보로 판정 |
+| 20 | 낱말 풀이 한 줄(화면) | log 15:34 후보 | 후보로 판정 |
+| 21 | 가짜 알림 서버의 되돌리기 차례(테스트 받침) | log 15:34 후보 | 후보로 판정 |
+| 22 | 고치기 폼의 처음 값이 도는 판 기준(저장된 최신 판이 아님) | log 15:31 잠재 · 15:34 후보 | 후보로 판정 |
+| 23 | 결과 화면 "판 2 은" — 숫자 뒤 조사 | log 21:04 "본 흠(후보)" | 운영 시험 중 발견 · 고치지 않음 |
+| 24 | 어드민 390px 에서 메뉴가 가로로 넘침 | log 12:19 | 이번에 바꾼 곳 아님 · 다른 화면과 대조 안 함 |
+| 25 | 390px 편집 표의 단추가 처음 화면에 안 보임 | log 16:23 | 사용자 "지금 모양으로 두고" |
+| 26 | 어드민 화면 다크 모드 · 어드민 자신의 10초 제한 화면 확인 | log 12:19 확인하지 않은 것 | 찍지 않음 |
+| 27 | 운영에서 장애 중인 대상 빼기의 경고 · 409 갈래 · 받은 메일 모습 확인 | log 21:04 확인하지 않은 것 | 운영에서 가짜 장애를 만들지 않음 |
+| 28 | 겹친 동안 옛 이미지 자리가 뺀 대상의 줄을 되살림 · 앞 이미지 왕복 시 가짜 복구 알림 | log 12:21 알아 둘 위험 · README `:29-30` | 막지 않고 README 로 |
+| 29 | 운영 DB 에 처음 올라갈 때 표 만들기가 5초 잠금에 막히면 판 기능이 다시 떠야 회복 | log 12:21 알아 둘 위험 | 운영은 18:22 에 정상으로 뜸(씨앗 판 1) — 신호 없음 |
+| 30 | 설계 선검증의 확인 못 한 둘(가상 스레드 예약 작업 동시 실행 · 인증서 오류 문구) | log 08:05 | 뒤의 log 에서 확인한 줄을 찾지 못함 |
+| 31 | `llm` · `deploy-agent-llm` 호스트 응답 없음(ping · ARP) — 오늘 두 번 | log 21:04 | 이 작업과 무관 · 메인은 건드리지 않음 — 따로 |
+| 32 | 집 쪽 단절로 엣지 504(배포 실패 18:09 ~ 18:17 · 21:04 첫 로그인) | log 18:22 · 21:04 · 16:14("집 쪽 끊김" 조사) | 이 작업과 무관 |
+| 33 | (방법론) codex 의 `bwrap` 샌드박스 실패 — 리뷰가 Opus 둘로 대체됨 | log 07:57 | 읽기 전용 검증자의 권한을 넓히지 않음 |
+| 34 | (방법론) 회수 재실행을 한 번만 돌려 흔들리는 테스트를 놓침 — 동시성 테스트가 있는 저장소는 여러 번 | log 18:22 교훈 | 하네스 쪽 일 |
+| 35 | (방법론) 커밋 메시지에 "리뷰" 낱말이 들어감 — push 전 메시지만 고침 | log 16:25 · 16:41 | 이미 고침 — 검사 자동화는 따로 |
+
+### CS 이슈 후보
+
+| # | 제목 | 한 문단 | 근거 log 줄 |
+|---|---|---|---|
+| 1 | SQLite `PRAGMA journal_mode = WAL` 은 `busy_timeout` 을 거치지 않고 곧바로 BUSY 다 | 아직 WAL 이 아닌 파일에서 저널 꼴을 바꾸려면 배타 잠금이 필요한데, 다른 연결이 잠금을 쥐고 있으면 이 문장은 잠금 기한을 기다리지 않고 즉시 `SQLITE_BUSY` 로 끝난다. 두 프로세스가 새 파일을 함께 열면(무중단 배포의 두 자리) 한쪽이 저장소 생성에 실패해 저장소 없이 뜬다. 이미 WAL 인 파일은 바꿀 것이 없어 잠금을 잡지 않으므로 운영에서는 드러나지 않았다. 고침: 같은 기한 안에서 BUSY 만 다시 시도. | 12-10 18:22(첫 줄) · 17:42 |
+| 2 | 흔들리는 테스트는 실제 경합 결함일 수 있다 — 한 번의 재실행으로는 못 본다 | 같은 테스트가 다섯 번에 한 번 실패했고, 그 원인이 1번의 실제 결함이었다. 회수 때 전체를 한 번 돌려 통과한 것으로는 확률적 실패를 볼 수 없었다. 동시성 테스트는 여러 번 돌리고, 흔들림은 원인을 찾기 전까지 결함으로 다룬다. | 12-10 17:42 · 18:22 |
+| 3 | 같은 JVM 에서 스프링 부트 앱 둘을 동시에 띄우면 로깅 초기화가 경합한다 | 두 자리를 흉내 내려 한 JVM 에서 애플리케이션 문맥 둘을 동시에 시작하자 로깅 시스템 초기화에서 `ConcurrentModificationException` 이 났다(정적 전역 상태). 앞선 통과는 우연이었다. 시작 단계(문맥 초기화)만 잠금으로 줄 세우고, 검증하려는 동시 동작(씨앗 넣기)은 그대로 함께 돌렸다. | 12-10 12:35 |
+| 4 | 예외 메시지에는 입력이 실린다 — `URI.create` 의 문구에 풀어 쓴 주소가 들어간다 | 경로 검사를 "금지 글자 나열"로 하면 통과한 이상한 글자가 `URI.create` 에서 예외가 되고, 그 예외 문구에 비밀값을 풀어 쓴 주소(IP · 포트)가 담겨 응답 · 알림 · 요약으로 나간다. 연결 실패 예외도 같다. 고침: 허용 글자 정규식으로 받고, 사용자에게 가는 사유는 예외 문구 대신 고정 갈래 낱말로. | 12-10 08:05 · 08:31 |
+| 5 | 템플릿 치환을 사용자 입력에 적용하면 비밀값이 밖으로 나간다 | 감시 경로 안의 `${…}` 를 환경 변수로 치환하면, 경로에 비밀값 변수 이름을 넣어 그 값이 감시 대상 서버의 접속 기록에 남는다. 마찬가지로 "그 설정 이름이 있는가"만 보면 웹훅 · 비밀값 변수를 주소로 고를 수 있다. 고침: 경로는 치환하지 않고, 고를 수 있는 이름을 `MONITOR_*_URL` 꼴 + http(s) 값으로 못 박음. (패치 · 배포 완료 — 12-10 18:22) | 12-10 08:05 |
+| 6 | 조건 붙은 한 문장으로 번호를 매기면 두 프로세스의 경합이 0행으로 갈린다 | `INSERT … SELECT … WHERE (SELECT MAX(id)) = base` 를 `BEGIN IMMEDIATE` 안에서 쓰면 진 쪽은 0행이고, 그냥 넣으면 기본 키 충돌이 드라이버 예외로 감싸져 다른 오류와 구별하기 어렵다. 읽은 뒤 쓰기로 올라가는 트랜잭션은 다른 연결의 커밋에 막히므로(`SQLITE_BUSY_SNAPSHOT`) 쓰기 잠금을 먼저 쥔다. 두 연결 30번에 늘 하나만 성공. | 12-10 12:21 · 08:05 |
+| 7 | 도는 SQLite 를 파일 복사로 백업하면 WAL 의 커밋을 잃는다 — `VACUUM INTO` | WAL 모드에서는 커밋이 `-wal` 파일에 먼저 있어 본 파일만 복사하면 빠지고, 쓰는 중이면 반쯤 쓴 묶음이 들어갈 수 있다. `VACUUM INTO` 는 읽기 트랜잭션 하나의 모습을 새 파일로 쓴다. 임시 이름에 쓰고 fsync · 따로 열어 확인한 뒤 원자적 이름 바꾸기로 그날의 이름을 준다. 되살리기는 실제로 확인됨. | 12-10 15:33(되살리기 확인) · 명세 A4 계약 |
+| 8 | 날짜 이름 기준의 "최근 N개 남기기"는 미래 날짜 파일에 오늘의 사본을 잃는다 | 이름의 날짜로 정렬해 일곱만 남기면, 서버 시계가 앞섰던 흔적(미래 날짜 이름) 일곱이 있을 때 방금 만든 오늘의 사본이 지워지고 로그는 성공이다(조용한 미백업). 고침: 오늘의 사본은 늘 남기고, 미래 이름은 세지도 지우지도 않고 warn. | 12-10 15:33 · 15:59 |
+| 9 | 두 프로세스가 같은 파일을 지우면 `NoSuchFileException` 이 거짓 실패가 된다 | 일곱이 찬 폴더에서 두 자리가 함께 정리하면 한쪽이 먼저 지운 파일을 다른 쪽이 지우다 예외가 나 "정리 실패" 알림이 나갔다(대기를 넣으면 6/6 재현). 지우기 전 확인 코드는 죽은 코드였다. 고침: 이미 없으면 바라던 결과로 보고 성공. | 12-10 15:59 |
+| 10 | 정리 대상 폴더가 심볼릭 링크면 링크 너머의 파일을 지운다 | 백업 폴더가 링크면 목록 · 삭제가 링크 너머의 같은 꼴 파일에 닿는다. 고침: 폴더가 링크면 사본은 만들되 정리하지 않고 warn, 파일은 `NOFOLLOW_LINKS` 로 평범한 파일만. | 12-10 15:33 |
+| 11 | 스프링 `@Scheduled(cron)` 의 틀린 값은 앱 전체를 띄우지 않는다 | 백업 예약의 오타(`-` 포함)가 알림 서버 기동 자체를 막았다 — 부속 기능의 설정이 본 기능(감시)을 멈춘다. 고침: `SchedulingConfigurer` 에서 `CronExpression.isValidExpression` 으로 미리 보고, 틀리면 예약만 빼고 error + 알림. | 12-10 15:59 |
+| 12 | 기동 순간에는 아직 "활성 자리"인지 모른다 — 알림을 그 판정 뒤로 미뤄야 한다 | 틀린 cron 알림을 기동 때 "감시를 맡은 자리면" 보내게 했더니, 운영(자리 이름이 있음)에서는 기동 순간 활성 판정이 늘 거짓이라 어느 자리에서도 알림이 나가지 않았다. 테스트는 자리 이름 없이 띄워 놓쳤다. 고침: 보류 표시를 두고 그 자리가 처음 활성으로 판정된 바퀴에서 한 번. | 12-10 16:53 · 17:42 |
+| 13 | `docker compose up -d` 는 이미지 태그 변수가 없으면 다른 이미지로 컨테이너를 다시 만들 수 있다 | 되살리기 절차에서 멈춘 컨테이너를 `up -d` 로 다시 띄우면 `IMAGE_TAG` 없이 해석된 compose 가 배포된 판이 아닌 이미지로 재생성할 수 있다. 고침: 멈춘 그 컨테이너를 `docker compose start <자리>` 로 그대로 다시 시작. | 12-10 16:53 |
+| 14 | 다른 경로로 같은 결과를 내면 권한 재확인을 우회한다 — 고치기로 이름 바꾸기 | "빼기"는 비밀번호를 다시 묻는데, "고치기"가 이름을 바꿀 수 있으면 옛 이름이 목록에서 빠져 진행 중 장애가 비밀번호 없이 "감시에서 뺌"으로 닫혔다(리뷰 둘이 독립 재현). 고침: 고치기는 이름 칸을 받지 않는다(400). (패치 · 배포 완료 — 12-10 19:52) | 12-10 15:31 · 15:34 · 16:25 |
+| 15 | 메모리 기반 간격 제한은 시계가 뒤로 가면 그만큼 막는다 | 마지막 시각과 지금의 차이로 간격을 세면, 시계가 5분 뒤로 가면 같은 세션이 310초 · 1시간이면 3,610초 막혔다(둘 다 재현). 고침: 마지막 시각이 지금보다 뒤면 낡은 값으로 보고 받는다. | 12-10 08:45(ledger #1) |
+| 16 | 기한 넘김 · 5xx 는 "실패"가 아니라 "모름"이다 — 다시 보내지 않는 POST | 시험 발송 · 판 쓰기는 다시 보내지 않으므로, 기한을 넘기거나 보낸 뒤 끊기거나 5xx 면 상대가 이미 처리했을 수 있다. "보내지 않음"은 연결을 맺지 못했을 때만이고, 요청을 만들 수 없는 설정 오류(머리글 글자 · 계정 정보가 든 주소)는 fetch 전에 미리 보아 "모름"과 섞지 않는다. | 12-10 08:45(ledger #4) · 12:19 |
+| 17 | 테스트가 지키는 줄을 고장 내 보면 겹쳐 막는 구조에서 한쪽이 안 잡힌다 | 적용 트랜잭션의 줄 지우기를 빼도 바퀴마다의 지우기가 같은 바퀴에서 대신 지워 실패 0 이었다. 두 겹이 모두 필요한 창(바퀴의 지우기가 실패하고 다음 판이 같은 이름을 다시 더함)을 따로 만든 테스트로만 가를 수 있었다. `ROLLBACK` 줄 · `INSERT OR IGNORE` 를 바꿔도 통과하던 테스트도 같은 꼴. | 12-10 12:21 · 12:57 · 13:56 |
+
+---
