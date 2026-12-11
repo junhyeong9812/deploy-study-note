@@ -13,6 +13,7 @@
 | 12-11 23:05 | T01 듀얼 리뷰: Opus ∥ codex — **codex 는 셸 샌드박스 오류(`bwrap: loopback: Failed RTM_NEWADDR`)로 두 번 파일을 못 읽음** → packet 세 파일과 바뀐 구현 파일 둘의 전문을 지시문에 붙여 셋째 시도에서 돎(읽은 범위가 Opus 보다 좁다 — 비대칭) → 메인 종합 | 코드 결함 0. Opus R1(계약 · 중간 — `-1` 이 명세 · 계약에 없다: task 02 가 `-1 < 600` 을 정상으로 읽으면 문제 중에 거짓 해소) → **채택(문서)**: 계약 문서(`15482a5`)와 명세에 -1 의 관례를 적음 · T02 구현은 이미 음수를 판정하지 않음으로 다루고 테스트가 고정(`ObserveUndeliveredWatchTest` "나이가 음수면 문제로 판정하지 않는다") / Opus R2 · codex R1(계약 문서가 diff 에 없다) → 기각(문서 저장소에 있음 — `15482a5`) / Opus R3(되돌린 뒤 모르는 규칙의 줄이 남으면 나이가 끝없이 자람 — 명세대로) → 명세에 주의 한 줄 · 후보. 코드 수정이 없어 재점검 없음(대칭 부담 = 두 리뷰의 렌즈 표 — 아래 verified) |
 | 12-11 23:10 | T01: push 전 검사(걸린 것 = 테스트의 가짜 비밀값 한 곳) → push → **observe PR #11**(병합 전) / T02: 보완 워커 회수(22:49 ~ 23:00 — 판정하지 못하는 동안 `/monitors` 에 UNKNOWN + 까닭 · 테스트 5개 더함 · 전체 382) → 메인 회수(전체 382 · 실패 0 · 건너뜀 0 다시 셈 · 고장 내기 한 건: `ObserveUndeliveredWatch.kt:42` `<` → `<=` → 49 가운데 13 실패 → 사본으로 되돌림) → 커밋 둘(`4a9b4ff` 구현 · `bb5bd9d` 테스트) → 리뷰 packet(base `a1bb009` · 리뷰한 `bb5bd9d8`) → Opus ∥ codex(내용을 지시문에 붙인 방식) | 메인이 구현의 판정 코드(`ObserveUndeliveredWatch.kt` 전문 · tracker · probe 의 diff)를 읽음 |
 | 12-11 23:25 | T02 듀얼 리뷰 종합 | 지적: codex 2 · Opus 4. **채택 4**: ① 판에 같은 이름(`observe-undelivered`)의 대상이 있으면 이 감시가 로그 없이 사라지고, 그 대상의 DOWN 을 이어받아 거짓 해소가 나갈 수 있다(codex R2 높음 · Opus R1 — 테스트 워커도 짚었던 것을 메인이 후보로 미뤘었다) → 이름이 겹치면 이 감시가 이기고 error 로그(설정 계약은 그대로) ② 건수가 0 인데 나이가 600 이상인 응답을 문제로 판정(codex R1 — 명세 "미발송이 0 이면 정상") ③ 음수 단위 테스트가 약함(Opus R3 — 음수를 정상으로 읽는 구현도 통과) ④ README 가 UNKNOWN 표시 · 음수를 적지 않음(Opus R2 의 절반). **후보 1**: 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭이 없다(Opus R2 — 명세 밖). **기각 1**: 마지막 실패의 글에 내부 주소가 실릴 수 있다(Opus R4 잠재) — 관측 서버의 `last_dispatch_failure` 는 예외의 **종류 이름**뿐(`observe:threshold/ThresholdRound.kt:46` · `MetricHealth.kt:97` 을 메인이 확인) → 반영 워커 시작 |
+| 12-11 23:40 | T02: 반영 워커 회수(23:10 ~ 23:21 — 넷 반영 · 테스트 5 더함 · 전체 387) → 메인 회수(전체 387 · 실패 0 · 건너뜀 0 다시 셈 · 고장 내기 한 건: 음수 나이를 HEALTHY 로 → `ObserveUndeliveredWatchTest` 15 가운데 1 실패 → 사본으로 되돌림 · `cmp` 같음) → 커밋 `ed67c3b` → codex 재점검(고친 부분만 · 내용을 붙인 방식) → 운영 DB 읽기(재점검 R1 의 전제 확인) → push 전 검사 → push → **alert PR**(병합 전 — 번호는 다음 줄) | 재점검: 지적 2 — ① 옛 버전이 판의 같은 이름 대상의 DOWN 을 저장해 둔 채 새 버전이 뜨면 그 DOWN 을 이어받아 거짓 해소(계약 · 중간) → **기각(잠재)**: 운영 `alert.db` 를 읽기 전용으로 훑음 — 여섯 표 어디에도 `observe-undelivered` 가 든 줄이 없다(`monitor_state` 12줄) · 이 이름은 이번에 처음 생김 ② 건수 0 이 음수 나이의 "판정하지 않음"보다 앞서지 않는다는 순서를 지키는 단언이 없다(검증 · 낮음 — 지금 구현의 순서는 맞음) → 후보. 신규 채택 0 → 재점검 clean. **남은 것**: 로컬에서 두 서버를 띄워 문제 → 알림 → 해소를 본 기록(요구 대조의 열린 줄) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -62,10 +63,10 @@
 | A1 | T01 | 1 | opus(R1) | `MetricHealth.kt:100,157` · 명세 2절 [alert] 셋째 줄 | 관측 쪽 단위 테스트로 -1 재현(통과) — 결함은 두 task 사이의 계약 | 계약 | 반드시 필요 | 채택(문서 — 계약 · 명세) | fixed | 1 |
 | A2 | T01 | 1 | opus(R2) · codex(R1) | diff 전체 | `git grep oldest_undelivered -- docs/cross-cutting/` | 문서 | 반드시 필요 | 기각(이미 있음 — 문서 저장소 `15482a5`) | fixed | 1 |
 | A3 | T01 | 1 | opus(R3) | `ThresholdStore.kt:314-321` | 엔진 테스트가 18000초를 확인(명세대로) | 문서 | 있으면 좋다 | 후보 | open | |
-| B1 | T02 | 1 | codex(R2) · opus(R1) | `MonitorRound.kt:44-47` · `MonitorRevisions.kt:169,203,386` | 판에 같은 이름의 대상 + 관측 900초 → 알림 제목이 "응답 없음"(리뷰어의 테스트) | 가용성 | 반드시 필요 | 채택 | open | |
-| B2 | T02 | 1 | codex(R1) | `ObserveUndeliveredWatch.kt:40-48` | `judge(600, count=0)` 가 문제 | 계약 | 하면 좋다 | 채택 | open | |
-| B3 | T02 | 1 | opus(R3) | `ObserveUndeliveredWatchTest.kt:61-67` | 41행을 HEALTHY 로 바꿔도 통과 | 검증 | 하면 좋다 | 채택 | open | |
-| B4 | T02 | 1 | opus(R2) | `README.md:37` | 읽어 확인 | 문서 | 하면 좋다 | 채택 | open | |
+| B1 | T02 | 1 | codex(R2) · opus(R1) | `MonitorRound.kt:44-47` · `MonitorRevisions.kt:169,203,386` | 판에 같은 이름의 대상 + 관측 900초 → 알림 제목이 "응답 없음"(리뷰어의 테스트) | 가용성 | 반드시 필요 | 채택 | fixed | 1 |
+| B2 | T02 | 1 | codex(R1) | `ObserveUndeliveredWatch.kt:40-48` | `judge(600, count=0)` 가 문제 | 계약 | 하면 좋다 | 채택 | fixed | 1 |
+| B3 | T02 | 1 | opus(R3) | `ObserveUndeliveredWatchTest.kt:61-67` | 41행을 HEALTHY 로 바꿔도 통과 | 검증 | 하면 좋다 | 채택 | fixed | 1 |
+| B4 | T02 | 1 | opus(R2) | `README.md:37` | 읽어 확인 | 문서 | 하면 좋다 | 채택 | fixed | 1 |
 | B5 | T02 | 1 | opus(R2) | `summary/DailySummary.kt:27` | `compose` 의 본문에 까닭 없음 | 문서 | 있으면 좋다 | 후보 | open | |
 | B6 | T02 | 1 | opus(R4) | `ObserveUndeliveredWatch.kt:46-48` | 가짜 본문에 주소를 넣으면 실림 | 보안 | 있으면 좋다 | 기각(관측 서버는 예외 종류 이름만 낸다) | fixed | 1 |
 
@@ -75,6 +76,7 @@
 
 | id | task | 지적 | 멈춘 질문과 근거 | 우선순위(S/A/B) | 목표에 필요 | NEXT |
 |----|------|------|------------------|-----------------|-------------|------|
+| B7 | T02 | 건수 0 처리가 음수 나이의 "판정하지 않음"보다 앞서지 않음을 지키는 단언(`judge(-1, count=0).judged == false`)이 없다 | 재점검의 지적(낮음) — 지금 순서는 맞고 재점검 뒤의 수정은 다시 볼 눈이 없다 | B | 아니오 | 예 |
 | B5 | T02 | 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭을 싣지 않는다 | 명세 밖(하루 요약은 모든 감시의 UNKNOWN 에 닿는다) | B | 아니오 | 예 |
 | A3 | T01 | 관측 서버를 옛 버전으로 되돌리면 새 버전이 쓴 모르는 규칙의 줄이 남아 나이가 끝없이 자란다 | 명세대로(같은 집합) — 되돌리기 때의 주의로 명세에 한 줄 | B | 아니오 | 예 |
 
