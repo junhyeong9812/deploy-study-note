@@ -17,6 +17,7 @@
 | 12-11 23:42 | **alert PR #14**(병합 전) · T03(admin): 구현 워커(Opus · 23:33 ~ 23:44) 회수 — 상태 화면의 감시 표에 이 감시를 "관측 서버의 알림 발송"으로 · 네 경우의 스크린숏 16장(가짜 응답 · `scratchpad/alert-path/shots/`) → 메인이 문제 · 알 수 없음 두 장(데스크톱)을 봄 → **사용자에게 화면을 보이고 기다림**(낱말 "알 수 없음" ↔ 기존 "확인 못 함" · 줄이 없을 때 그리지 않음 · 390px 의 가로 스크롤) | vitest 8,559 통과(새 16) · `next build` 통과 · 고장 내기 13(워커 — 메인은 아직 다시 돌리지 않음). 커밋 · 리뷰 전. 후보: 문제 화면(사건 목록)에는 이 감시가 원래 이름 `observe-undelivered` 로 나온다 |
 | 12-11 23:45 | T02 로컬 흐름(검증 워커 Opus · 23:33 ~ 23:45 — 두 서버의 새 버전을 이 PC 의 도커에 · 가짜 채널 · 기준 90초 · 바퀴 10초 · 실제 채널로 보내지 않음 · 근거 `/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alertpath-flow/evidence/timeline.log` · `received.jsonl`) | (가) 0건 → `UNKNOWN` → `UP` (나) outbox 에 한 줄 → 나이 4 → 85초 · `UP` (다) 90초를 넘긴 뒤 약 25초(3바퀴)에 `DOWN` · 채널에 "관측 서버의 알림이 나가지 못하고 있다" 한 건(미발송 1건 · 가장 오래된 것 1분 55초 전) (라) observe 를 멈춤 → 이 감시는 `DOWN` 유지 · 해소 없음 · 기존 `observe` 감시가 "응답 없음: observe"를 따로 · 다시 띄움 → `DOWN` 유지 / -1 구간(임시 DB 의 표 이름을 바꿔 만듦 — `-1 / -1 / BadSqlGrammarException` · `/health` 는 200)에도 `DOWN` 유지 · 해소 없음 (마) observe 에 알림 설정을 채워 다시 띄움 → `alerts delivered 1` · alert 의 `POST /events` 로 들어가 채널로 → 나이 0 → "복구: 관측 서버의 알림 발송"(끊긴 시간 4분 21초) 한 건 · `UP` (바) 옛 observe(`e726243`) → `UNKNOWN` + "…칸이 없다" · 알림 0. observe 의 시작 경고 원문: `alert events url and secret are not configured — alerts stay undelivered`. **명세와 어긋난 것 1**: 설정이 비어 못 보내는 동안 `last_dispatch_failure` 는 빈 글 — 이 칸은 보내기 바퀴가 예외로 끝났을 때의 예외 종류만 담고(`observe:threshold/ThresholdRound.kt:76`), 알림마다의 까닭(`not_configured` · 알림 서버의 401 · 5xx)은 outbox 줄의 `last_failure` 에만 있다 → **가장 흔한 경우에 알림은 건수와 나이만 싣는다**(명세 2절 [alert] 첫 줄의 "마지막 실패의 까닭"이 실리지 않음 — 메인이 명세를 쓸 때 이 칸의 뜻을 확인하지 않았다) → 사용자에게 물음 |
 | 12-12 04:20 | 사용자: "권장안대로 셋 다 진행하자" — ① 알림에 못 보내는 까닭이 실리게 두 PR 을 보완 ② 어드민 낱말을 "확인 못 함"으로 통일 ③ 감시가 없으면 줄을 그리지 않음(그대로) → 명세 2절에 "12-12 04:2x 에 고친 것" · 계약 문서에 12-12 덧붙임(새 칸 `oldest_undelivered_alert_last_failure`) · 요구 대조에 두 줄 → 워커 셋(observe · alert · admin)을 함께 띄움 | 재합의 = 이 답. 압축 뒤 명세 · log 를 메인이 다시 읽음 |
+| 12-12 04:47 | T03(admin): 낱말 워커(04:19 ~ 04:22 — "확인 못 함"으로 · `badge` 칸을 지움 · 알 수 없음 경우의 스크린숏 넉 장 다시) → 메인 회수(전체 8,559 다시 셈 · 고장 내기: UNKNOWN 의 tone 을 healthy 로 → 70 가운데 8 실패 → 되돌림) → 커밋 둘(`b42ce28` · `8dc86f3`) → Opus ∥ codex(내용을 붙인 방식) → 종합 → 반영 워커(04:27 ~ 04:29) → 메인 회수(전체 8,561 · 고장 내기: 카드 머리의 unknown 갈래를 지움 → 1 실패 → 되돌림) → 커밋 `ffc23f4` → codex 재점검 "새 지적 없음" → push 전 검사(파일 3 · 걸린 것 0) → push → **admin PR #17**(병합 전) | 지적: Opus 3 + 문서 2 · codex 2. **채택 3**: C1 카드 머리 배지의 단언이 표 안 줄의 배지로도 통과(그 갈래를 지워도 70 통과 — Opus 가 사본에서 실행) → 카드 머리만 보게 / C2 알림 서버가 실제로 내는 까닭 둘(`failed` · `N초 안에 확인을 끝내지 못했다`)이 우리말 표에 없음 / C5 주석의 갈래 순서. **기각 2**: C3 codex R1(UNKNOWN + "미발송:" 이 확인 중으로 보임 — 재시작 뒤 판정된 1 ~ 2번째 실패이고 기존 감시의 관례와 같다: Opus 가 서버 코드와 실행으로 확인) · C4 codex R2(`status 503 …` 의 뒷글이 풀이에서 빠짐 — 원문은 "마지막 사유" 칸에 그대로 나온다). **후보 1**: C6 어드민이 까닭을 120자에서 표시 없이 자름(기존 동작 · 모든 감시) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -44,11 +45,11 @@
 | T02 | spec §2 | 로컬에서 두 서버를 띄워 문제 → 알림 → 해소를 본 기록 | log 12-11 23:45 · `/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alertpath-flow/evidence/timeline.log` · `received.jsonl` | 닫음 |
 | T01 | spec §2(12-12) | 가장 오래된 미발송의 마지막 실패 까닭을 `metrics` 에(없으면 빈 글 · 주소 · 비밀값 없음) · 계약 문서 | | 열림 |
 | T02 | spec §2(12-12) | 알림의 "마지막 실패"에 새 칸을 싣고 비었거나 없으면 `last_dispatch_failure` · 판정에는 쓰지 않음 | | 열림 |
-| T03 | spec §2 | 상태 화면에 미발송 건수와 나이 · 10분 이상이면 문제의 색 · 못 읽으면 알 수 없음 | | 열림 |
-| T03 | spec §2 | 화면의 스크린숏을 사용자가 봄 | | 열림 |
+| T03 | spec §2 | 상태 화면에 미발송 건수와 나이 · 10분 이상이면 문제의 색 · 못 읽으면 확인 못 함(12-12 낱말) | admin `status-view.ts:71-140` · `StatusScreen.tsx:150-219` · 커밋 `b42ce28` `ffc23f4` · PR #17 | 닫음 |
+| T03 | spec §2 | 화면의 스크린숏을 사용자가 봄 | log 12-11 23:42(보임) · 12-12 04:20(사용자의 답) | 닫음 |
 | T01 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | | 열림 |
 | T02 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | | 열림 |
-| T03 | spec §5 | 테스트 · 기존 테스트 통과 · 리뷰 | | 열림 |
+| T03 | spec §5 | 테스트 · 기존 테스트 통과 · 리뷰 | `status-page.test.ts`(새 18) · 전체 8,561 · ledger C1 ~ C6 · 재점검 clean | 닫음 |
 | T01 | spec §5 | 배포 뒤 스모크: `/health` 에 새 칸이 0 | | 열림 |
 | T02 | spec §5 | 배포 뒤 스모크: `/monitors` 에 새 감시가 정상 | | 열림 |
 | T03 | spec §5 | 배포 뒤 스모크: 운영 화면 | | 열림 |
@@ -74,6 +75,12 @@
 | B4 | T02 | 1 | opus(R2) | `README.md:37` | 읽어 확인 | 문서 | 하면 좋다 | 채택 | fixed | 1 |
 | B5 | T02 | 1 | opus(R2) | `summary/DailySummary.kt:27` | `compose` 의 본문에 까닭 없음 | 문서 | 있으면 좋다 | 후보 | open | |
 | B6 | T02 | 1 | opus(R4) | `ObserveUndeliveredWatch.kt:46-48` | 가짜 본문에 주소를 넣으면 실림 | 보안 | 있으면 좋다 | 기각(관측 서버는 예외 종류 이름만 낸다) | fixed | 1 |
+| C1 | T03 | 1 | opus(F1) | `StatusScreen.tsx:218-219` · `status-page.test.ts` | 갈래를 지워도 70 통과(사본에서 실행) | 검증 | 반드시 필요 | 채택 | fixed | 1 |
+| C2 | T03 | 1 | opus(F2) | `status-view.ts:93-101` | `failed` 가 원문 그대로(사본에서 실행) | 계약 | 하면 좋다 | 채택 | fixed | 1 |
+| C3 | T03 | 1 | codex(R1) | `status-view.ts:120` | UNKNOWN + "미발송:" → 확인 중 | 계약 | 있으면 좋다 | 기각(판정된 실패의 진행 중 — 기존 관례) | fixed | 1 |
+| C4 | T03 | 1 | codex(R2) | `status-view.ts:95` | `status 503 인증 실패` 의 풀이 | 데이터 | 있으면 좋다 | 기각(원문이 사유 칸에 나온다) | fixed | 1 |
+| C5 | T03 | 1 | opus(문서) | `status-view.ts:5,145` | 읽어 확인 | 문서 | 있으면 좋다 | 채택 | fixed | 1 |
+| C6 | T03 | 1 | opus(F3) | `upstream-reason.ts:28` | 150자 까닭이 95자에서 끊김(사본에서 실행) | 데이터 | 있으면 좋다 | 후보 | open | |
 
 - verified(T01 — 신규 코드 채택 0): 정확성 = applicable · `MetricHealth.kt:155-159` 초 버림 · 음수 0 · 599/600 경계 테스트 (opus · codex) / 데이터 의미 = applicable · `ThresholdStore.kt:314-321` 한 문장 · 같은 FILTER (opus · codex) / 실패를 드러냄 = applicable · -1 (opus · codex) / 응답 계약 = applicable · 칸 하나만 · 칸 집합 완전 일치 테스트 · 실앱 200 (opus) / 여러 자리 = applicable · 자리마다 세고 한 바퀴 차이 · 음수 막음 (opus) / 비밀값 = applicable · `ObserveConfiguration.kt:270-273` 이름만 (opus · codex) / 테스트의 질 = applicable · 값 assert · 집합은 엔진 태그(기본 `test` 밖 — `scripts/engine-test.sh` 로) (opus) / 함께 바뀔 곳 = applicable · README 표 둘 (opus)
 
@@ -81,6 +88,8 @@
 
 | id | task | 지적 | 멈춘 질문과 근거 | 우선순위(S/A/B) | 목표에 필요 | NEXT |
 |----|------|------|------------------|-----------------|-------------|------|
+| C6 | T03 | 어드민이 상위 까닭을 120자에서 표시 없이 자른다(알림 서버는 200자 + …) | 기존 동작이고 모든 감시에 같다 — 새 칸의 까닭은 짧은 갈래 이름 | B | 아니오 | 예 |
+| C7 | T03 | 문제 화면(사건 목록)에는 이 감시가 원래 이름 `observe-undelivered` 로 나온다 | 다른 화면 — 명세 밖 | B | 아니오 | 예 |
 | B7 | T02 | 건수 0 처리가 음수 나이의 "판정하지 않음"보다 앞서지 않음을 지키는 단언(`judge(-1, count=0).judged == false`)이 없다 | 재점검의 지적(낮음) — 지금 순서는 맞고 재점검 뒤의 수정은 다시 볼 눈이 없다 | B | 아니오 | 예 |
 | B5 | T02 | 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭을 싣지 않는다 | 명세 밖(하루 요약은 모든 감시의 UNKNOWN 에 닿는다) | B | 아니오 | 예 |
 | A3 | T01 | 관측 서버를 옛 버전으로 되돌리면 새 버전이 쓴 모르는 규칙의 줄이 남아 나이가 끝없이 자란다 | 명세대로(같은 집합) — 되돌리기 때의 주의로 명세에 한 줄 | B | 아니오 | 예 |
