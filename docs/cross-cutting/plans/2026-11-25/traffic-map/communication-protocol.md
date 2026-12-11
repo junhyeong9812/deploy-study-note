@@ -441,6 +441,8 @@ ci-cd 앱의 `loopback` 칸은 주소가 아니라 참 · 거짓 하나다("자�
 
 front 와 admin 의 헬스는 자기 상태만 낸다(`admin:src/app/api/health/route.ts:9-12`). 로그 · 지표 스트림으로 가는 Redis 연결(front · admin · backend · llm · ci-cd)은 실패를 삼키고 아무 데도 내지 않는다(예: `front:src/shared/lib/logger.ts:34-36`, `ci-cd:internal/shared/logger.go:55-58`).
 
+> **12-11 덧붙임(알림 경로의 감시 — `2026-12-11/alert-path-watch`)**: observe `GET /health` 의 `metrics` 에 `oldest_undelivered_alert_age_seconds`(정수 · 초)가 더해진다 — `undelivered_alerts` 와 같은 줄(거절된 것 제외 · 그 버전이 모르는 규칙의 줄 포함) 가운데 가장 이른 생성 시각부터 응답 시각까지(관측 서버의 시계로 계산 · 버림). 미발송이 없으면 0, 바퀴가 아직 세지 못했거나 마지막에 읽지 못했으면 -1(`undelivered_alerts` 와 같은 관례). 칸이 없으면 옛 버전이다. `status` 와 HTTP 상태는 이 칸과 무관하다(`observe:…/metric/MetricHealth.kt`). **읽는 쪽**: alert 의 감시 `observe-undelivered` 가 이 칸이 기준(기본 600초) 이상이면 문제로 판정하고, 음수 · 칸 없음 · 수가 아닌 값 · 닿지 못함은 판정하지 않는다. alert `GET /monitors` 에는 이 감시가 다른 대상과 같은 네 칸으로 나온다(판정하지 못하는 동안은 `UNKNOWN` + 까닭 — 문제 중이면 `DOWN` 유지).
+
 ### 5.2 점선을 그리려면 더 필요한 것 (T9)
 
 지도가 점선(연결됨 / 끊김 + 응답 시간)을 그리려면 세 가지가 더 필요하다. 첫째, 의존 상태의 본문이 한 꼴이어야 한다: `{status, components:{<의존>:{status:"UP"|"DOWN", took_ms, detail?}}}`. backend 는 `took_ms`만 더하면 되고, llm 과 observe 는 지금 칸을 두고 `components`를 더한다(칸을 더하는 것이라 admin 상태 화면 — `admin:src/features/status/lib/status-overview.ts:209-212` — 은 깨지지 않는다). 둘째, 누가 주기적으로 부를지다. 이 규약은 에이전트가 자기 서버의 의존 상태 경로를 항목마다 한 번 불러 `dependencies`에 싣는 것을 권하고, 정하는 것은 T9 다. 셋째, 싣는 꼴이다: `{"service":"backend","dependency":"elasticsearch","status":"up"|"down","took_ms":12|null,"checked_at_ms":…}`(`took_ms`는 4.3). 다시 보내는 항목이 같은 내용이 되도록, 그 항목에 싣기로 한 결과는 읽은 자리의 파일에 범위와 함께 적는다(4.4). 의존 이름은 `elasticsearch` · `embedding` · `redis` · `postgres` · `ollama`로 닫는다. Redis 스트림 연결의 상태는 지금 내는 곳이 없어 첫 판에서 그리지 않는다.
