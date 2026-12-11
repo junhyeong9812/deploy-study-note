@@ -12,6 +12,7 @@
 | 12-11 21:10 | 듀얼 리뷰 1패스: packet(base `c67fbcf1` · 리뷰한 `b89a5499` · 보안 스캔 — packet 0건 · 미러는 공개 저장소의 글이라 키 꼴 세 파일은 강의 예시) → Opus 워커 ∥ codex(`codex exec --sandbox read-only` — **이번에는 정상으로 돎**) → 메인 종합 | 지적 아홉(codex 3 · Opus 6 — 높음 0) → 채택 5 · 후보 3 · 겹침 1(아래 ledger). **메인의 기본 결정 하나가 틀렸다**: "매 요청마다 `ls-remote` 의 최신 커밋을 보낸다" → 첫 요청에 그 값이 이 push 보다 오래되면 `skipped` 로 잘못된 성공(Opus R4) → 첫 요청은 `run_sha`, 다시 요청할 때부터 최신으로(명세 2절의 문구 "다시 요청할 때마다"와도 이쪽이 맞음 — 계약 파일을 고침) |
 | 12-11 21:30 | 반영 워커(Opus · 21:10 ~ 21:13) → 메인 회수(35 통과 · 301 통과 · 고장 내기 한 건 다시: `_NoRedirect` 를 뺌 → 리다이렉트 테스트 실패 → 되돌림 · `cmp` 같음) → 커밋 `5215d1dd` → 고친 부분만 codex 재점검 시작 | 테스트 29 → 35 · 고장 내기 7건(①첫 시도 ②이스케이프 꼴 ③자르기 순서 ④리다이렉트 ⑤시각) 모두 실패를 봄 |
 | 12-11 21:33 | codex 재점검(고친 부분만 — 첫 시도는 샌드박스 오류 `bwrap: loopback` 로 파일을 못 읽음 → 1회 재시도) → 리뷰용 사본 지움 → push 전 검사 0 · push → **글 저장소 PR #40**(병합 전) | 재점검: 새 지적 없음(다섯 항목마다 `file:line` 근거). 남은 요구 대조 한 줄 = 병합 뒤 스모크(실제 실행의 로그). 사용자에게 물을 것: 병합 · 후보 F7(CI 에서 이 테스트 돌리기) · F8(`workflow/sync/post.md` 한 줄) |
+| 12-11 21:40 | 사용자: "작은 것 둘 넣고 병합하고 순서대로 진행하자"(21:3x) → F7 · F8 을 넣음(메인이 직접 — 낮은 강도: `notes-check.yml` 에 테스트 단계 한 줄 · `workflow/sync/post.md` 의 흐름 그림 두 줄 · 커밋 `098cf592`) → PR 의 검사 pass(**GitHub 러너에서 `Ran 35 tests … OK`** 를 실행 로그로 확인) → 병합 직전 재확인(OPEN · MERGEABLE · head = 작업 트리) → **PR #40 병합**(`a4a43075` · 21:38) → 이어서 **PR #39(web) 병합**(`f42ac0d7` · 21:39) | **스모크(실제 실행 — 진행 중)**: #40 의 병합이 일으킨 실행 `48784192368` 이 `in_progress` 로 기다리는 중 — backend 로그에 `gh-48784192368 … sync rejected: busy` 가 12:38:20 · 12:39:21(UTC)로 **약 61초 간격**(색인 661 가운데 200 진행 중). #39 의 병합이 일으킨 실행 `48784453512` 은 `pending`(concurrency — 진행 중인 실행 뒤에서 기다림). **확인하지 않은 것**: 색인이 끝난 뒤 첫 실행이 202 로 끝나고 둘째가 `skipped` 로 끝나는지 · 실행 요약의 결과 줄 · 러너에서 `git ls-remote` 가 되는지(다시 요청하는 줄의 `commit` 값으로 보인다) — 색인이 끝나는 자정 무렵 뒤에 로그를 읽는다 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -61,8 +62,8 @@
 | F4 | T01 | 1 | opus(R3) | `request_sync.py:24-30` | 자르기를 앞으로 옮겨도 통과 | 검증 | 하면 좋다 | 채택 | fixed | 1 |
 | F5 | T01 | 1 | codex(R3) · opus(R2) | `request_sync.py:152-153` · `test_request_sync.py:349` | 시각을 빼도 통과 | 검증 | 하면 좋다 | 채택 | fixed | 1 |
 | F6 | T01 | 1 | codex(R2) | `request_sync.py:119` | 느리게 흘리는 가짜 서버(실행하지 않음) | 가용성 | 있으면 좋다 | 후보 | open | |
-| F7 | T01 | 1 | opus(R5) | `.github/workflows/notes-check.yml:15-16` | 스크립트를 고장 낸 PR 이 초록 | 검증 | 하면 좋다 | 후보 | open | |
-| F8 | T01 | 1 | opus(R6) | `workflow/sync/post.md:4` | `grep "Actions: curl"` | 문서 | 하면 좋다 | 후보 | open | |
+| F7 | T01 | 1 | opus(R5) | `.github/workflows/notes-check.yml:15-16` | 스크립트를 고장 낸 PR 이 초록 | 검증 | 하면 좋다 | 채택(사용자 21:3x) | fixed | 1 |
+| F8 | T01 | 1 | opus(R6) | `workflow/sync/post.md:4` | `grep "Actions: curl"` | 문서 | 하면 좋다 | 채택(사용자 21:3x) | fixed | 1 |
 
 ### 후보 (이 작업에서 고치지 않는 지적 — `playbooks/review-triage.md`)
 
