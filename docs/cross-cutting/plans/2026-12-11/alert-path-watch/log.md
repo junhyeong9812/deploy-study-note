@@ -11,6 +11,8 @@
 | 12-11 22:50 | T01(observe): 구현 워커(Opus · 22:07 ~ 22:22) → 테스트 워커(다른 Opus · 명세에서 · 22:23 ~ 22:46) 회수 → 메인 회수 → 커밋 둘(`a0288c8` 구현 · `fbefd7a` 테스트) → 리뷰 packet(base `e726243` · 리뷰한 `fbefd7aa`) → Opus ∥ codex 시작 | 가정 2 성립(`resource_alert_outbox.created_ms` · 건수와 같은 SQL 문장에 `min(created_ms) FILTER (WHERE rejected_ms IS NULL)` — 스키마 무변경). 구현 = 세 파일 +31 / −9(메인이 diff 를 읽음). 테스트: 단위 11 · 엔진(실제 PostgreSQL) 7 — 전체 단위 587 · 엔진 326 통과(워커). 메인이 다시 돌린 것: 단위 587 · 실패 0 · 건너뜀 0 / 고장 내기 한 건(`MetricHealth.kt` 의 나이 계산을 0 고정 → 새 단위 8 가운데 4 실패 → 사본으로 되돌림 · `cmp` 같음). **메인이 다시 돌리지 않은 것**: 엔진 326(워커의 수). 기존 엔진 테스트 11곳의 기대값을 구현 워커가 고침(`AlertCounts` 가 data class 라 새 칸이 같음 비교에 낌 — 가장 이른 생성 시각만 더함). **명세가 적지 않은 관례**: 아직 못 셌거나 읽지 못하면 -1(기존 `undelivered_alerts` 와 같음 — 0 으로 보이지 않게) → 알림 서버는 음수를 판정하지 않음으로 다룬다(T02 구현 · 테스트가 고정). 사본의 사설 주소 6종은 테스트 고정값과 공개 저장소의 `deploy/nginx/nginx.conf` |
 | 12-11 22:50 | T02(alert): 구현 워커(Opus · 22:07 ~ 22:16) → 테스트 워커(다른 Opus · 22:18 ~ 22:47 — 44개 · 전체 377 통과 · 고장 내기 22곳) 회수 → **테스트 워커가 짚은 빈틈** → 보완 워커 시작 | 가정 1: 작은 변경으로 됨 — 단 **`monitors.yml` 한 줄로는 안 됨**(운영의 감시 목록은 DB 의 판이 정본이고, 판에 새 종류를 넣으려면 설정 화면의 계약을 바꿔야 함 = 금지영역) → 판에 들지 않고 알림 서버가 스스로 더하는 감시(`builtInWatches`)로 · "판정하지 않음" = `ProbeResult.judged=false`(상태 · 연속 실패 수 유지). **빈틈(명세 [admin] 줄에 어긋남)**: UP 이던 감시가 계속 판정하지 못하면(`-1` 이 이어짐 · 옛 버전으로 되돌림) `/monitors` 가 언제까지나 UP → 어드민에 정상으로 보임 → 보이는 상태만 UNKNOWN + 까닭으로(판정 · 알림 · 저장 상태는 그대로 · DOWN 이면 DOWN 유지) 고치는 중. 후보: 판에 같은 이름(`observe-undelivered`)의 대상을 만들면 이 감시가 조용히 빠진다(검사는 설정 계약이라 안 넣음) · 이 감시는 설정 화면에서 켜고 끌 수 없다. 테스트 워커가 scratchpad 의 옛 임시 폴더 `impl-backup/`(11-25 의 사본)에 파일을 섞어 넣음(작업 트리 · 저장소에는 영향 없음) |
 | 12-11 23:05 | T01 듀얼 리뷰: Opus ∥ codex — **codex 는 셸 샌드박스 오류(`bwrap: loopback: Failed RTM_NEWADDR`)로 두 번 파일을 못 읽음** → packet 세 파일과 바뀐 구현 파일 둘의 전문을 지시문에 붙여 셋째 시도에서 돎(읽은 범위가 Opus 보다 좁다 — 비대칭) → 메인 종합 | 코드 결함 0. Opus R1(계약 · 중간 — `-1` 이 명세 · 계약에 없다: task 02 가 `-1 < 600` 을 정상으로 읽으면 문제 중에 거짓 해소) → **채택(문서)**: 계약 문서(`15482a5`)와 명세에 -1 의 관례를 적음 · T02 구현은 이미 음수를 판정하지 않음으로 다루고 테스트가 고정(`ObserveUndeliveredWatchTest` "나이가 음수면 문제로 판정하지 않는다") / Opus R2 · codex R1(계약 문서가 diff 에 없다) → 기각(문서 저장소에 있음 — `15482a5`) / Opus R3(되돌린 뒤 모르는 규칙의 줄이 남으면 나이가 끝없이 자람 — 명세대로) → 명세에 주의 한 줄 · 후보. 코드 수정이 없어 재점검 없음(대칭 부담 = 두 리뷰의 렌즈 표 — 아래 verified) |
+| 12-11 23:10 | T01: push 전 검사(걸린 것 = 테스트의 가짜 비밀값 한 곳) → push → **observe PR #11**(병합 전) / T02: 보완 워커 회수(22:49 ~ 23:00 — 판정하지 못하는 동안 `/monitors` 에 UNKNOWN + 까닭 · 테스트 5개 더함 · 전체 382) → 메인 회수(전체 382 · 실패 0 · 건너뜀 0 다시 셈 · 고장 내기 한 건: `ObserveUndeliveredWatch.kt:42` `<` → `<=` → 49 가운데 13 실패 → 사본으로 되돌림) → 커밋 둘(`4a9b4ff` 구현 · `bb5bd9d` 테스트) → 리뷰 packet(base `a1bb009` · 리뷰한 `bb5bd9d8`) → Opus ∥ codex(내용을 지시문에 붙인 방식) | 메인이 구현의 판정 코드(`ObserveUndeliveredWatch.kt` 전문 · tracker · probe 의 diff)를 읽음 |
+| 12-11 23:25 | T02 듀얼 리뷰 종합 | 지적: codex 2 · Opus 4. **채택 4**: ① 판에 같은 이름(`observe-undelivered`)의 대상이 있으면 이 감시가 로그 없이 사라지고, 그 대상의 DOWN 을 이어받아 거짓 해소가 나갈 수 있다(codex R2 높음 · Opus R1 — 테스트 워커도 짚었던 것을 메인이 후보로 미뤘었다) → 이름이 겹치면 이 감시가 이기고 error 로그(설정 계약은 그대로) ② 건수가 0 인데 나이가 600 이상인 응답을 문제로 판정(codex R1 — 명세 "미발송이 0 이면 정상") ③ 음수 단위 테스트가 약함(Opus R3 — 음수를 정상으로 읽는 구현도 통과) ④ README 가 UNKNOWN 표시 · 음수를 적지 않음(Opus R2 의 절반). **후보 1**: 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭이 없다(Opus R2 — 명세 밖). **기각 1**: 마지막 실패의 글에 내부 주소가 실릴 수 있다(Opus R4 잠재) — 관측 서버의 `last_dispatch_failure` 는 예외의 **종류 이름**뿐(`observe:threshold/ThresholdRound.kt:46` · `MetricHealth.kt:97` 을 메인이 확인) → 반영 워커 시작 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -52,6 +54,7 @@
 
 ## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
 
+- review packet T02: base `a1bb009` / 리뷰한 `bb5bd9d8` / `$OUT`=/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alert-path/review-t02 / mirror=/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alert-path/mirror-t02
 - review packet T01: base `e726243` / 리뷰한 `fbefd7aa` / `$OUT`=/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alert-path/review-t01 / mirror=/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alert-path/mirror-t01
 
 | id | task | first_seen_loop | source | 근거(file:line) | repro | impact | need | disposition | status | fixed_in_loop |
@@ -59,6 +62,12 @@
 | A1 | T01 | 1 | opus(R1) | `MetricHealth.kt:100,157` · 명세 2절 [alert] 셋째 줄 | 관측 쪽 단위 테스트로 -1 재현(통과) — 결함은 두 task 사이의 계약 | 계약 | 반드시 필요 | 채택(문서 — 계약 · 명세) | fixed | 1 |
 | A2 | T01 | 1 | opus(R2) · codex(R1) | diff 전체 | `git grep oldest_undelivered -- docs/cross-cutting/` | 문서 | 반드시 필요 | 기각(이미 있음 — 문서 저장소 `15482a5`) | fixed | 1 |
 | A3 | T01 | 1 | opus(R3) | `ThresholdStore.kt:314-321` | 엔진 테스트가 18000초를 확인(명세대로) | 문서 | 있으면 좋다 | 후보 | open | |
+| B1 | T02 | 1 | codex(R2) · opus(R1) | `MonitorRound.kt:44-47` · `MonitorRevisions.kt:169,203,386` | 판에 같은 이름의 대상 + 관측 900초 → 알림 제목이 "응답 없음"(리뷰어의 테스트) | 가용성 | 반드시 필요 | 채택 | open | |
+| B2 | T02 | 1 | codex(R1) | `ObserveUndeliveredWatch.kt:40-48` | `judge(600, count=0)` 가 문제 | 계약 | 하면 좋다 | 채택 | open | |
+| B3 | T02 | 1 | opus(R3) | `ObserveUndeliveredWatchTest.kt:61-67` | 41행을 HEALTHY 로 바꿔도 통과 | 검증 | 하면 좋다 | 채택 | open | |
+| B4 | T02 | 1 | opus(R2) | `README.md:37` | 읽어 확인 | 문서 | 하면 좋다 | 채택 | open | |
+| B5 | T02 | 1 | opus(R2) | `summary/DailySummary.kt:27` | `compose` 의 본문에 까닭 없음 | 문서 | 있으면 좋다 | 후보 | open | |
+| B6 | T02 | 1 | opus(R4) | `ObserveUndeliveredWatch.kt:46-48` | 가짜 본문에 주소를 넣으면 실림 | 보안 | 있으면 좋다 | 기각(관측 서버는 예외 종류 이름만 낸다) | fixed | 1 |
 
 - verified(T01 — 신규 코드 채택 0): 정확성 = applicable · `MetricHealth.kt:155-159` 초 버림 · 음수 0 · 599/600 경계 테스트 (opus · codex) / 데이터 의미 = applicable · `ThresholdStore.kt:314-321` 한 문장 · 같은 FILTER (opus · codex) / 실패를 드러냄 = applicable · -1 (opus · codex) / 응답 계약 = applicable · 칸 하나만 · 칸 집합 완전 일치 테스트 · 실앱 200 (opus) / 여러 자리 = applicable · 자리마다 세고 한 바퀴 차이 · 음수 막음 (opus) / 비밀값 = applicable · `ObserveConfiguration.kt:270-273` 이름만 (opus · codex) / 테스트의 질 = applicable · 값 assert · 집합은 엔진 태그(기본 `test` 밖 — `scripts/engine-test.sh` 로) (opus) / 함께 바뀔 곳 = applicable · README 표 둘 (opus)
 
@@ -66,6 +75,7 @@
 
 | id | task | 지적 | 멈춘 질문과 근거 | 우선순위(S/A/B) | 목표에 필요 | NEXT |
 |----|------|------|------------------|-----------------|-------------|------|
+| B5 | T02 | 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭을 싣지 않는다 | 명세 밖(하루 요약은 모든 감시의 UNKNOWN 에 닿는다) | B | 아니오 | 예 |
 | A3 | T01 | 관측 서버를 옛 버전으로 되돌리면 새 버전이 쓴 모르는 규칙의 줄이 남아 나이가 끝없이 자란다 | 명세대로(같은 집합) — 되돌리기 때의 주의로 명세에 한 줄 | B | 아니오 | 예 |
 
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
