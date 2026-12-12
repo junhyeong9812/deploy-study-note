@@ -443,7 +443,7 @@ front 와 admin 의 헬스는 자기 상태만 낸다(`admin:src/app/api/health/
 
 > **12-11 덧붙임(알림 경로의 감시 — `2026-12-11/alert-path-watch`)**: observe `GET /health` 의 `metrics` 에 `oldest_undelivered_alert_age_seconds`(정수 · 초)가 더해진다 — `undelivered_alerts` 와 같은 줄(거절된 것 제외 · 그 버전이 모르는 규칙의 줄 포함) 가운데 가장 이른 생성 시각부터 응답 시각까지(관측 서버의 시계로 계산 · 버림). 미발송이 없으면 0, 바퀴가 아직 세지 못했거나 마지막에 읽지 못했으면 -1(`undelivered_alerts` 와 같은 관례). 칸이 없으면 옛 버전이다. `status` 와 HTTP 상태는 이 칸과 무관하다(`observe:…/metric/MetricHealth.kt`). **읽는 쪽**: alert 의 감시 `observe-undelivered` 가 이 칸이 기준(기본 600초) 이상이면 문제로 판정하고, 음수 · 칸 없음 · 수가 아닌 값 · 닿지 못함은 판정하지 않는다. alert `GET /monitors` 에는 이 감시가 다른 대상과 같은 네 칸으로 나온다(판정하지 못하는 동안은 `UNKNOWN` + 까닭 — 문제 중이면 `DOWN` 유지).
 >
-> **12-12 덧붙임**: 같은 `metrics` 에 `oldest_undelivered_alert_last_failure`(글)가 더해진다 — 나이를 정한 그 줄(가장 오래된 미발송)에 적힌 마지막 실패의 까닭(짧은 갈래 이름 — 예: `not_configured`). 미발송이 없거나 시도 전이거나 읽지 못했으면 빈 글. 주소 · 비밀값 · 예외의 본문은 싣지 않는다. `last_dispatch_failure`(보내기 바퀴가 예외로 끝났을 때의 예외 종류)와 다른 칸이다. **읽는 쪽**: alert 의 `observe-undelivered` 감시가 알림의 "마지막 실패"에 이 칸을 싣고, 비었거나 없으면 `last_dispatch_failure` 를 싣는다 — 판정에는 쓰지 않는다.
+> **12-12 덧붙임**: 같은 `metrics` 에 `oldest_undelivered_alert_last_failure`(글)가 더해진다 — 나이를 정한 그 줄(가장 오래된 미발송)에 적힌 마지막 실패의 까닭 — 값은 넷 가운데 하나다: `not_configured`(알림 서버 주소가 빔) · `http <세 자리 코드>`(알림 서버의 응답) · 예외 종류 이름(예: `ConnectException`) · 저장된 글이 이 꼴이 아니면 `other`. 미발송이 없거나 시도 전이거나 읽지 못했으면 빈 글. 주소 · 비밀값 · 예외의 본문은 싣지 않는다. `last_dispatch_failure`(보내기 바퀴가 예외로 끝났을 때의 예외 종류)와 다른 칸이다. **읽는 쪽**: alert 의 `observe-undelivered` 감시가 알림의 "마지막 실패"에 이 칸을 싣고, 비었거나 없으면 `last_dispatch_failure` 를 싣는다 — 판정에는 쓰지 않는다.
 
 ### 5.2 점선을 그리려면 더 필요한 것 (T9)
 
