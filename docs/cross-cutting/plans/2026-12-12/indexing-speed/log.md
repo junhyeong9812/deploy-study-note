@@ -15,6 +15,7 @@
 | 12-12 19:46 | 사용자의 물음 "임베딩이 164 에 있어?" → 읽기로 확인: 임베딩 컨테이너는 **158** 서버(backend · ES · observe 와 같은 서버 · GTX 1660 SUPER)에 있다 — 164 는 이번에 접속하지 않음. 사용자: "진행하자" → `set-state`(SPEC=1 · auto) · 작업 트리 `backend-indexing`(브랜치 `feat/reuse-unchanged-chunk-vectors` · 기준 `e02c147`) · 요구 대조 · 구현 워커(Opus) 시작 | task 하나(`IDX-01`) |
 | 12-12 20:29 | 구현 워커(Opus · 19:45 ~ 19:56) → 테스트 워커(다른 Opus · 명세에서 · 19:57 ~ 20:27 — 27개 · 고장 내기 21 모두 실패) 회수 → 메인이 구현(`IndexingService.kt` 의 `indexPaths` · `storedVectorsByInput` · `EsClient.chunksByPath`)을 읽음 → 메인 회수 시작 | 구현: 차례 = 기존 조각 읽기 → 지우기 → 저장된 벡터가 없는 입력만(같은 입력은 한 번) 임베딩 → 쓰기 → 수 확인 · `IndexStore.chunksByPath` → `Read(조각들)` / `Unreadable(까닭)` · 한 번에 500개까지(`track_total_hits` 로 다 읽었는지 확인) · 끝 로그 `sync ok sha=… files=N chunks=N embedded=E reused=R …ms` · 새 칸 · 새 설정 없음. **가정 1 스모크**: 실제 ES 8.17.3 에 쓴 벡터 셋을 같은 질의로 다시 읽음 — 1024개 가운데 다른 값 0(비트까지 같음 · 파이썬으로 같은 JSON 을 보낸 것이고 Kotlin `EsClient` 를 실제 ES 에 붙인 것은 아직). **전체 색인도 재사용을 탄다**(`SyncService.kt:83-92` — 모두 `'A'` 로 같은 `indexPaths`) → 모델이 바뀌어 전부 다시 임베딩해야 하면 새 설정 없이 되는 길은 "인덱스를 지우고 전체 동기화"(그동안 검색이 빔 — 약 19 ~ 24시간) · 무중단은 코드 변경이 필요 → 후보. 워커의 전체 실행: 1,620 · 실패 0 · **건너뜀 55**(54 = 이미지에 git 이 없어 `assumeTrue` 에 걸린 실제 git 테스트 · 1 = 무관) — git 을 깔고 돌리면 1,620 · 실패 0 · 건너뜀 1(테스트 워커). **명세의 틀린 줄**: 5절 "제목만 바뀐 파일 — 임베딩은 0"은 이룰 수 없다(`Chunker` 가 h1 줄을 첫 조각의 본문에 넣음) → 명세를 고침(첫 조각만 다시 임베딩 · `title` 은 모두 새 값). 명세가 정하지 않아 테스트가 고정하지 않은 것: 한 요청 안의 글의 차례 · `_source` 가 없는 hit 의 처리 · 경고의 문구 |
 | 12-12 20:54 | 메인 회수(고장 내기: 재사용한 조각의 `commit_sha` 를 옛 값으로 → `UnchangedChunkReuseTest` 20 가운데 1 실패 → 사본으로 되돌림 · `cmp` 같음 / git 을 깐 이미지에서 전체 1,620 · 실패 0 · 건너뜀 1(무관한 `QuizSplitterTest`) 다시 셈) → 커밋 둘(`9f4f971` 구현 · `c47c1fb` 테스트) → Opus ∥ codex(내용을 붙인 방식) 시작 · 검증 워커(Opus · 20:36 ~ 20:53) 회수 | **실제 ES 8.17.3(저장소의 Dockerfile 로 빌드 · nori 포함)에 실제 `EsClient` · `IndexingService` 를 붙임** — 판정 28줄 모두 OK(근거 `/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/indexing/verify/out/report.txt`): 색인 25 조각 → 같은 글 재색인은 요청 **0** · `dense` 가 비트까지 같음(-0.0 · 지수 표기 포함) · `commit_sha` 는 새 값 / 앞 시점 → 뒤 시점 재색인은 요청 7(측정의 그 파일 값과 같음) · 빈 인덱스에 한 번에 색인한 것과 칸마다 같음 / 한글 · 따옴표 · 역슬래시가 든 경로도 재사용 / 조각 502개 파일은 `Unreadable` 로 물러나 전부 다시 임베딩 · 경고 한 줄 · 색인 성공 / 색인 직후 곧바로 재색인해도 읽힘(`refresh=true`) / `chunksByPath` 는 25 조각 557KB · 30 ~ 41ms · 499 조각 9.4MB · 약 0.4초. **측정의 재현(동기화 B · 실제 ES · 가짜 임베딩)**: `IndexResult(11118, 1814, 9304)` — 측정값과 같고 661 파일 모두 파일마다 같다 · 중복을 뺀 실제 임베딩 요청 1,814(호출 661회). 재사용을 위해 읽는 비용: 661 파일에 약 29초 더(파일당 약 45ms). 덤: ES 8.17 은 `dense` 를 양자화해 색인하지만 `_source` 에는 보낸 JSON 이 그대로 남는다 — 9.x 의 "`_source` 에서 벡터 빼기"를 켜면 이 길이 깨진다(후보) |
+| 12-12 20:55 | 듀얼 리뷰 종합(Opus 20:5x — 실제 ES 를 띄워 왕복을 실행 · codex — 내용을 붙인 방식) → 반영 워커 시작 · 명세 5절의 되돌리기 줄을 메인이 고침 | **틀린 벡터가 조용히 남는 길은 둘 다 찾지 못함**. 지적: codex 4 · Opus 2. **채택 3**: D1 hit 의 `_source` 가 없으면 빈 칸의 조각으로 넘어가 나머지는 재사용 · 경고 없음(codex R2 — 명세 "읽지 못하면 전부 다시") → `Unreadable` / D2 기존 조각은 읽히는데 벡터를 쓸 수 없으면 경고 없이 늘 `reused=0`(Opus R2 — 사본에서 실행해 경고 0 확인 · 느려질 뿐이지만 알아챌 표시가 없다) → 파일마다 warning 한 줄 / D3 README · 명세가 "그 경로를 다시 색인"이라 적었지만 이제 다시 동기화해도 같은 벡터가 다시 쓰인다 · 모델이 바뀌었을 때의 길(직전 버전을 배포한 채 전체 색인 = 검색이 산다 / 인덱스를 지우고 전체 색인 = 약 19 ~ 24시간 검색이 빔)이 적혀 있지 않다(Opus R1 · codex R1) → README 와 명세. **후보 2**: D4 새로 받은 벡터의 차원을 첫 것만 확인(codex R3 — 이 변경 전부터의 동작 · 명세 "그대로") · D5 이름 바꾸기 둘이 엇갈리면 새로 쓴 문서를 뒤의 `D` 가 지울 수 있음(Opus 범위 밖 관찰 · 재현 안 함 · 기존). **기각 1**: D6 `embedded` 가 조각 수라 실제 요청 수보다 클 수 있음(codex R4 — 조각 수로 세는 것이 뜻이고 `embedded + reused = chunks` · README 에 적음) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -41,6 +42,17 @@
 | IDX-01 | spec §5 | 배포 뒤 스모크: 다음 동기화의 로그(재사용 수 · 시간) · 검색 · 문서 수 | | 열림 |
 
 ## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
+
+- review packet IDX-01: base `e02c147` / 리뷰한 `c47c1fb` / `$OUT`=/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/indexing/review
+
+| id | task | first_seen_loop | source | 근거(file:line) | repro | impact | need | disposition | status | fixed_in_loop |
+|----|------|-----------------|--------|-----------------|-------|--------|------|-------------|--------|---------------|
+| D1 | IDX-01 | 1 | codex(R2) | `EsClient.kt:110-113` | hit 둘 가운데 하나의 `_source` 없음 → 나머지 재사용 · 경고 없음 | 데이터 | 하면 좋다 | 채택 | open | |
+| D2 | IDX-01 | 1 | opus(R2) | `IndexingService.kt:119-127` | 사본에서 실행: `reused=0` · `warnings=[]` | 검증 | 있으면 좋다 | 채택(실패를 드러냄) | open | |
+| D3 | IDX-01 | 1 | opus(R1) · codex(R1) | `README.md:40-43` · 명세 5절 | 코드 경로로 판단(`IndexingService.kt:43` · `SyncService.kt:83,88`) | 문서 | 하면 좋다 | 채택 | open | |
+| D4 | IDX-01 | 1 | codex(R3) | `IndexingService.kt:70-73` | 둘째 벡터가 1023 차원 | 검증 | 있으면 좋다 | 후보(기존 동작) | open | |
+| D5 | IDX-01 | 1 | opus(범위 밖) | `GitRepository.kt:477` | 재현 안 함 | 데이터 | 있으면 좋다 | 후보(기존 · 이 diff 밖) | open | |
+| D6 | IDX-01 | 1 | codex(R4) | `IndexingService.kt:93-95` | 같은 새 입력이 조각 둘 | 계약 | 있으면 좋다 | 기각(조각 수가 뜻) | fixed | 1 |
 
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
