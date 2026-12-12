@@ -21,6 +21,7 @@
 | 12-12 05:15 | T02-b(alert — 실패 까닭 칸을 싣기): 구현 워커(04:19 ~ 04:23 — 고르는 한 곳 + README) → 테스트 워커(다른 Opus · 명세에서 · 04:24 ~ 04:37 — 8개 · 고장 내기 9) → 메인 회수(고장 내기: 두 칸의 순서를 뒤집음 → `*ObserveUndelivered*` 62 가운데 3 실패 → 되돌림 · `cmp` 같음 / 전체 395 · 실패 0 · 건너뜀 0 다시 셈) → 커밋 둘(`c2ec4df` · `180ea69`) → Opus ∥ codex → 종합 → 반영 워커(05:00 ~ 05:04) → 메인 회수(전체 396) → 커밋 `7a71cf1` → codex 재점검 "새 지적 없음" → push 전 검사(파일 15 · 걸린 것 0) → push · PR #14 본문 갱신 | 코드 결함 0. **채택 2**: B8 README 의 "그 칸이 없음"이 실패 까닭 칸으로 읽힘(codex — 판정하지 않는 것은 나이 칸이 없을 때) / B9 관측 서버가 실제로 내는 공백 든 값 `http 503` 을 보는 단언이 없음(Opus — 사본에서 고장 내기 셋을 실행해 기존 테스트가 잡는 것도 확인) |
 | 12-12 14:20 | T01-b(observe — 실패 까닭 칸): 구현 워커(04:19 ~ 04:34) → 테스트 워커(다른 Opus · 명세에서 · 04:48 ~ 05:10 — 단위 7 · 엔진 6 · 고장 내기 15 가운데 14 실패) → 메인이 구현 diff 를 읽음 → 메인 회수(고장 내기: 걸러 내기를 모두 통과로 → 새 단위 7 가운데 2 실패 → 되돌림 · `cmp` 같음 / 단위 594 · 엔진 332 · 실패 0 · 건너뜀 0 — **이번에는 엔진도 메인이 다시 돌림**) → 운영 관측 DB 읽기 → 커밋 둘 → Opus ∥ codex 시작 | 구현: 건수를 세는 같은 SQL 문장에 부분 조회 `(SELECT last_failure … WHERE rejected_ms IS NULL ORDER BY created_ms, id LIMIT 1)` · 헬스에 낼 때 꼴(`http NNN` 또는 낱말 하나)이 아니면 `other` · outbox 에 저장하는 값은 그대로. `last_failure` 에 쓰는 곳은 `markRetry` · `markRejected` 둘 · 값은 `not_configured` · `http <코드>` · 예외 종류 이름뿐(워커의 표 `AlertSender.kt:48,65-78,137`). 운영 `resource_alert_outbox` 는 0줄(읽기만 — 옛 판이 남긴 다른 꼴의 값 없음). **남는 것**: `, id` 만 빠지는 고장(E4)은 부분 인덱스 `(created_ms, id)` 때문에 테스트가 잡지 못함(동작은 맞음) · 낱말 하나 꼴이면 무엇이든 통과(지금 저장하는 길에는 없음 — 리뷰에 물음) |
 | 12-12 14:25 | T01-b 듀얼 리뷰 종합(Opus ∥ codex — 내용을 붙인 방식 · Opus 는 임시 PostgreSQL 에서 `EXPLAIN` 과 재현을 실행) → 반영 워커 시작 · 계약 문서의 값 꼴은 메인이 고침 | 코드 결함 0. **채택 3**: A4 걸러 내는 정규식이 낱말 하나면 무엇이든 통과(codex 높음 — Opus 는 저장하는 길을 끝까지 따라가 "길 없음 · 잠재"로 확인: `last_failure` 는 `AlertSender.kt` 의 상수 · `http <코드>` · `simpleName` 뿐이고 응답 본문은 버린다 · 운영 표도 0줄) → 잠재이지만 인증 없는 응답이고 고침이 한 줄이라 **보내는 쪽이 쓰는 꼴만 통과**로 좁힘 / A5 같은 시각의 결정성 테스트가 `, id` 를 빼도 통과(부분 인덱스가 id 순으로 내줌 — Opus 가 `enable_indexscan=off` 일 때만 틀린 줄이 나오는 것을 실행으로 확인 · 테스트 워커의 E4 와 같은 것) → 테스트가 인덱스에 기대지 않게 / A6 계약 문서에 값의 꼴 넷이 다 적혀 있지 않음 → 고침. 성능: 20만 줄에서 부분 조회는 인덱스로 한 줄(Opus `EXPLAIN ANALYZE`) |
+| 12-12 14:50 | T01-c(observe): 반영 워커(14:18 ~ 14:28 — 걸러 내는 꼴을 `not_configured` · `http NNN` · `Exception`/`Error` 로 끝나는 이름으로 좁힘 · 같은 시각 테스트가 그 안에서 부분 인덱스를 지우고 단언) → 메인 회수(고장 내기: `ThresholdStore.kt:324` 의 `, id` 를 뺌 → 엔진 332 가운데 1 실패 → 되돌림 · `cmp` 같음 / 단위 594 · 엔진 332 · 실패 0 · 건너뜀 0 다시 셈) → 커밋 둘(`5c4578a` · `2ce4de9`) → codex 재점검 "새 지적 없음" → push 전 검사(파일 14 · 걸린 것 1 = 테스트의 가짜 비밀값 · 확인 필요 0) → push · PR #11 본문 갱신 | 세 PR 모두 병합 전: observe #11 · alert #14 · admin #17. 워커의 조사: `simpleName` 으로 올 수 있는 Throwable 가운데 새 꼴 밖은 `ThreadDeath` · `Throwable` · JDK 내부의 `ProxyAuthenticationRequired` 셋(`java.base` · `java.net.http` 를 훑음) — 오면 `other` 로 나가고 저장값은 그대로. 기존 동작: 익명 예외는 `simpleName` 이 빈 글이라 "시도 전"과 구별되지 않는다(후보) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -35,23 +36,23 @@
 <!-- req-check:v1 -->
 | task | 원문 위치 | 요구 | 만든 곳 / 넘긴 곳 | 상태 |
 |---|---|---|---|---|
-| T01 | spec §2 | 가장 오래된 미발송의 나이(초)를 `/health` 의 `metrics` 에 — 없으면 0 | | 열림 |
-| T01 | spec §2 | 거절된 건은 나이에 넣지 않는다(`undelivered_alerts` 와 같은 집합) | | 열림 |
-| T01 | spec §2 | `/health` 의 HTTP 상태 · `status` · 기존 칸은 그대로 | | 열림 |
-| T01 | spec §2 | 알림 서버 주소나 비밀값이 비면 시작할 때 경고(값은 찍지 않음) | | 열림 |
-| T01 | spec §2 | 계약 문서 `communication-protocol.md` 에 새 칸 | | 열림 |
-| T02 | spec §2 | 가장 오래된 미발송이 600초 이상이면 문제로 판정 · 알림에 건수 · 나이 · 마지막 실패의 까닭 | | 열림 |
-| T02 | spec §2 | 600초 미만 · 0 이면 정상 · 풀리면 해소 | | 열림 |
-| T02 | spec §2 | 관측 서버에 닿지 못하거나 옛 응답이면 판정하지 않는다 | | 열림 |
-| T02 | spec §2 | 새 필수 환경 변수 없음 — 기존 감시의 주소 설정을 씀 · 기준 600 은 설정값(없어도 뜸) | | 열림 |
-| T02 | spec §2 | `GET /monitors` 에 다른 감시와 같은 꼴로 | | 열림 |
+| T01 | spec §2 | 가장 오래된 미발송의 나이(초)를 `/health` 의 `metrics` 에 — 없으면 0 | observe `MetricHealth.kt:100` · `ThresholdStore.kt:316-336` · `a0288c8` | 닫음 |
+| T01 | spec §2 | 거절된 건은 나이에 넣지 않는다(`undelivered_alerts` 와 같은 집합) | observe `ThresholdStore.kt:321-323`(같은 FILTER) · 엔진 테스트 `OldestUndeliveredAlertAgeEngineTest` | 닫음 |
+| T01 | spec §2 | `/health` 의 HTTP 상태 · `status` · 기존 칸은 그대로 | observe `OldestUndeliveredAlertAgeTest.kt:112-153`(칸 집합 · 상태) · `OldestUndeliveredAlertLastFailureTest` | 닫음 |
+| T01 | spec §2 | 알림 서버 주소나 비밀값이 비면 시작할 때 경고(값은 찍지 않음) | observe `ObserveConfiguration.kt:270-273` · `AlertSettingWarningTest` · 로컬 흐름의 로그 원문(log 12-11 23:45) | 닫음 |
+| T01 | spec §2 | 계약 문서 `communication-protocol.md` 에 새 칸 | docs `15482a5`(12-11 덧붙임) | 닫음 |
+| T02 | spec §2 | 가장 오래된 미발송이 600초 이상이면 문제로 판정 · 알림에 건수 · 나이 · 마지막 실패의 까닭 | alert `ObserveUndeliveredWatch.kt:38-56` · `4a9b4ff` `c2ec4df` | 닫음 |
+| T02 | spec §2 | 600초 미만 · 0 이면 정상 · 풀리면 해소 | alert `ObserveUndeliveredWatch.kt:42-45` · `ed67c3b` · 로컬 흐름 (마) | 닫음 |
+| T02 | spec §2 | 관측 서버에 닿지 못하거나 옛 응답이면 판정하지 않는다 | alert `ObserveUndeliveredWatch.kt:38-41` · `MonitorRound.kt:239-249` · 로컬 흐름 (라) · (바) | 닫음 |
+| T02 | spec §2 | 새 필수 환경 변수 없음 — 기존 감시의 주소 설정을 씀 · 기준 600 은 설정값(없어도 뜸) | alert `AlertConfiguration.kt:114-141`(`MONITOR_OBSERVE_URL` · `ALERT_OBSERVE_UNDELIVERED_SECONDS` 기본 600) | 닫음 |
+| T02 | spec §2 | `GET /monitors` 에 다른 감시와 같은 꼴로 | alert `MonitorRound.kt:44-63` · 스프링 앱 수준 테스트 · 로컬 흐름 | 닫음 |
 | T02 | spec §2 | 로컬에서 두 서버를 띄워 문제 → 알림 → 해소를 본 기록 | log 12-11 23:45 · `/tmp/claude-1000/-home-jun-project-deploy-study-note/e79bd2ff-e7e5-490b-8eec-d6558416aba2/scratchpad/alertpath-flow/evidence/timeline.log` · `received.jsonl` | 닫음 |
-| T01 | spec §2(12-12) | 가장 오래된 미발송의 마지막 실패 까닭을 `metrics` 에(없으면 빈 글 · 주소 · 비밀값 없음) · 계약 문서 | | 열림 |
-| T02 | spec §2(12-12) | 알림의 "마지막 실패"에 새 칸을 싣고 비었거나 없으면 `last_dispatch_failure` · 판정에는 쓰지 않음 | | 열림 |
+| T01 | spec §2(12-12) | 가장 오래된 미발송의 마지막 실패 까닭을 `metrics` 에(없으면 빈 글 · 주소 · 비밀값 없음) · 계약 문서 | observe `MetricHealth.kt:102,163-191` · `ThresholdStore.kt:324` · `4c01d6f` `5c4578a` · docs `00cb9e2` `85a2507` | 닫음 |
+| T02 | spec §2(12-12) | 알림의 "마지막 실패"에 새 칸을 싣고 비었거나 없으면 `last_dispatch_failure` · 판정에는 쓰지 않음 | alert `ObserveUndeliveredWatch.kt:48-52` · `c2ec4df` `180ea69` `7a71cf1` | 닫음 |
 | T03 | spec §2 | 상태 화면에 미발송 건수와 나이 · 10분 이상이면 문제의 색 · 못 읽으면 확인 못 함(12-12 낱말) | admin `status-view.ts:71-140` · `StatusScreen.tsx:150-219` · 커밋 `b42ce28` `ffc23f4` · PR #17 | 닫음 |
 | T03 | spec §2 | 화면의 스크린숏을 사용자가 봄 | log 12-11 23:42(보임) · 12-12 04:20(사용자의 답) | 닫음 |
-| T01 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | | 열림 |
-| T02 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | | 열림 |
+| T01 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | log 12-11 22:50 · 23:05 · 12-12 14:20 · 14:25 · 14:50(단위 594 · 엔진 332 · ledger A1 ~ A6) | 닫음 |
+| T02 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | log 12-11 22:50 · 23:25 · 23:40 · 12-12 05:15(전체 396 · ledger B1 ~ B9) | 닫음 |
 | T03 | spec §5 | 테스트 · 기존 테스트 통과 · 리뷰 | `status-page.test.ts`(새 18) · 전체 8,561 · ledger C1 ~ C6 · 재점검 clean | 닫음 |
 | T01 | spec §5 | 배포 뒤 스모크: `/health` 에 새 칸이 0 | | 열림 |
 | T02 | spec §5 | 배포 뒤 스모크: `/monitors` 에 새 감시가 정상 | | 열림 |
@@ -72,8 +73,8 @@
 | A1 | T01 | 1 | opus(R1) | `MetricHealth.kt:100,157` · 명세 2절 [alert] 셋째 줄 | 관측 쪽 단위 테스트로 -1 재현(통과) — 결함은 두 task 사이의 계약 | 계약 | 반드시 필요 | 채택(문서 — 계약 · 명세) | fixed | 1 |
 | A2 | T01 | 1 | opus(R2) · codex(R1) | diff 전체 | `git grep oldest_undelivered -- docs/cross-cutting/` | 문서 | 반드시 필요 | 기각(이미 있음 — 문서 저장소 `15482a5`) | fixed | 1 |
 | A3 | T01 | 1 | opus(R3) | `ThresholdStore.kt:314-321` | 엔진 테스트가 18000초를 확인(명세대로) | 문서 | 있으면 좋다 | 후보 | open | |
-| A4 | T01 | 2 | codex(SEC-1) | `MetricHealth.kt:179` | `secretValue123` 이 그대로 나감(저장하는 길은 없음 — 잠재) | 보안 | 하면 좋다 | 채택(꼴을 좁힘) | open | |
-| A5 | T01 | 2 | opus(F1) | `OldestUndeliveredAlertLastFailureEngineTest.kt` · `ThresholdStore.kt:324` | `, id` 를 뺀 쿼리가 기본 계획에서 기대값을 냄(임시 PostgreSQL 에서 실행) | 검증 | 하면 좋다 | 채택 | open | |
+| A4 | T01 | 2 | codex(SEC-1) | `MetricHealth.kt:179` | `secretValue123` 이 그대로 나감(저장하는 길은 없음 — 잠재) | 보안 | 하면 좋다 | 채택(꼴을 좁힘) | fixed | 2 |
+| A5 | T01 | 2 | opus(F1) | `OldestUndeliveredAlertLastFailureEngineTest.kt` · `ThresholdStore.kt:324` | `, id` 를 뺀 쿼리가 기본 계획에서 기대값을 냄(임시 PostgreSQL 에서 실행) | 검증 | 하면 좋다 | 채택 | fixed | 2 |
 | A6 | T01 | 2 | opus(F2) | `communication-protocol.md:446` | 문서 대조 | 문서 | 하면 좋다 | 채택 | fixed | 2 |
 | B1 | T02 | 1 | codex(R2) · opus(R1) | `MonitorRound.kt:44-47` · `MonitorRevisions.kt:169,203,386` | 판에 같은 이름의 대상 + 관측 900초 → 알림 제목이 "응답 없음"(리뷰어의 테스트) | 가용성 | 반드시 필요 | 채택 | fixed | 1 |
 | B2 | T02 | 1 | codex(R1) | `ObserveUndeliveredWatch.kt:40-48` | `judge(600, count=0)` 가 문제 | 계약 | 하면 좋다 | 채택 | fixed | 1 |
@@ -98,6 +99,7 @@
 |----|------|------|------------------|-----------------|-------------|------|
 | C6 | T03 | 어드민이 상위 까닭을 120자에서 표시 없이 자른다(알림 서버는 200자 + …) | 기존 동작이고 모든 감시에 같다 — 새 칸의 까닭은 짧은 갈래 이름 | B | 아니오 | 예 |
 | C7 | T03 | 문제 화면(사건 목록)에는 이 감시가 원래 이름 `observe-undelivered` 로 나온다 | 다른 화면 — 명세 밖 | B | 아니오 | 예 |
+| A7 | T01 | 익명 예외는 `simpleName` 이 빈 글이라 저장된 사유가 비고, 응답에서 "시도 전"과 구별되지 않는다 | 기존 동작(저장하는 쪽) — 금지영역(outbox 에 쓰는 값) | B | 아니오 | 예 |
 | B7 | T02 | 건수 0 처리가 음수 나이의 "판정하지 않음"보다 앞서지 않음을 지키는 단언(`judge(-1, count=0).judged == false`)이 없다 | 재점검의 지적(낮음) — 지금 순서는 맞고 재점검 뒤의 수정은 다시 볼 눈이 없다 | B | 아니오 | 예 |
 | B5 | T02 | 하루 요약이 UNKNOWN 을 "확인 전"으로만 적고 까닭을 싣지 않는다 | 명세 밖(하루 요약은 모든 감시의 UNKNOWN 에 닿는다) | B | 아니오 | 예 |
 | A3 | T01 | 관측 서버를 옛 버전으로 되돌리면 새 버전이 쓴 모르는 규칙의 줄이 남아 나이가 끝없이 자란다 | 명세대로(같은 집합) — 되돌리기 때의 주의로 명세에 한 줄 | B | 아니오 | 예 |
