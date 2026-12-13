@@ -11,6 +11,7 @@
 | 12-13 17:24 | 사용자의 답(`decisions.md`): ⑫ 시작 = **바탕부터: PR 검사 + main 보호** · 첫 저장소와 강도 = **이대로**(llm · PR 을 거쳐야만 + 검사가 통과해야 병합 · 승인 리뷰 필수는 끔 · 관리자 우회 가능) → 작업 폴더를 열고 명세를 씀 | 사람의 승인은 절차로 지킨다(병합 전 확인 — 지금과 같다) |
 | 12-13 18:52 | 사용자: "진행하자"(세 명세 — 통신 지도의 다시 쓴 판 · AI 게이트 마무리 · PR 검사와 main 보호) → `set-state`(SPEC=1 · auto) · 작업 트리 · 구현 워커 시작 | 셋을 나란히(저장소가 겹치지 않음: observe · admin = 통신 지도 / backend · front = AI 게이트 / llm = PR 검사) |
 | 12-13 20:37 | **task 01**: 구현 워커(Opus · ~ 18:57 — `.github/workflows/pr-check.yml` 22줄 + README 한 줄 · 로컬 `docker build --target test wrapper` 203 통과 · 25초(캐시)) 회수 → 메인이 워크플로를 읽음 → 커밋 `b937ef1` → push 전 검사(파일 2 · 걸린 것 0) → push → **llm PR #30** → 검사가 도는 것을 확인(run `49104577882` — 20:35 시작) → Opus ∥ codex 시작 | 명령은 ci-cd `pipeline.go:103` + `DEPLOY_TEST_CONTEXT_LLM=wrapper` 와 글자로 같다 · checkout 은 `@v4`(study-note 의 `notes-check.yml` 과 같은 꼴) · `permissions: contents: read` · `paths` 필터 없음 · 같은 PR 의 새 push 가 앞선 실행을 취소. 곁가지: README 의 "테스트 28건"은 낡은 수(실제 203 — 범위 밖 · 후보) · 이 PC 의 도커에는 buildx 가 없다 |
+| 12-13 20:39 | task 01 듀얼 리뷰 종합(Opus — 실제 실행의 로그를 읽음 · codex — 내용을 붙인 방식) → 반영 워커 시작 | **실제 실행**(run `49104577882`): 검사 이름 `test`(워크플로 `pr-check`) · SUCCESS · job 35초 · `203 passed` · 러너에서 캐시 없이 — **가정 1 성립**. 코드 결함 0. **채택 4**: E1 PR 의 대상 브랜치를 나중에 `main` 으로 바꾸면 검사가 돌지 않아 병합이 까닭 없이 막힘(Opus F3 · codex PR-01) → `types` 에 `edited` / E2 PR 이 자기 워크플로를 바꿔 초록을 만들 수 있음(Opus F1 · codex PR-02 — `pull_request` 는 PR 의 워크플로로 돈다 · 병합 뒤 서버의 테스트가 배포는 막는다) → 막을 수는 없고 README 에 한계를 적음 · **⑫ 12-7 의 승인 조건에 "워크플로를 건드린 PR 은 초록으로 치지 않는다"를 넣는다(NEXT)** / E3 명령은 같아도 의존성은 러너에서 새로 받음(Opus F4) → README 한 줄 / E4 README 의 테스트 수 28건은 낡음(실제 203). **task 02 에 반영 1**: E5 필수 검사를 이름으로만 걸면 다른 출처의 `test` 도 조건을 채움(Opus F2) → ruleset 에서 검사의 출처를 GitHub Actions 로 고정. **후보 1**: E6 `actions/checkout@v4` 의 Node 20 지원 종료 경고 · 태그 고정(codex PR-03 · Opus F5 — 프로젝트의 관례는 `@v4` · 토큰이 읽기뿐이고 비밀값이 없어 잃을 것이 적다 · 새 판의 번호와 sha 는 확인이 필요) → 다른 저장소로 넓힐 때 판을 확인해 함께 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -24,6 +25,17 @@
 |---|---|---|---|---|
 
 ## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
+
+- review packet PRC-01: base `8f5d92e` / 리뷰한 `b937ef1` / PR #30 의 실제 실행 `49104577882`
+
+| id | task | first_seen_loop | source | 근거(file:line) | repro | impact | need | disposition | status | fixed_in_loop |
+|----|------|-----------------|--------|-----------------|-------|--------|------|-------------|--------|---------------|
+| E1 | PRC-01 | 1 | opus(F3) · codex(PR-01) | `pr-check.yml:4-5` | 문서화된 동작(기본 types 에 `edited` 없음) — 실행 안 함 | 가용성 | 있으면 좋다 | 채택 | open | |
+| E2 | PRC-01 | 1 | opus(F1) · codex(PR-02) | `pr-check.yml:3-4,13,23` | 문서화된 동작 — 실행 안 함 | 보안 | 하면 좋다 | 채택(문서 — 막을 수 없음) · ⑫ 로 넘김 | open | |
+| E3 | PRC-01 | 1 | opus(F4) | `pr-check.yml:20-23` · `wrapper/requirements*.txt` | 읽어 판단 | 검증 | 하면 좋다 | 채택(문서) | open | |
+| E4 | PRC-01 | 1 | opus(참고) | `README.md:100` | 실제 실행 `203 passed` | 문서 | 있으면 좋다 | 채택 | open | |
+| E5 | PRC-02 | 1 | opus(F2) | `pr-check.yml:13` | — | 계약 | 있으면 좋다 | task 02 에서(검사의 출처 고정) | open | |
+| E6 | PRC-01 | 1 | codex(PR-03) · opus(F5) | `pr-check.yml:17` | 실제 실행의 경고 한 줄 | 가용성 | 있으면 좋다 | 후보 | open | |
 
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
