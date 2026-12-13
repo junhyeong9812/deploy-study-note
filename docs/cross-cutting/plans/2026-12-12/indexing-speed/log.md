@@ -68,3 +68,77 @@
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
 - [ ]
+
+## 완료 요약
+
+> 12-13 마감 정리(task `NEXT-정리` — log 의 줄에서 옮김 · 새 사실 없음). 요구 대조의 "다음 동기화의 로그" 줄은 `열림` 그대로다(효과 확인 대기).
+
+### 무엇이 됐나
+
+- backend #70(`40d353d` · 12-13 08:5x 병합 · 08:58 배포): 색인할 때 기존 조각을 먼저 읽어, 임베딩 입력이 같은 조각은 저장된 벡터를 다시 쓰고 바뀐 · 새 조각만 임베딩한다. 새 칸 · 새 설정 · 매핑 변경 없음(`_source` 의 `heading` · `content` · `dense` 로 견줌). 끝 로그에 `embedded=` · `reused=` · 기존 조각을 읽지 못하거나 벡터를 쓸 수 없으면 경고 한 줄(log 12-12 20:29 · 21:19 · 12-13 08:59).
+- 조사의 결론: 느린 까닭은 GPU 를 잃은 것이 아니라 **긴 조각의 임베딩 추론 자체**(조각 하나 약 1.19초) · 한 줄만 바뀐 파일도 모든 조각을 다시 임베딩하던 것 · 실제로 바뀐 조각은 11 ~ 16% → 어림으로 3시간 40분 → 36 ~ 50분(log 12-12 16:50 · 16:58).
+
+### 핵심 diff — before(`e02c147`) / after(`origin/main` = `40d353d`) · `IndexingService.kt`
+
+```kotlin
+// before (33 · 52 ~ 53행)
+            es.deleteByPath(path)                       // 삭제·개정 공통 선행 (고아 방지)
+…
+            val vectors = embedding.embed(embedInputs)
+            check(vectors.size == doc.chunks.size) {   // 응답 개수 검증 (silent 부분 응답 차단)
+// after (42 ~ 44 · 63 ~ 75행)
+            // 지우기 전에 기존 청크를 읽는다 — 임베딩 입력이 같은 청크는 그 벡터를 다시 쓴다
+            val storedVectors = if (state == 'D') emptyMap() else storedVectorsByInput(requestId, path)
+            es.deleteByPath(path)                       // 삭제·개정 공통 선행 (고아 방지)
+…
+            // 저장된 벡터가 없는 입력만, 같은 입력은 한 번만 요청한다(같은 입력 = 같은 벡터)
+            val requestedInputs = embedInputs.filter { it !in storedVectors }.distinct()
+            val embeddedVectors = if (requestedInputs.isEmpty()) emptyMap() else {
+                val vectors = embedding.embed(requestedInputs)
+                check(vectors.size == requestedInputs.size) {   // 응답 개수 검증 (silent 부분 응답 차단)
+                    "임베딩 개수 불일치 $path: vectors=${vectors.size} requested=${requestedInputs.size}"
+                }
+                check(vectors.first().size == EMBEDDING_DIMENSIONS) {      // 매핑 dims와 일치 (감사 지적)
+                    "임베딩 차원 불일치 $path: ${vectors.first().size}"
+                }
+                requestedInputs.zip(vectors).toMap()
+            }
+            val chunkVectors = embedInputs.map { input -> storedVectors[input] ?: embeddedVectors.getValue(input) }
+```
+
+(backend 저장소에서 `git show e02c147:` · `git show origin/main:` 로 읽어 옮김.)
+
+### 확인한 것과 근거
+
+- 테스트: 다른 워커가 명세에서 27(+3) · git 이 있는 환경에서 전체 1,623 · 실패 0 · 건너뜀 1(무관) — 메인이 다시 셈 · 고장 내기 둘(log 12-12 20:54 · 21:19).
+- 실제 ES 8.17.3 에 실제 `EsClient` · `IndexingService`: 같은 글 재색인은 임베딩 요청 0 · 벡터가 비트까지 같음 · `Unreadable` 갈래 · 측정의 재현 `IndexResult(11118, 1814, 9304)`(log 12-12 20:54).
+- 듀얼 1패스(Opus ∥ codex) → 채택 3(D1 ~ D3) · codex 재점검 "새 지적 없음"(log 12-12 20:55 · 21:19).
+- 배포 뒤: `backend-app-blue` healthy · ERROR 0 · 문서 수 73,030 그대로 · 검색 둘 `dense=true`(log 12-13 08:59).
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- **재사용의 효과**: 운영 임베딩 서버를 붙인 재색인은 배포 뒤 첫 동기화가 처음 — 그 끝 로그(`embedded` · `reused` · 시간)를 아직 보지 않았다(요구 대조의 열린 줄).
+- README 의 `_delete_by_query` 절차와 직전 버전을 배포한 채 전체 색인하는 길은 실제로 돌려 보지 않음(log 12-12 21:19).
+- 워커가 적은 "512 토큰에서 잘린다"는 잰 시간과 맞지 않는다 — 확인 필요(log 12-12 16:50).
+- 임베딩 컨테이너 안의 새 프로세스는 GPU 를 잡지 못한다(`Failed to initialize NVML`) — 떠 있는 서버 프로세스만 GPU 를 씀 · 같은 컨테이너 안에서 프로세스만 다시 시작되면 CPU 로 떨어질 수 있다(메인의 기억에 기댄 판단 · 문서 원문 대조 전 — log 12-12 19:08).
+- 관측 DB 의 `metric_gpu` 가 0줄 — GPU 지표가 수집되지 않음(log 12-12 16:50).
+
+### 뺀 것과 다시 더할 조건
+
+- 범위는 "건너뛰기만"(사용자 답 — log 12-12 19:35): 묶어 보내기 · 중간 진척 저장 · 색인 중 동기화 요청의 처리는 하지 않음 → 재사용 뒤에도 색인이 길면.
+
+### 더 나은 대안
+
+- 모델을 바꿀 때의 무중단 재색인 — 지금은 `indexName` 이 상수라 "직전 버전을 배포한 채 전체 색인" 또는 "인덱스를 지우고 전체 색인(약 19 ~ 24시간 검색이 빔)"뿐(D7 · log 12-12 20:29).
+
+### 이번 변경의 `단순화:` 주석
+
+- log 에 적힌 것 없음(grep 하지 않음).
+
+### 후보 (후보 표에서)
+
+- D4 새 벡터의 차원을 첫 것만 확인(B) · D5 이름 바꾸기 둘이 엇갈릴 때 새로 쓴 문서를 뒤의 `D` 가 지울 수 있음 — 재현부터(A) · D7 무중단 재색인(B) · D8 ES 를 올려 `_source` 에서 벡터를 빼면 재사용이 늘 0(B).
+
+### 남은 열린 줄
+
+- IDX-01 「배포 뒤 스모크: 다음 동기화의 로그(재사용 수 · 시간) · 검색 · 문서 수」 — 검색 · 문서 수는 12-13 08:59 에 봤고, 다음 실제 동기화의 끝 로그를 본 뒤 닫는다.

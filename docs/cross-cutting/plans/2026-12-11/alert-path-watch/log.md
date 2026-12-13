@@ -109,3 +109,78 @@
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
 - [ ]
+
+## 완료 요약
+
+> 12-13 마감 정리(task `NEXT-정리` — log 의 줄에서 옮김 · 새 사실 없음). 요구 대조의 T03 운영 화면 줄은 `열림` 그대로다(사용자 확인 대기).
+
+### 무엇이 됐나
+
+- 관측 서버의 알림이 쌓이기만 하고 나가지 못하면(12-10 의 32건처럼) 드러나게 했다 — 세 PR 병합 · 배포(log 12-12 16:42).
+  - observe #11(`f41bbf1`): `/health` 의 `metrics` 에 `oldest_undelivered_alert_age_seconds`(못 읽으면 -1) · `oldest_undelivered_alert_last_failure` · 알림 서버 주소나 비밀값이 비면 시작 경고.
+  - alert #14(`fe76e8c`): 알림 서버가 스스로 더하는 감시 `observe-undelivered` — 가장 오래된 미발송이 600초 이상이면 문제(건수 · 나이 · 마지막 실패 까닭) · 0 이거나 600초 미만이면 정상 · 못 읽으면 판정하지 않음(`/monitors` 에는 UNKNOWN + 까닭).
+  - admin #17(`297d782`): 상태 화면의 감시 표에 "관측 서버의 알림 발송" · 10분 이상이면 문제의 색 · 못 읽으면 "확인 못 함".
+- 작업을 열 때 관측 서버의 빠진 값은 이미 풀려 있었다(outbox 0 · `alerts delivered 1` — log 12-11 21:50) — 이 작업은 다시 났을 때 드러나게 하는 일.
+
+### 핵심 diff — after(`origin/main` = `fe76e8c`) · alert `ObserveUndeliveredWatch.kt:36-55`(새 파일 — before 없음)
+
+```kotlin
+    fun judge(body: JsonNode, threshold: Duration): ProbeResult {
+        val metrics = body.path("metrics")
+        val ageNode = metrics.path("oldest_undelivered_alert_age_seconds")
+        if (ageNode.isMissingNode || ageNode.isNull) return ProbeResult.notJudged("oldest_undelivered_alert_age_seconds 칸이 없다")
+        if (!ageNode.isNumber) return ProbeResult.notJudged("oldest_undelivered_alert_age_seconds 가 수가 아니다")
+        val age = ageNode.asLong()
+        if (age < 0) return ProbeResult.notJudged("관측 서버가 미발송의 나이를 읽지 못했다")
+        val countNode = metrics.path("undelivered_alerts")
+        // 건수가 0 이면 나이와 상관없이 정상 — 건수를 읽지 못하면 나이로 판정한다
+        if (age < threshold.seconds || (countNode.isIntegralNumber && countNode.asLong() == 0L)) return ProbeResult.HEALTHY
+        val count = countNode.takeIf { it.isNumber && it.asLong() >= 0 }?.let { "${it.asLong()}건" } ?: "알 수 없음"
+        val parts = mutableListOf("미발송: $count", "가장 오래된 것: ${readable(Duration.ofSeconds(age))} 전")
+        // 마지막 실패: 가장 오래된 미발송 줄의 실패 까닭을 먼저, 비었거나 없으면(옛 관측 서버) 보내기 바퀴의 실패 — 판정에는 쓰지 않는다
+        val failure = sequenceOf("oldest_undelivered_alert_last_failure", "last_dispatch_failure")
+            .mapNotNull { field -> metrics.path(field).takeIf { it.isString }?.asString()?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() } }
+            .firstOrNull()
+        if (failure != null) parts += "마지막 실패: ${if (failure.length > FAILURE_LIMIT) failure.take(FAILURE_LIMIT) + "…" else failure}"
+        return ProbeResult.failed(parts.joinToString(SEPARATOR))
+    }
+```
+
+(alert 저장소에서 `git show origin/main:` 로 읽어 옮김. observe 쪽은 `ThresholdStore.kt:316-336` 의 한 SQL 문장 — `min(created_ms) FILTER (WHERE rejected_ms IS NULL)` 과 부분 조회 — 스니펫은 옮기지 않음.)
+
+### 확인한 것과 근거
+
+- 테스트: observe 단위 594 · 엔진 332(메인이 둘 다 다시 돌림 — log 12-12 14:50) · alert 396(log 12-12 05:15) · admin 8,561(log 12-12 04:47) · task 마다 고장 내기를 메인이 한 건 이상 다시.
+- 듀얼 1패스 + 재점검(task 마다 — ledger A1 ~ A6 · B1 ~ B9 · C1 ~ C6).
+- 로컬에서 두 서버를 띄운 흐름 (가) ~ (바): 문제 → 알림 → 해소 · observe 정지 · -1 구간 · 옛 observe(log 12-11 23:45).
+- 배포 뒤 스모크: observe `/health` 의 새 칸 0 · 빈 글 · alert `/monitors` 13 대상 UP · `observe-undelivered` UP · admin 200(log 12-12 16:42).
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- 로그인한 어드민 상태 화면 — 메인이 계정 없이 볼 수 없어 사용자에게 부탁(log 12-12 16:42 · 요구 대조 T03 의 열린 줄).
+- 실패 까닭이 실린 알림을 두 서버를 함께 띄워 끝까지 본 적은 없다(로컬 흐름은 새 칸 전의 버전 — log 12-12 16:42).
+- alert 배포가 엣지 504 다섯 번으로 한 번 실패(16:30 ~ 16:33 — 사이트 끊김 구간) · 다시 실행해 성공(log 12-12 16:42).
+- 관측 서버를 옛 버전으로 되돌리면 모르는 규칙의 줄이 남아 나이가 끝없이 자란다(A3 — 명세에 주의 한 줄).
+
+### 뺀 것과 다시 더할 조건
+
+- 새 감시를 판(DB 의 감시 목록)에 넣지 않았다 — 설정 화면에서 켜고 끌 수 없고 기준은 환경 변수로만(진행 중 결정 12-11 22:16 · 금지영역) → 설정 화면의 계약을 바꾸는 작업이 생길 때.
+- ci-cd · admin · front 의 "못 보내면 버림"은 이번 범위가 아니다(log 12-11 21:50 조사 ①).
+
+### 더 나은 대안
+
+- log 에 적힌 것 없음.
+
+### 이번 변경의 `단순화:` 주석
+
+- log 에 적힌 것 없음(grep 하지 않음).
+
+### 후보 (후보 표에서)
+
+- C6 어드민이 까닭을 120자에서 표시 없이 자른다 · C7 문제 화면에서 이 감시가 영어 이름 `observe-undelivered` · A7 익명 예외의 빈 사유 · B7 `judge(-1, count=0)` 의 차례를 지키는 단언 · B5 하루 요약이 UNKNOWN 의 까닭을 싣지 않음 · A3 되돌릴 때 나이가 끝없이 자람.
+- 판에 같은 이름의 대상을 만들면 — 지금은 이 감시가 이기고 error 로그(B1 채택) · 예약된 이름의 검사는 설정 계약이라 넣지 않음(log 12-11 22:50).
+
+### 남은 열린 줄
+
+- T03 「배포 뒤 스모크: 운영 화면」 — 사용자가 로그인해 상태 화면을 본 뒤 닫는다.
+- 「진행 중 결정」 셋의 사용자 확인 줄은 log 에서 찾지 못했다.

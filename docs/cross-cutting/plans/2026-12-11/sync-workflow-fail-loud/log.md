@@ -77,3 +77,81 @@
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
 - [ ]
+
+## 완료 요약
+
+> 12-13 마감 정리(task `NEXT-정리` — log 의 줄에서 옮김 · 새 사실 없음).
+
+### 무엇이 됐나
+
+- 글 저장소(study-note)의 `sync-wiki` 워크플로가 실패를 드러낸다 — **PR #40 병합**(`a4a43075` · 12-11 21:38). curl 한 번(어떤 응답이든 exit 0) → `scripts/sync/request_sync.py`: 202 · 200 이면 성공 · 409 면 60초 간격으로 5시간 반까지 기다림 · 5xx · 연결 실패는 1분 간격으로 잇달아 10번이면 실패 · 다른 4xx 는 바로 실패 · 첫 요청은 이 실행의 커밋, 다시 요청할 때부터 main 의 최신 커밋 · 비밀값은 어디에도 찍히지 않음 · `concurrency`(진행 중은 취소하지 않음) · 시간 상한 350분.
+- 사용자가 넣게 한 작은 것 둘(F7 · F8 — 커밋 `098cf592`): `notes-check.yml` 에서 이 테스트를 돌림 · `workflow/sync/post.md` 의 흐름 그림 두 줄(log 21:40).
+
+### 핵심 diff — before(`a4a43075^1`) / after(`origin/main`) · `.github/workflows/sync.yml` 의 단계
+
+```yaml
+# before
+      - name: call sync endpoint
+        run: |
+          curl -sS --http1.1 -A "study-note-sync/1.0" -X POST "https://www.junproject.xyz/api/sync" \
+            -H "X-Sync-Secret: ${{ secrets.SYNC_SECRET }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"commit_sha\": \"${{ github.sha }}\", \"request_id\": \"gh-${GITHUB_RUN_ID}\"}" \
+            -w "\nhttp:%{http_code}\n"
+# after
+concurrency:
+  group: sync-wiki
+  cancel-in-progress: false
+…
+    timeout-minutes: 350
+…
+      - name: call sync endpoint
+        env:
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: python3 scripts/sync/request_sync.py
+```
+
+`scripts/sync/request_sync.py`(after · 84 ~ 90행):
+
+```python
+        if status in (200, 202):
+            log(f'{head} → 성공')
+            log(f'결과: 성공 — {status} (시도 {attempt}번 · 경과 {elapsed:.0f}초)')
+            return 0
+        if status == 409:
+            transient_streak = 0
+            interval, kind = BUSY_INTERVAL_SECONDS, '기다림'
+```
+
+(글 저장소에서 `git show a4a43075^1:` · `git show origin/main:` 로 읽어 옮김.)
+
+### 확인한 것과 근거
+
+- 테스트 35 통과(구현을 열지 않은 테스트 워커 29 + 반영 6) · 기존 301 통과 · 고장 내기 19 + 7 · 메인이 다시 돌린 고장 내기 둘(log 21:03 · 21:30) · GitHub 러너에서 `Ran 35 tests … OK`(log 21:40).
+- 듀얼 1패스(Opus ∥ codex) → 채택 5 · codex 재점검 "새 지적 없음"(log 21:10 · 21:33).
+- 병합 뒤 실제 실행: `48784192368` — 409 를 60초마다 142번(2시간 27분) 기다린 뒤 202 · 시도 3 부터 `ls-remote` 의 최신 커밋 · 백엔드 `sync ok` / `48784453512` — `concurrency` 로 뒤에서 돌아 200 `skipped`(log 12-12 04:28).
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- 실제 실행에서 5xx 가 잇달아 10번 나 실패로 끝나는 길 · 다른 4xx 로 바로 실패하는 길은 테스트로만 확인(실제 실행은 409 → 202 · 200 skipped 두 꼴뿐 — log 12-12 04:28).
+- 실행 상한 350분 · 대기 상한 5시간 반을 넘는 색인(661파일이 약 220분 — `2026-12-12/indexing-speed/` log 16:45)이 오면 실패로 끝난다(그때는 다시 실행).
+
+### 뺀 것과 다시 더할 조건
+
+- 요청 전체에 걸리는 시간 제한(F6 — 후보): 서버가 응답을 아주 느리게 흘릴 때만 문제 · 실행 상한 350분이 끊는다 — 그런 응답이 관측되면.
+
+### 더 나은 대안
+
+- log 에 적힌 것 없음.
+
+### 이번 변경의 `단순화:` 주석
+
+- log 에 적힌 것 없음(grep 하지 않음).
+
+### 후보
+
+- F6 요청 한 번의 30초 제한이 소켓의 개별 대기에만 걸린다(ledger · 후보 표 — B).
+
+### 남은 열린 줄
+
+- 없음(요구 대조 16줄 모두 `닫음`). 「진행 중 결정」 셋의 사용자 확인 줄은 log 에서 찾지 못했다.
