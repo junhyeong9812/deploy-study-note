@@ -29,6 +29,7 @@
 | 12-15 08:31 | task 04: 반영 워커(Opus · 12-15 00:45 ~ 01:57 — `f18302f` 헬스 확인 전체에 시간 제한(`sendAsync` + `get(제한)` + 취소) · `74e6322` LLM 주소를 한 곳 `LlmAddress` 에서 · `cfdbe72` 흔들리던 SSE 테스트 둘) 회수 → 메인 회수(사본에서 `get(제한)` 을 `get()` 으로 → `LlmServerStateClientTest` 9 가운데 2 실패 → 되돌림 · status 0 / 전체 **1,703** · 실패 0 · 건너뜀 1) → codex 재점검 → push 전 검사 → push → PR | F1 · F2 · F3 fixed(루프 1). 워커가 본 것: 고치기 전 코드에서 새 테스트 둘이 "5초가 지나도 헬스 확인이 끝나지 않았다"로 실패 · 흔들리던 두 클래스 다섯 번 모두 통과 · 주소 통합을 `LlmClient` 만 되돌리면 "같은 주소에 닿지 않은 것이 있다"로 실패. 재점검의 판정: **P1**(`LLM_URL` 이 `/` 로 끝나면 헬스의 길이 `//health` · 중간) → 후보: 운영의 값은 슬래시 없이 쓰고 있고 두 클라이언트의 길 잇기도 같은 꼴이라 이번 변경이 만든 차이가 아니다(NEXT — 주소의 끝 슬래시를 한 곳에서 다듬기) / **P2**(주소 조립 테스트가 닿은 길만 보고 답의 해석은 보지 않음 · 낮음) → 기각: 그 테스트가 지키는 것은 주소이고 답의 해석은 기존 클라이언트 테스트의 몫 / 취소가 연결을 곧바로 닫는다는 주석의 단정 → 테스트가 서버 쪽 연결의 닫힘을 값으로 본다(JDK 21 에서) — NEXT 에 "오래 돌렸을 때의 스레드 수"를 확인할 것으로. **동작이 바뀐 경계**: `LLM_URL` 이 빈 글자이면 전에는 빈 주소를 불렀고 이제는 기본 주소를 부른다(운영 compose 는 빈 값을 거부). 남은 것: 병합 확인 · 배포 뒤 스모크(`.164` 가 꺼진 때와 켜진 때 — 상태가 바뀌는 로그 · 검색의 시간 · 채팅의 넘김) · F4(헬스 확인의 통신 분류 — 사용자의 답 전) |
 | 12-16 19:50 | 사용자의 답(12-16 19:5x): **backend PR #76 병합** · **헬스 확인의 통신 분류(F4)는 따로 작업으로**(NEXT 후보 — ci-cd 에이전트의 분류 규칙: 부른 쪽이 `backend` 인 `GET /health` 도 health 로) → 병합 전 확인(글 동기화의 마지막 실행은 12-11 — 색인이 돌지 않음) → 병합과 배포 지켜보기 시작(observe #13 → backend #76) | 배포 뒤 스모크: 기동 로그 `llm server state: watching /health every 10s` · 상태가 바뀌는 로그 · `.164` 가 켜진 때 로컬이 답하는가 · 꺼진 때 검색의 시간과 채팅의 넘김(사용자와 함께) · 의존 헬스의 칸 |
 | 12-16 20:06 | **backend PR #76 병합 · 배포(12-16 19:52 ~ 19:59 — `23d06b7` · run `49779591073` 성공)** → 운영 스모크(읽기만 — `.158`): `backend-app-green` healthy · 기동 로그 `llm server state: watching /health every 10s` · `claude escalation: runner (auto=true)` · 뜬 지 1초 안에 `llm server state: unknown -> up reason=health_check`(`.164` 가 켜져 있음) · ERROR 0 · `/api/health/dependencies` 의 칸은 넷 그대로(llm 없음) · 사이트 200 | task 04 의 배포까지 끝. **아직 보지 못한 것**(`.164` 가 꺼지는 때에 — 사용자와 함께): `up -> down` 의 로그와 그때까지 걸린 시간(가정 1 의 운영 확인) · 꺼진 동안 검색의 시간 · 채팅이 기다림 없이 넘어가는지 · 다시 켜졌을 때 `down -> up`. 곁에 본 것: `.164` 가 켜진 지금 컨테이너 안에서 잰 검색(`/api/search?q=transaction`)이 5.9초 · 4.5초 — 질의 다듬기(로컬 LLM · 읽기 제한 7초)가 도는 시간으로 보임(이번 변경이 켜짐일 때의 길을 바꾸지 않았다 — 앞선 판의 수치와 견줄 기록이 없다) → NEXT 에 "켜져 있을 때 검색이 느리다"를 확인할 것으로 |
+| 12-17 09:06 | 마감 정리 | 완료 요약(Opus 워커의 초안 — `SearchService.kt` 의 스니펫을 `origin/main` 과 대조해 같음)을 아래에 붙임 · NEXT · 측정 기록 갱신 · 요구 대조 표는 쓰지 않은 채 끝남(task 마다의 요구와 만든 곳은 완료 요약 1 · 2절) · 명세 5절의 "로컬 확인(가짜 LLM 으로 켜짐 → 꺼짐 → 켜짐)"은 테스트(`LlmServerStateKeeper` 의 상태 전이 · 실제 HTTP 의 헬스 확인)로 대신했고 운영의 꺼짐은 아직 보지 못함 · CS 이슈: 헬스 확인이 응답의 몸에서 멈추면 끝나지 않던 것(JDK `HttpRequest.timeout` 은 머리글까지) — 아카이브 후보 1건(study-note 쓰기는 사용자에게 물은 뒤) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -43,6 +44,271 @@
 
 ## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
 
+> 이 작업은 ledger 를 표로 따로 쓰지 않았다 — 지적마다의 판정은 타임라인의 리뷰 행에 있고, 고친 것 · 후보로 남긴 것은 아래 완료 요약 3 · 4절에 모았다.
+
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
 - [ ]
+
+## 완료 요약 (마감 시)
+
+> 작업 폴더: `docs/cross-cutting/plans/2026-12-13/ai-gate/`(명세 · log). 구현: backend PR #73 · #74 · #75 · #76, front PR #81 — 모두 main 에 병합 · 배포(배포 run 은 log 12-15 00:09 · 12-16 20:06 행).
+> 스니펫은 `origin/main` 의 병합 커밋에서 `git diff <병합>^1 <병합> -- <경로>` 로 뽑아 그대로 옮겼다. 한 파일이나 한 hunk 의 일부만 옮긴 곳은 그렇다고 적었다(옮긴 범위 안에서 줄을 빼지 않았다).
+
+### 1. 무엇이 됐나
+
+| task | 병합 | 한 일 |
+|---|---|---|
+| 01 특성 테스트 | backend #73 · `2be2937` | 넘김의 지금 동작을 테스트로 고정했다(테스트만 · `src/main` 0). 비어 있던 칸을 채웠다: 학습 채팅 · 채점 의견의 넘김 조합 표(각 48칸) · 연결된 뒤의 실패(실제 HTTP) · 옛 계약의 흐름 · 질의 다듬기의 물러남 · 채점 의견의 넘김이 실패해도 계수를 되돌리지 않음. 명세의 서술과 다른 지금의 동작 다섯을 찾아 실제 동작으로 고정했다(예: 채점 의견에서 넘기지 못하면 코드는 `unavailable`). 전체 1,631 · 실패 0 · 건너뜀 1. |
+| 02 옛 통로 삭제 | backend #74 · `e342385` / front #81 · `8523a79` | `ClaudeBridgeClient.kt`(51줄), `CLAUDE_BRIDGE_URL` · `BRIDGE_SECRET` 을 읽는 코드, compose 의 두 줄을 지웠다. `EscalateConfiguration` 은 늘 실행 자리를 돌려주고, 실행 자리가 설정돼 있지 않으면 그 자리가 곧 "넘김 없음"이다(새 클래스를 만들지 않음). front 의 문구 "(Claude 브리지 오프라인)"을 "지금은 Claude에게 물을 수 없어 로컬 답변만 가능합니다."로 바꿨다. 리뷰에서 반드시 고칠 것 0건 · 전체 1,633 · 실패 0. |
+| 03 판정을 한 곳으로 | backend #75 · `49bc257` | 흩어져 있던 자동 넘김 · 단추의 판정을 순수 함수 `EscalationDecision`(`chat/usecase/EscalationDecision.kt`) 한 자리로 모았다. 채팅과 채점 의견은 `autoEscalates` 하나로 그 자리를 차례대로(조건 셋 → 누가 → 계수) 부른다. 기존 테스트 1,633 을 고치지 않은 채 전건 초록 · `src/main` 은 두 파일뿐 · 공개 시그니처 diff 0. 리뷰 루프 셋에서 바깥 동작이 바뀐 칸 0 · 받아들인 지적은 모두 테스트 보강(`판정의 표` 13 테스트 · 조합 400 · 전체 1,657). |
+| 04 상태에 따른 길 고르기 | backend #76 · `23d06b7` | `LlmServerStateKeeper` 가 LLM 서버(`.164`)의 `/health` 를 앞 확인이 끝난 뒤 10초마다 · 2초 제한으로 확인해 알 수 없음 / 켜짐 / 꺼짐을 메모리에 간직한다. 잇달아 2번 실패하면 꺼짐 · 한 번 성공하면 켜짐 · 요청의 연결 단계 실패를 보면 곧바로 꺼짐. 꺼짐이면 채팅 · 채점 의견은 로컬을 시도하지 않고 곧바로 넘김의 판정으로 가고, 검색은 질의 다듬기를 건너뛴다(`EscalationDecision.beforeLocal`). 리뷰에서 실행으로 재현된 결함 둘(헬스 확인이 응답의 몸에서 멈추면 끝나지 않음 · LLM 주소를 읽는 곳이 둘)을 고친 뒤 병합했다. 전체 1,703 · 실패 0 · 건너뜀 1. 운영 스모크: 기동 로그 `llm server state: watching /health every 10s` · 뜬 지 1초 안에 `unknown -> up reason=health_check`. |
+
+### 2. 핵심 diff (before/after)
+
+#### task 01 — 연결된 뒤의 실패는 넘기지 않는다(새 특성 테스트)
+
+- 저장소 `study-note-deploy-system-backend` · `src/test/kotlin/xyz/junproject/backend/shared/infra/LocalLlmFailureTest.kt`(새 파일 — before 없음) · 병합 `2be2937a2d81b7382666a0e48bc1775867dfe2d1`
+- 파일 가운데 한 테스트만 옮김.
+
+```kotlin
++    private val startThenError = "{\"type\":\"start\"}\n{\"type\":\"error\",\"code\":\"upstream\"}\n"
++
++    @Test
++    fun `연결된 뒤의 실패는 넘기지 않는다 - 실제 흐름에서 start 뒤 error upstream 이면 주인도 한도 안의 방문자도 로컬의 이벤트 그대로다`() {
++        val url = fakeLlm("/chat", body = startThenError, contentType = "application/x-ndjson")
++        val now = Instant.now()
++        val wrong = mutableListOf<String>()
++        listOf(true to null, false to ADDRESS).forEach { (owner, address) ->
++            val escalate = FakeEscalate(available = true, autoEscalation = true)
++            val quota = FakeVisitorQuota { VisitorQuotaResult.ALLOWED }
++            val service = ChatService(EscalateFixtures.source(), LlmChatStreamClient(ObjectMapper(), url, Duration.ofSeconds(5)), escalate,
++                EscalateFixtures.FakeRedis().redis, logs.requestLog, EscalateFixtures.objectMapper, MovableClock(now), quota)
++            val events = mutableListOf<ChatEvent>()
++            val thrown = runCatching { service.chat("req-after-connect", EscalateFixtures.SESSION, EscalateFixtures.DOC_PATH, EscalateFixtures.QUESTION,
++                owner, now, address) { events += it } }.exceptionOrNull()
++            val who = if (owner) "주인" else "주소를 아는 방문자"
++            if (thrown != null) wrong += "$who: 던졌다 $thrown"
++            if (events != listOf(ChatEvent.Start, ChatEvent.Error("upstream"))) wrong += "$who: 이벤트 $events"
++            if (escalate.calls.get() != 0) wrong += "$who: Claude 쪽을 ${escalate.calls.get()}번 불렀다"
++            if (quota.calls.get() != 0) wrong += "$who: 계수를 물었다"
++        }
++        assertEquals(emptyList<String>(), wrong)
++    }
+```
+
+#### task 02 — 옛 통로를 고르던 갈래를 지운다
+
+- 저장소 `study-note-deploy-system-backend` · `src/main/kotlin/xyz/junproject/backend/shared/infra/EscalateConfiguration.kt` · 병합 `e3423850e9214b74c4550ce5d58fed36d962c146`
+
+```diff
+@@ -21,18 +21,10 @@ class EscalateConfiguration {
+         objectMapper: ObjectMapper,
+         @Value("\${CLAUDE_RUNNER_URL:}") runnerUrl: String,
+         @Value("\${CLAUDE_RUNNER_SECRET:}") runnerSecret: String,
+-        @Value("\${CLAUDE_BRIDGE_URL:}") bridgeUrl: String,
+-        @Value("\${BRIDGE_SECRET:}") bridgeSecret: String,
+     ): EscalatePort {
+         val runner = ClaudeRunnerClient(runnerUrl, runnerSecret, objectMapper)
+-        val chosen: EscalatePort = if (runner.available) runner else ClaudeBridgeClient(objectMapper, bridgeUrl, bridgeSecret)
+-        // 어느 쪽인지만 — 주소 · 비밀값은 싣지 않는다
+-        val name = when {
+-            chosen is ClaudeRunnerClient -> "runner"
+-            chosen.available -> "bridge"
+-            else -> "none"
+-        }
+-        logger.info("claude escalation: $name (auto=${chosen.autoEscalation})")
+-        return chosen
++        // 쓸 수 있는지만 — 주소 · 비밀값은 싣지 않는다
++        logger.info("claude escalation: ${if (runner.available) "runner" else "none"} (auto=${runner.autoEscalation})")
++        return runner
+     }
+ }
+```
+
+- 저장소 `study-note-deploy-system-front` · `src/features/chat/ui/ChatPanel.tsx` · 병합 `8523a795ca2bff2a774ba849ea9cb374bd1e284b`
+
+```diff
+@@ -39,7 +39,7 @@ function escalateMessage(body: { success?: unknown; data?: { answer?: unknown; t
+   }
+   return {
+     role: "assistant", source: "claude",
+-    content: code === "escalate_unavailable" ? "지금은 로컬 답변만 가능합니다 (Claude 브리지 오프라인)." : "Claude 응답에 실패했습니다.",
++    content: code === "escalate_unavailable" ? "지금은 Claude에게 물을 수 없어 로컬 답변만 가능합니다." : "Claude 응답에 실패했습니다.",
+   };
+ }
+```
+
+#### task 03 — 채팅의 자동 넘김이 판정 자리를 부른다
+
+- 저장소 `study-note-deploy-system-backend` · `src/main/kotlin/xyz/junproject/backend/chat/usecase/ChatService.kt` · 병합 `49bc2572915bc4100084123343eec1610b3f1411`
+- 부르는 곳(hunk 전체):
+
+```diff
+@@ -465,9 +463,8 @@ class ChatService(
+             } catch (unreachable: LlmUnreachable) {
+                 val deadline = (receivedAt ?: clock.instant()).plus(AUTO_ESCALATION_DEADLINE)
+-                if (!canAutoEscalate(unreachable, deadline)) throw unreachable
+                 // 주인은 계수를 묻지 않는다 · 방문자는 센 뒤에 부른다(명세 불변식 2)
+-                if (!owner && !visitorQuotaAllows(requestId, visitorAddress)) throw unreachable
++                if (!autoEscalates(requestId, unreachable, deadline, { owner }, visitorAddress)) throw unreachable
+                 escalateInStream(requestId, sessionId, docPath, companionDocPath, question, deadline, progressFragment, foundSectionId, study, historyPath, onEvent)
+                 return
+             }
+```
+
+- 판정의 차례(다음 hunk 의 앞부분 — 이 hunk 의 나머지는 `visitorQuotaAllows` 를 `countVisitor` · `logVisitorWithoutAddress` 로 나눈 줄):
+
+```diff
+@@ -483,24 +480,44 @@ class ChatService(
+-    /** 주인 · 방문자 공통의 넘김 조건 셋 — 첫 시도의 연결 단계 실패 · 자동 넘김을 할 수 있는 곳(실행 자리) · 마감까지 20초 이상 */
+-    private fun canAutoEscalate(unreachable: LlmUnreachable, deadline: java.time.Instant): Boolean =
+-        unreachable.neverConnected && escalate.autoEscalation &&
+-            Duration.between(clock.instant(), deadline) >= AUTO_ESCALATION_MINIMUM
++    /**
++     * 자동 넘김의 차례 — 재료를 한 번 만들고(남은 시간은 여기서 한 번만 잰다) [EscalationDecision.autoEscalation] 이 묻는 것만 채워 다시 부른다:
++     * 조건 셋 → (맞은 때에만) [owner] 한 번 → 주인이 아니면 계수 한 번(되돌리지 않는다). 넘기면 참 — 방문자면 이미 센 것이다
++     */
++    private fun autoEscalates(requestId: String, unreachable: LlmUnreachable, deadline: java.time.Instant, owner: () -> Boolean,
++                              visitorAddress: String?): Boolean {
++        var facts = AutoEscalationFacts(LocalAttemptFailure.of(unreachable), escalate.autoEscalation, Duration.between(clock.instant(), deadline))
++        var step = EscalationDecision.autoEscalation(facts)
++        if (step == AutoEscalationStep.AskCaller) {
++            facts = facts.copy(caller = EscalationCaller.of(owner(), visitorAddress))
++            step = EscalationDecision.autoEscalation(facts)
++        }
++        if (step is AutoEscalationStep.CountVisitor) {
++            facts = facts.copy(visitorQuota = countVisitor(requestId, step.visitorAddress))
++            step = EscalationDecision.autoEscalation(facts)
++        }
++        if (step == AutoEscalationStep.NotEscalate(NotEscalateReason.VISITOR_WITHOUT_ADDRESS)) logVisitorWithoutAddress(requestId)
++        return step == AutoEscalationStep.Escalate
++    }
+```
+
+(hunk 머리 바로 뒤의 맥락 줄 `        }` · `    }` · 빈 줄 셋은 줄 수를 맞추려 뺐다.)
+
+#### task 04 — 꺼짐이면 검색이 질의 다듬기를 기다리지 않는다
+
+- 저장소 `study-note-deploy-system-backend` · `src/main/kotlin/xyz/junproject/backend/search/usecase/SearchService.kt` · 병합 `23d06b7a49da062d7f9bd4d7bf79118346eba821`
+
+```diff
+@@ -18,12 +23,18 @@ class SearchService(
+     private val llm: QueryRewritePort,
+     private val requestLog: RequestLog,
+     private val objectMapper: ObjectMapper,
++    /** LLM 서버의 상태 — 꺼짐이면 질의 다듬기를 부르지 않는다. 주지 않으면 늘 알 수 없음(지금의 길 그대로) */
++    private val llmServer: LlmServerStateKeeper = LlmServerStateKeeper.UNWATCHED,
+ ) {
+     private val defaultKinds = listOf("summary", "answer", "post")   // D3: question·index·readme 제외
+ 
+     fun search(requestId: String, query: String, topic: String?,
+                docKinds: List<String>?, size: Int): Map<String, Any?> {
+-        val rewrite = llm.rewrite(requestId, query)
++        // 꺼짐이면 꺼진 서버를 기다리지 않는다 — 다듬기가 실패했을 때와 같은 결과(다듬지 않은 질의)
++        val rewrite = if (EscalationDecision.beforeLocal(LocalModelUse.QUERY_REWRITE, llmServer.state) == LocalRoute.SKIP) {
++            requestLog.log(requestId, "rewrite skipped: llm server down")
++            RewriteOutcome(used = false)
++        } else llm.rewrite(requestId, query)
+         val bm25Query = if (rewrite.used)
+             (listOf(query) + rewrite.keywords + rewrite.expanded).distinct().joinToString(" ")
+         else query
+```
+
+채팅과 채점 의견은 같은 자리에서 한 줄로 갈린다(`ChatService.kt` · 같은 병합 · hunk `@@ -451,6 +454,8 @@` 의 가운데):
+
+```diff
++                // 꺼짐이면 로컬을 기다리지 않는다 — 첫 시도의 연결 단계 실패와 같은 길(아래 catch)로 자동 넘김의 판정에 간다(넘기지 못하면 지금의 llm_unreachable)
++                if (EscalationDecision.beforeLocal(LocalModelUse.CHAT, llmServer.state) == LocalRoute.SKIP_LOCAL) throw LlmUnreachable.localNotTried()
+                 chatStream.stream(requestId, messages) { event ->
+```
+
+### 3. 배운 것 (log 의 타임라인 · 리뷰 판정에서)
+
+- **헬스 확인이 응답의 몸에서 멈추면 꺼짐(DOWN)에 갇혔다**(task 04 리뷰 F1 · 가용성 · 높음 — 12-15 00:45 행).
+  - 까닭: JDK `HttpRequest.timeout` 은 머리글까지만 잰다. 확인이 끝나지 않으면 `fixedDelay` 라 다음 확인이 한 번도 돌지 않는다. 그사이 요청의 연결 실패가 DOWN 을 적으면 재시작 전까지 모든 채팅이 Claude 로 간다.
+  - Opus 재현: 머리글 뒤 멈춘 서버에 8초 뒤에도 끝나지 않음 · `state=DOWN completedChecks=0`.
+  - 고친 것: 기다림 전체에 제한을 두고 넘으면 취소한다(커밋 `f18302f4b26d6018c34ffb6fefeb736d4968d229` · PR #76 안 · `shared/infra/LlmHealthClient.kt`):
+
+  ```diff
+  +        val response = client.sendAsync(request, HttpResponse.BodyHandlers.discarding())
+           return try {
+  -            client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode() == 200
+  -        } catch (_: IOException) {
+  +            response.get(timeout.toMillis(), TimeUnit.MILLISECONDS).statusCode() == 200
+  +        } catch (_: TimeoutException) {
+  +            false   // 한 번 전체가 시간을 넘었다 — 머리글 뒤 몸에서 멈춤 포함
+  +        } catch (_: ExecutionException) {
+               false   // 연결 거절 · 연결 · 응답 시간 초과 · 끊김 · 주소를 풀지 못함
+  -        } catch (_: UnresolvedAddressException) {
+  -            false   // 주소를 풀지 못함이 감싸이지 않고 올라올 때([LlmChatStreamClient] 와 같은 대비)
+  +        } finally {
+  +            response.cancel(true)   // 끝난 것에는 아무 일도 하지 않는다 · 시간을 넘었거나 끊겼으면 교환을 거둔다
+           }
+  ```
+
+- **확인하는 주소와 요청하는 주소의 출처가 둘이면 꺼짐에 갇힐 수 있다**(F2). 상태 쪽은 스프링 속성 `${LLM_URL:}` 을, 두 클라이언트는 `System.getenv("LLM_URL") ?: "http://llm:8000"` 을 읽었다. 테스트 워커가 틈으로 찾았고 리뷰가 배선 테스트로 재현했다 → `LlmAddress` 한 곳으로 모았다. 그 대가로 `LLM_URL` 이 빈 글자일 때의 동작이 바뀌었다(전에는 빈 주소 · 이제는 기본 주소 — 운영 compose 는 빈 값을 거부한다).
+- **새로 쓴 테스트도 흔들릴 수 있다**(F3). 새 채점 의견 테스트가 3번에 1번 실패했다 — 기존 도우미의 `finished()` 가 `event:error` 글자만 보고 끝으로 봤다. Dockerfile 의 test 단계가 전체를 돌리므로 배포를 막을 수 있었다 → 새 테스트 쪽에서 블록이 닫힐 때까지 기다리게 고쳤다(기존 도우미는 그대로).
+- **리팩토링의 "같은 동작"에는 값을 읽는 횟수도 든다**(task 03 리뷰 C-R1 · C-R2). 새 코드는 `escalate.autoEscalation` · `clock.instant()` 를 옛 코드(`&&` 단락)보다 한 번 더 읽는다. 운영의 getter · 시계로는 재현되지 않아 잠재 결함으로 기각했지만, 리뷰어에게 반증할 거리로 주었다.
+- **특성 테스트를 쓰자 명세의 서술과 다른 지금의 동작이 다섯 나왔다**(12-13 20:37 행). 예: 검색이 실패하지 않는 것은 `SearchService` 가 아니라 `LlmClient` 의 catch 하나가 지킨다. 그래서 task 04 에서 다듬기를 건너뛸 때 그 물러남과 같은 결과(`RewriteOutcome(used = false)`)를 내게 했다.
+- **고장 내기를 견딘 곳이 리뷰가 찾은 실결함이었다**(task 03 루프 1 · 2). 셋 모두 테스트를 더해 고정했다:
+  - `no_address` 줄이 "없음"을 지키는 테스트가 없었다(F1).
+  - `escalateElsewhere` 의 계수 → 프롬프트 검사 차례를 지키는 테스트가 없었다(F2).
+  - 계수를 센 뒤 남은 시간을 다시 재는 회귀를 테스트가 막지 못했다(R2-1 = C-T2).
+- **`/tmp` 의 작업 트리는 재부팅에 지워진다**(12-14 22:58 행). task 04 테스트 워커의 커밋 전 파일 일곱을 잃었다 → 작업 트리를 `~/.cache/claude-worktrees/` 로 옮기고 파일마다 곧바로 커밋하게 했다.
+- **메인의 실수**(12-15 00:09 행): 서버 주소를 다시 찾으려 비밀값 문서를 걸러 읽다 가림이 빠져 비밀값 둘이 도구 출력에 찍혔다(이 PC 의 세션 기록 안 — 저장소 · 문서 · 외부로 나가지 않음) → 사용자에게 알렸다.
+
+### 4. 남은 것
+
+#### 남은 빚 / 이월
+- 생략한 검증(긴급 경로 빚): 없음. log 의 그 절은 빈 칸이고 긴급 경로를 타지 않았다.
+- **운영 스모크의 남은 반쪽**(log 12-16 20:06 행): `.164` 가 꺼지는 때의 운영 동작을 아직 보지 못했다.
+  - `up -> down` 로그와 그때까지 걸린 시간(가정 1 의 운영 확인).
+  - 꺼진 동안 검색이 걸리는 시간.
+  - 채팅이 기다림 없이 넘어가는지(쿠키 없는 브라우저 — 사용자와 함께).
+  - 다시 켜졌을 때의 `down -> up`.
+- **F4 — 헬스 확인의 통신 분류**(사용자 12-16 19:5x: 따로 작업으로).
+  - 문제: 10초마다의 헬스 확인이 llm 쪽 접속 기록에서 보통 요청으로 세인다 — 인스턴스 하나에 하루 약 8,640건 · llm-wrapper 의 응답 시간 분포에 섞임 · Ollama 가 죽은 동안 wrapper 가 10초마다 warning.
+  - 고칠 곳: ci-cd 에이전트의 분류 규칙(부른 쪽이 `backend` 인 `GET /health` 도 health 로) — 이 명세의 금지영역이다.
+- 명세 밖으로 남긴 것(명세 1절 · 따로 묻기로 함): 루트 저장소의 `tools/claude-bridge/`(원본 삭제) · 서버 `.env` 에 남은 옛 키 · 꺼진 동안 알림을 잠재우는 일(alert).
+- 범위 조정: 명세 task 03 의 "검색이 판정 자리를 부른다"는 task 04 로 넘겼다(사용자 합의 12-14 23:2x). task 04 에서 `beforeLocal(QUERY_REWRITE, …)` 로 이어졌다.
+- log 의 `요구 대조` 표 · `리뷰 ledger` 절 · `진행 중 결정` 표가 비어 있다(리뷰 판정은 타임라인 행에만 있다) — 마감 때 채울지 정할 것.
+
+#### 확인하지 않은 것과 알아야 할 위험
+- `.164` 가 꺼졌을 때의 운영 동작(위) — 운영에서 아직 보지 못했다. 명세 5절의 "로컬 확인"(가짜 LLM 으로 켜짐 → 꺼짐 → 켜짐)을 했다는 기록은 log 에서 찾지 못했다 — **확인하지 못함**.
+- `LlmClient` 는 연결 시간 초과를 JDK 예외의 글(`Connect timed out`)로 가른다. JDK 21.0.13 · 이 HTTP 구현에서는 실행으로 확인했으나, JDK 가 글을 바꾸면 놓친다(놓쳐도 넘기지 않는 쪽이고 주기 확인이 받친다).
+- "취소가 연결을 곧바로 닫는다"는 주석의 단정: 테스트가 서버 쪽 연결의 닫힘을 값으로 보지만(JDK 21), 오래 돌렸을 때의 스레드 수는 보지 않았다(NEXT).
+- 켜져 있을 때 검색이 느리다. 운영 컨테이너 안에서 잰 `/api/search?q=transaction` 이 5.9초 · 4.5초였다. 질의 다듬기가 도는 시간으로 보이나 앞선 판의 수치가 없어 견주지 못했다(NEXT).
+- 막 켜진 뒤 한 주기(최대 10초) 동안은 Claude 로 간다 — 명세에서 받아들인 것(한도를 조금 더 쓴다).
+- 헬스 요청이 10초마다 llm 쪽 통신 지도 · 로그에 찍힌다(인스턴스 둘이면 5초마다) — F4 와 같은 뿌리.
+- 연결 시간 제한의 값(채팅 3초 · 다듬기 2초)은 private 필드 안이라 값으로 고정한 테스트가 없다(task 01).
+
+#### 뺀 것과 다시 더할 조건 · 리뷰의 후보(NEXT 로)
+- 사람이 켜는 "사용 중" 스위치: 사용자 결정으로 만들지 않았다. 듀얼 부팅의 "윈도우로 쓰는 중"은 꺼짐이라 상태 확인이 덮는다.
+- LLM 상태를 `/api/health/dependencies` 에 넣지 않았다 — alert 의 `backend-deps` 감시가 매일 알리게 되므로. 다시 넣을 조건은 log 에 적혀 있지 않다(까닭만 있다) — **확인하지 못함**.
+- 새 환경 변수 없이 상수로 두었다(주기 10초 · 제한 2초 · 실패 2번) — 바꾸기 쉬운 기본값.
+- `autoEscalation` 속성: 옛 통로를 지운 뒤 늘 `available` 과 같지만 쓰는 곳이 여럿이라 남기고 주석만 고쳤다.
+- 리뷰 후보:
+  - task 03 의 F3: data class 의 자동 `toString` 이 주소를 싣는다 — 지금 로그 · 예외에 닿는 길은 없다. 채점 의견 길에도 "주소가 로그에 없다"를 지키는 테스트와 함께 볼 것.
+  - R2-2: 계수의 `catch` 를 `RuntimeException` 으로 좁혀도 테스트가 초록이다.
+  - R2-3 = C-T4: "줄이 없다"만 보는 테스트에 로그 장치의 표지가 없다.
+  - C-T3: UTF-8 로 바꿀 수 없는 프롬프트의 차례를 보는 테스트가 없다.
+  - C-T1 의 한계: 방문자의 채점 의견이 보내는 프롬프트를 직접 보는 테스트가 없다.
+  - C-R5: 다시 보낸 요청의 연결 실패는 DOWN 으로 적지 않는다.
+  - C-R6: 전이 로그의 순서가 뒤집힐 수 있다.
+  - P1: `LLM_URL` 이 `/` 로 끝나면 `//health` — 끝 슬래시를 한 곳에서 다듬기.
+- 범위 밖으로 눈에 띈 것(task 02 · 03):
+  - 실행 자리의 설정이 반만 비면 기동 로그가 어느 쪽이 비었는지 말하지 않는다.
+  - 의견의 모델 마감이 주입된 시계가 아닌 `Instant.now()` 를 쓴다.
+  - 옛 흐름의 `no_address` 로그가 헷갈린다.
+  - `escalateElsewhere` 는 끊겨도 `abandoned` 줄이 없다.
+  - `ChatController.kt:253` 이 어떤 `IllegalStateException` 이든 `escalate_unavailable` 로 바꾼다.
+
+#### 더 나은 대안
+- log · 명세에 대안을 견준 기록은 없다. 명세에 적힌 선택만 있다:
+  - 상태를 Redis 가 아니라 인스턴스 메모리에(사용자가 고른 것 — 블루 · 그린이 각자 상태를 가지므로 새 자리는 알 수 없음에서 시작).
+  - 사람이 켜는 스위치 대신 주기 확인.
+- 그 밖의 대안은 **확인하지 못함**(적힌 것 없음).
+
+#### 이번 변경의 `단순화:` 주석
+- 없음. `origin/main` 에서 `단순화:` 를 grep 하면 여섯 줄이 나온다(`StudyProgressService.kt` 둘 · `QuizSplitter.kt` · `QuizOpinionService.kt:284` · `QuizService.kt` · `StudyService.kt`). 그러나 네 병합(`2be2937` · `e342385` · `49bc257` · `23d06b7`)과 front `8523a79` 의 diff 에서 `단순화` 를 담은 줄은 0건이다 — 모두 이 작업 전부터 있던 것.

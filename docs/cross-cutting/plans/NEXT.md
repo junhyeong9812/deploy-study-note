@@ -6,7 +6,7 @@
 - 진행 중(2026-12-10 갱신 — 지난 것): **`2026-12-10/history-update/`**(변천사 `history/` 갱신 — 최신 버전까지 · 없는 갈래 · 학습 기능에 잇기: 사전 탐색 → 인터뷰 → 명세). 닫은 것: `2026-12-07/section-study-process/`(절 단위 학습 — 조각 1 ~ 5 운영 · 12-10 마감: 요구 대조 · 완료 요약 · 측정 기록 · 아카이브 다섯 · docs push). 그 뒤 차례(사용자 12-08 · 12-09): `opensource/` 를 학습 흐름에 → 학습 경로의 로드맵 에이전트(T6) · 로그인(T7 — 답은 `2026-12-06/learning-path/log.md` 에 받아 둠).
 - 이 문서는 후보 목록이다. 착수는 항목마다 새 작업 폴더의 명세부터.
 
-## 지금의 상태 (2026-12-06 · 12-13 에 ⑦ · ⑬ 과 끝 줄들을 고침)
+## 지금의 상태 (2026-12-06 · 12-13 에 ⑦ · ⑬ 과 끝 줄들을 고침 · 12-17 에 ⑪ · ⑫ · ⑬ · AI 게이트를 고침)
 
 | 묶음 | 상태 | 증거 | 남은 것 |
 |---|---|---|---|
@@ -14,11 +14,11 @@
 | ⑦ 알림 설정(12-13 갱신) | **감시 대상의 편집 · 판 · 하루 백업 · 알림 설정 화면과 시험 발송 운영**(12-10 — alert #11 · #13 · admin #15 · #16 · 서버의 `ALERT_SETTINGS_SECRET` · 시험 발송 mail 성공) · 알림 본문을 채널마다의 꼴로(메일 HTML · 디스코드 임베드 · 슬랙 블록 — alert #12) | `2026-12-10/alert-settings-edit/log.md` · `2026-12-10/alert-mail-html/log.md`(둘 다 완료 요약 있음) | 채널 비밀값을 화면에서 넣기 · 규칙 · 임계값 편집(사용자 "이 작업 뒤로") · 운영 채널은 메일 하나 — 디스코드 · 슬랙의 실제 발송 확인 · 두 폴더의 후보(각 log 의 「NEXT 로 넘길 후보」 — 35 · 18줄) · alert-mail-html 의 열린 줄 넷 |
 | ⑨ 로그 알림 | 운영에 있음(무수신 기준값 넣음 — `2026-11-28/qa.md` R-1) | | 오류 급증(실측 뒤) |
 | ⑩ Study 사이트 | 일부만 — S1 · S2 운영(12-02 에 퀴즈가 `playground/` 주제도 받게 넓힘 — backend #54 · front #61) · S5 ~ S7 은 ⑭ 가 대신 채움 | | **S3 로그인 · S4 학습 경로 · S8 모델 채점과 힌트 · S9 독후감 · 세미나 제거 · S10 자료 갱신** — 모두 시작 전 |
-| ⑪ Claude 넘김 | 1 ~ 6 · 8 운영 · 7 은 서버 쪽만 철거 | backend `origin/main` 에 `ClaudeBridgeClient` · `CLAUDE_BRIDGE_URL` · front `ChatPanel` 의 옛 문구가 남음 | 옛 통로의 코드 철거(AI 게이트 통합에 묶임) |
+| ⑪ Claude 넘김 | 1 ~ 6 · 8 운영 · 7 은 서버 쪽만 철거 | backend `origin/main` 에 `ClaudeBridgeClient` · `CLAUDE_BRIDGE_URL` · front `ChatPanel` 의 옛 문구가 남음 | ~~옛 통로의 코드 철거~~ → **끝남(12-14 — backend #74 · front #81 · `2026-12-13/ai-gate/`)** · 남은 것: 루트의 `tools/claude-bridge/` · 서버 `.env` 의 옛 키(따로 묻는다) |
 | 방문자 채팅의 Claude 넘김 | 운영에 있음(12-04 — backend #56 · front #62) | `2026-12-03/chat-visitor-escalation/log.md` | 실제 넘김의 관측 · 요구 대조 · 완료 요약 |
-| AI 게이트 통합(12-10 에 실코드로 다시 봄) | **일부 운영** — 초안의 넷 가운데 "방문자도 Claude 로(따로 묶은 한도)"는 12-04 에 따로 떼어 운영(backend #56 · front #62) · 나머지는 그대로 | `2026-12-02/ai-gate-draft.md` · backend `origin/main` 에 `ClaudeBridgeClient.kt` · `CLAUDE_BRIDGE_URL` 이 남아 있고 넘김의 판정이 `ChatService.kt:488` · `EscalateConfiguration.kt` · 방문자 한도 설정에 흩어져 있음 · 스위치를 읽는 코드 없음 | 옛 통로 코드 삭제 · 판정 자리를 한 곳으로(동작 그대로) · `.164` 사용 중 스위치(`2026-11-28/server-in-use-switch-draft.md` — 새 기능) |
-| ⑫ 문제 분석 | 일부만(12-1 ~ 12-6) | admin 의 12월 병합 0 | 12-7 ~ 12-9(착수 때 다시 묻는다) |
-| ⑬ 통신 지도(12-13 갱신) | T1 ~ T10 운영 · **흐름 층 배치로 다시 그리는 중**(사용자 12-11: 원 배치가 아니라 흐름으로 — `2026-12-13/traffic-map-flow/` · 12-13 합의) | `2026-11-25/traffic-map/log.md` 12-02 15:39 · `2026-12-13/traffic-map-flow/log.md` 09:07 · 09:38 | T10 의 결함 둘 가운데 observe 의 알림 주소 빠짐은 **풀림**(12-11 21:50 에 outbox 0 — `2026-12-11/alert-path-watch/` · 재발은 새 감시가 맡음) · `.164` 의 `unreadable` 은 **12-13 에도 남음**(`ci-cd-agent` · `llm-nginx` — 12-02 부터 llm 쪽 선이 지도에 없음 · 원인 실증과 고칠 범위는 traffic-map-flow 의 곁가지 줄) · T11 엣지(초안 `2026-12-02/traffic-map-t11-edge-draft.md`) |
+| AI 게이트 통합(12-10 에 실코드로 다시 봄) | **일부 운영** — 초안의 넷 가운데 "방문자도 Claude 로(따로 묶은 한도)"는 12-04 에 따로 떼어 운영(backend #56 · front #62) · 나머지는 그대로 | `2026-12-02/ai-gate-draft.md` · backend `origin/main` 에 `ClaudeBridgeClient.kt` · `CLAUDE_BRIDGE_URL` 이 남아 있고 넘김의 판정이 `ChatService.kt:488` · `EscalateConfiguration.kt` · 방문자 한도 설정에 흩어져 있음 · 스위치를 읽는 코드 없음 | **12-16 에 끝남**(backend #73 ~ #76 · front #81 — 옛 통로 삭제 · 판정을 `EscalationDecision` 한 곳으로 · 사람이 켜는 스위치 대신 `/health` 를 10초마다 확인해 꺼짐이면 로컬을 기다리지 않음 · `2026-12-13/ai-gate/` 완료 요약) · 남은 것: **`.164` 가 꺼지는 때의 운영 관찰**(`up -> down` 로그 · 검색 시간 · 채팅의 넘김) · 헬스 확인의 통신 분류(ci-cd — 사용자 12-16 "따로 작업으로") |
+| ⑫ 문제 분석 | 일부만(12-1 ~ 12-6) | admin 의 12월 병합 0 | 12-7 ~ 12-9(착수 때 다시 묻는다) · **바탕(12-16)**: llm 에 PR 검사(#30)와 `main` 보호 ruleset(#32 로 확인) — `2026-12-13/pr-check-main-protection/` 완료 요약 · 남은 것: 다음 실제 PR 의 관찰 · 다른 여덟 저장소로 넓히기 · 12-7 의 승인 조건에 "워크플로를 건드린 PR 은 초록으로 치지 않는다" |
+| ⑬ 통신 지도(12-13 갱신) | T1 ~ T10 운영 · **서버 ⊃ 서비스 ⊃ 컨테이너의 그림과 컨테이너마다의 감시 표시 운영(12-17 — observe #12 · #13 · admin #18 · #19 · `2026-12-13/traffic-map-flow/` 완료 요약 · 사용자의 운영 화면 확인만 남음 — QA A-15)** | `2026-11-25/traffic-map/log.md` 12-02 15:39 · `2026-12-13/traffic-map-flow/log.md` 09:07 · 09:38 | T10 의 결함 둘 가운데 observe 의 알림 주소 빠짐은 **풀림**(12-11 21:50 에 outbox 0 — `2026-12-11/alert-path-watch/` · 재발은 새 감시가 맡음) · `.164` 의 `unreadable` 은 **12-13 에도 남음**(`ci-cd-agent` · `llm-nginx` — 12-02 부터 llm 쪽 선이 지도에 없음 · 원인 실증과 고칠 범위는 traffic-map-flow 의 곁가지 줄) · T11 엣지(초안 `2026-12-02/traffic-map-t11-edge-draft.md`) |
 | ⑭ 설계 · 코딩 실습 | 대부분 운영 — P0 · P1 · P2 · P3 · P4 · P5 · P7 의 Python · JS · TS · Java · Kotlin(12-05) · P9 의 서버 반영 · 감시 | `2026-11-27/design-practice-lab/log.md` · runner #1 ~ #4 · backend #55 · #57 · #58 · front #63 · #66 ~ #68 · study-note #4 · #6 ~ #14 | P7-5 Go · Rust · P6 Claude 피드백 · P8 어드민 · gVisor · 성능 · 메모리 · 코드 리뷰 문제(12-05 결정) · 요구 대조(P4 이후) · 완료 요약 |
 | study-site 통합 | **240 주제는 끝 — 운영에 있음**(12-02 — study-note #2 · #3 · `playground/` 주제 243) | study-note `docs/plans/2026-11-27/study-site-import/log.md` | 나머지 약 1,300 항목(시작 전) · 완료 요약 |
 | 순차 배포 · ⑮ 공통 라이브러리 | 시작 전 | | 전부 |
@@ -33,7 +33,7 @@
 
 **사용자가 정한 차례(12-05 ~ 12-06)**: ~~미리보기 창의 버그~~(12-06 운영 — front #69 · `2026-12-06/wiki-pane-topic-link/`) → ~~미리보기 창의 배치~~(12-06 운영 — backend #59 · front #70 · `2026-12-06/pane-quiz-chat-layout/`) → **⑩ S4 학습 경로**(사용자 12-06: "S4는 배치 다음에 넣자" — 커리큘럼을 로드맵대로 LLM 과 주제마다 하나씩 · S8 모델 채점과 함께 볼지는 명세에서) → Go · Rust 러너 → 성능 · 메모리 · 코드 리뷰 문제 → P6.
 
-**사용자가 정한 차례(12-11 · 12-13)**: ~~1 글 동기화 워크플로~~(12-11 병합) → ~~2 알림 경로의 감시~~(12-12 배포) → ~~3 색인 속도~~(12-13 배포) → **4 ⑬ 통신 지도**(진행 중) → 5 ⑫ 문제 분석의 남은 것(12-7 ~ 12-9) · 6 AI 게이트 정리 — 5 와 6 은 나란히(12-13 사용자). 다음 주로 미룸: 변천사 spring 13 · java 28 · task 04 · `opensource/`.
+**사용자가 정한 차례(12-11 · 12-13)**: ~~1 글 동기화 워크플로~~(12-11 병합) → ~~2 알림 경로의 감시~~(12-12 배포) → ~~3 색인 속도~~(12-13 배포) → ~~4 ⑬ 통신 지도~~(12-17 배포) → 5 ⑫ 문제 분석의 남은 것(12-7 ~ 12-9 — **바탕인 PR 검사 + main 보호는 llm 에서 끝남 12-16** · 12-7 이후는 시작 전) · ~~6 AI 게이트 정리~~(12-16 배포) — 5 와 6 은 나란히(12-13 사용자). 다음 주로 미룸: 변천사 spring 13 · java 28 · task 04 · `opensource/`.
 
 **12월에 새로 생긴 후보**
 - front 의 `/api/doc?path=…/3-answer.md` 가 정답 글을 그대로 답한다(퀴즈 화면은 답을 낸 뒤에만 보인다 — 12-06 관측).
@@ -54,6 +54,12 @@
   - GPU(`2026-12-12/indexing-speed/` log 16:50 · 19:08): 관측 DB 의 `metric_gpu` 0줄 — GPU 지표가 수집되지 않음 · 임베딩 컨테이너 안의 새 프로세스가 GPU 를 잡지 못함(NVML) — **12-13 에 따로 고치는 중**(진행 중).
   - 글(`2026-12-10/history-update/` · `note-wording-repair/`): 본문 편의 어긋남 — web 04(L265 "유일한" · Edge "2019" · L79) · 05(WebGPU 설계 주체) · 99(③ 제목 "3년" ↔ "2년 뒤" · 출처 없는 해설) · js 04(`post.md:538` ↔ `:382-383`) · 05 · 멀리 떨어진 줄끼리 판 / 버전이 섞여 남은 곳(go · ts · js · python · html · kotlin · cpp · web-api — 줄 목록은 note-wording-repair 완료 요약) · "호스트가 정하는 항목"(js 07 · 08 ↔ web-api 16) · 생성 문서 `cs/domain-modeling/curriculum.md:65` · `history` 밖의 심볼릭 링크로 정답 글이 열림(backend 가 링크를 따라 읽는 것 자체 막기) · `/wiki/<편>/post` 주소의 200 · database · js 의 운영 질문 수 대조.
   - 알림 설정 · 알림 꾸밈(`2026-12-10/alert-settings-edit/` · `alert-mail-html/`): 각 log 완료 요약의 「NEXT 로 넘길 후보」(35 · 18줄)가 정본 — 여기에 옮기지 않았다.
+- **12-13 ~ 12-17 의 후보(세 폴더의 완료 요약 4절이 정본 — 여기에는 큰 줄만 · 착수는 새 작업 폴더의 명세부터)**:
+  - 사용자가 볼 것: 어드민 통신 지도의 운영 화면(admin #18 · #19 — QA A-15) · `.164` 가 꺼지는 때의 AI 게이트 동작(상태 로그 · 검색 시간 · 채팅이 기다림 없이 넘어가는가).
+  - AI 게이트(`2026-12-13/ai-gate/`): 헬스 확인이 llm 쪽 통신에서 보통 요청으로 세임(인스턴스 하나에 하루 약 8,640건 — ci-cd 의 분류 규칙 · 따로 작업) · LLM 이 켜져 있을 때 검색이 4.5 ~ 5.9초(질의 다듬기로 보임 — 앞선 수치 없음) · `LLM_URL` 의 끝 슬래시 · 다시 보낸 요청의 연결 실패는 DOWN 으로 적지 않음 · 전이 로그의 순서 · data class `toString` 이 주소를 실음(지금 닿는 길 없음) · 실행 자리 설정이 반만 비었을 때의 기동 로그 · `ChatController.kt:253` 이 모든 `IllegalStateException` 을 `escalate_unavailable` 로 · 테스트 보강 후보 다섯(R2-2 · R2-3 · C-T1 · C-T3 · 연결 시간 제한의 값) · 헬스 확인 취소 뒤 오래 돌렸을 때의 스레드 수.
+  - 통신 지도(`2026-12-13/traffic-map-flow/`): **메울 감시의 빈틈** — 자원 지표뿐인 `alert-app-blue/green` · `backend-redis-aof-rewrite` · 헬스 감시 없는 `alert-nginx` · 로그를 보내지 않는 앱(observe · alert · claude-runner · runner-app) · 간접뿐인 DB · Redis · 검색 엔진 · 임베딩(⑯ 의 4 와 겹침) / `.164` 의 `unreadable`(원인 실증 · 고칠 범위 묻기 — 요구 대조의 열린 줄) / 조회를 기간마다 따로 부름(`/metrics/latest` · `/watch/rules` · `/monitors` — 30초에 최대 셋씩) · 쓰지 않는 `TrafficMapView.nodes` · 선 200개 상한이 `by_server` 로 갈리기 전에 걸림 · 받은 사건의 `watch` 가 틀리면 사건 전체를 버림(배포 중의 옛 자리 SSE) · 로그 "최근"의 창이 최대 한 시간 후함 · 규칙의 풀림 조건 글 · 서버 이름을 가린 뒤의 겹침 검사 · 서버별 `status` 합 검사 · `judging` 과 상태 줄을 따로 읽는 사이의 경쟁(받아들인 한계) · 고정 표 셋은 운영 구성이 바뀌면 손으로 고침 · 다크 모드 미확인 · 선 195개에서 겹침 14 · 테스트: `LogAlertHttpEngineTest` 정리 때의 deadlock(다시 나지 않음) · `traffic-map-shutdown.test.ts` 가 순서를 섞으면 실패 · 렌더 테스트의 `useState` mock.
+  - PR 검사(`2026-12-13/pr-check-main-protection/`): 다른 여덟 저장소로 넓히기(그때 `actions/checkout` 의 판 · sha 고정을 함께) · 규칙 아래에서 빨강인 PR 이 막히는 것과 관리자 우회는 실제로 해 보지 않음(설정으로만) · 서버의 실제 `DEPLOY_TEST_CONTEXT_LLM` 값은 읽지 않음 · ruleset 의 `require_extra_approval_for_unattributed_changes: true`(뜻 미확인) · 의존성을 러너에서 매번 새로 받아 검사만 빨강일 수 있음.
+  - 마감 기록의 빈 곳: ai-gate · pr-check 의 요구 대조 표는 쓰지 않은 채 끝남(완료 요약이 대신) · 메인의 실수 — 비밀값 문서를 걸러 읽다 값 둘이 이 PC 의 도구 출력에 찍힘(`SYNC_SECRET` · 쓰지 않는 옛 키 — 바깥으로 나가지 않음 · 교체할지는 사용자 결정).
 - **닫음 — `.164`(llm) 가 매일 몇 시간씩 응답 없음**(12-10 14:09 ~ 16:48 · 21:01 `llm` · `deploy-agent-llm` DOWN · ping · ARP 없음 — `2026-12-10/alert-settings-edit/log.md` 21:04): **원인 = 사용자가 듀얼 부팅으로 그 PC 를 씀(12-13 사용자) — 장애 아님.** 남는 것: 재부팅 뒤 통신 수집의 `unreadable`(⑬ 줄 · `2026-12-13/traffic-map-flow/` 곁가지).
 
 ## 이어 갈 자리 (11-28 의 기록 — 지난 것)
@@ -234,6 +240,9 @@
 - ci-cd agent 좀비 프로세스 정리 · 반응형 4~6단계 · 전체 재색인 · 이해 확인 게이트.
 
 ## 완료 이력
+- 완료 → `2026-12-13/traffic-map-flow/`(12-17 배포 · observe #12 · #13 · admin #18 · #19 — 운영 화면은 사용자 확인 대기)
+- 완료 → `2026-12-13/ai-gate/`(12-16 배포 · backend #73 ~ #76 · front #81 — `.164` 꺼짐의 운영 관찰 대기)
+- 완료 → `2026-12-13/pr-check-main-protection/`(12-16 · llm #30 · #32 · ruleset — 다른 저장소로 넓히기는 후보)
 - 완료 → `2026-12-12/indexing-speed/`(12-13 배포 · backend #70 — 효과 확인은 다음 동기화)
 - 완료 → `2026-12-11/alert-path-watch/`(12-12 배포 · observe #11 · alert #14 · admin #17 — 운영 화면은 사용자 확인 대기)
 - 완료 → `2026-12-11/sync-workflow-fail-loud/`(12-11 병합 · study-note #40 · 12-12 실제 실행으로 확인)

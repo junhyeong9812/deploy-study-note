@@ -37,6 +37,7 @@
 | 12-16 23:29 | TM-03b: 반영 워커(Opus · ~ 23:24 — 커밋 일곱 `60942b8` · `24737bf` · `6c30278` · `c89a32a` · `8deba5a` · `5dfcaf0` · `a9cef81` · 새 테스트 11 · 스크린숏 열한 장면) 회수 → 메인이 ⑩ 을 직접 봄(서버 9 의 통신 칸 `…` · 빠진 감시의 헬스 칸 `?` · `admin` 의 로그 칸 `조` · 겹침 없음)·사용자에게 보냄 → 메인 회수(고장이 실제로 적용됐는지부터 확인: 밀린 서버의 판정을 `"read"` 로 되돌림 — 바뀐 줄 1 → 통신 지도 묶음 507 가운데 1 실패 → `git checkout` 으로 되돌림 · status 0 / 전체 **8,773** · tsc 0 · `next build` 통과) → codex 재점검 → 재점검 반영 워커(Opus) 시작 | F1 · C-W06 · F2 · F3 · F4 · C-W03 fixed(루프 1). 워커가 더한 글자: 조용함 = `조`(처음의 `○` 는 칸 안에서 빈 칸처럼 보여 바꿈 — 사용자에게 알림). 재점검의 판정: **P1**(`/watch/rules` 를 받지 못하면 대상 여부를 모르는데 조용한 서비스가 ✕ — 모르는 것을 문제로 단정) → 지금 고친다(모름 `?` 으로) / **P3**("전체" 무소식 감시가 발화 중인데 서비스별 대상이 아닌 칩은 `조` — 전체 장애가 칩에서 가려짐) → 지금 고친다(전체 감시가 지금 발화 중이면 최근 로그가 없는 서비스는 ✕) / 범례의 `…` 가 "오래됨"뿐(워커가 짚음) → "오래됨 · 밀림" / **P2**(대상 여부를 모든 서버의 줄에서 찾음 — 같은 서비스의 줄이 다른 서버에만 있을 때) → 기각: 운영 구성 아님 · 틀려도 문제 쪽 / **P4**(규칙 목록에서 빠진 규칙이 발화도 없으면 "수치 받지 못함 — 발화 아님"이 초록) → 기각: 발화 여부는 `/metrics/latest` 에서 실제로 받은 값(404 장면과 같은 꼴 — 리뷰에서 맞다고 봄). 재점검에서 나온 것을 한 번 더 고치므로, 그 반영은 메인이 diff 와 테스트로 확인한다(리뷰어를 다시 돌리지 않는다 — 중간의 1패스 + 재점검 1회) |
 | 12-16 23:45 | TM-03b: 재점검 반영 워커(Opus · ~ 23:36 — `91950b0` 규칙을 받지 못했으면 조용한 서비스는 모름 `?` · `5318a2e` 전체 무소식 감시가 지금 발화 중이면 최근 로그가 없는 서비스는 ✕ + 그림 위 안내 · `7cafb47` 범례 "… 오래됨 · 밀림" · 새 테스트 6 · 스크린숏 11a · 11b) 회수 → 메인이 diff 를 읽음(로그 칸의 판정 한 줄: 규칙 없음 → 모름 / 대상 → ✕ / 전체 발화 → ✕ / 그 밖 → 조 · 운영 31개의 갈래 표는 그대로) → 메인 회수(고침 1 을 되돌림 — 바뀐 줄 1 → 통신 지도 묶음 513 가운데 1 실패 → `git checkout` · status 0 / 전체 **8,779** · tsc 0 · `next build` 통과) → push 전 검사(확인 필요 2 — 앞서 대조한 테스트의 지어낸 주소 꼴 둘 · 결과를 읽은 뒤 다음 호출에서 push) → push → **admin PR #19** | P1 · P3 · 범례 fixed(재점검 뒤의 반영 — 리뷰어를 다시 돌리지 않고 메인이 diff · 테스트 · 고장 내기로 확인). 워커가 남긴 것: 무소식 감시의 대상이라 원래 ✕ 인 칩에는 "전체 감시 발화 중"을 덧붙이지 않음 · 범례의 `?` 는 "받지 못함"뿐(새 상태도 그 글자). 남은 것: 병합 확인 → 배포 → 사용자가 운영 화면을 봄(로그인 필요) → 사이클 마감(NEXT · 완료 요약 · 측정 로그) |
 | 12-17 08:56~08:59 | admin PR #19 병합(사용자 확인 "진행하자") → 배포 | 병합 전 사이트 200 · PR CLEAN. deploy 실행 49936548766 success. 운영 `admin-app-blue` healthy(이미지 51355be), 시작 뒤 로그의 오류 낱말 0건, 사이트 200. 화면은 로그인이 필요해 사용자가 본다 |
+| 12-17 09:06 | 마감 정리 | 완료 요약(Opus 워커의 초안 — 스니펫 하나를 `c7d1508` 의 실제 파일과 대조해 같음)을 아래에 붙임 · 요구 대조를 채움(운영 화면 확인 한 줄과 곁가지 한 줄만 `열림`) · QA A-15 에 새 꼴을 적음(명세 1절의 "설계 · QA 문서") · NEXT · 측정 기록 갱신 · CS 이슈 0건(아카이브할 것 없음 — 재부팅으로 잃은 작업 트리는 절차의 일로 메모리에 남김) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -50,20 +51,214 @@
 | task | 원문 위치 | 요구 | 만든 곳 / 넘긴 곳 | 상태 |
 |---|---|---|---|---|
 | TM-01 | spec §8 | 착수 직후 한 장: 겹침이 심하면 멈추고 알림 | log 12-13 15:23(①·④ 를 메인이 봄 — 읽힘) | 닫음 |
-| TM-01 | spec §2 task 01 | `/traffic/map` 의 선마다 `by_server`(합이 선의 수와 같음 · 여러 서버는 갈림 · 기존 칸 그대로) | | 열림 |
-| TM-02 | spec §2 task 02 | 서버 상자(정해진 차례 · 바깥과 엣지는 밖) · 서비스 묶음(프로젝트 + 고정 표) · 그 밖 묶음 | | 열림 |
-| TM-02 | spec §2 task 02 | 컨테이너 칩(실행 중 · 쉬는 자리 · 멈춤 · 두 자리가 다 멈춤) · 값이 오래된 서버 · 컨테이너 정보 없음 | | 열림 |
-| TM-02 | spec §2 task 02 | 선: 받는 쪽은 `by_server` · 부른 쪽은 이름으로 · 모르면 상자 밖 · 옛 observe 에서도 그려짐 | | 열림 |
-| TM-02 | spec §2 task 02 | 선의 뜻(굵기 · 색 · 글 · 점선 · 헬스 숨김)은 첫 판 그대로 · 통신을 읽지 못한 컨테이너의 표시 | | 열림 |
-| TM-02 | spec §2 task 02 | 선이 상자와 칩을 가리지 않음 · 자원 지표가 없어도 지도는 뜸 · 표 · 안내 · 상한 · `aria-hidden` 은 그대로 | | 열림 |
-| TM-03 | spec §9 | 감시의 표시(칩 · 묶음의 표시 + 누르면 자세히) — 조사 뒤 불변식을 채워 다시 합의 | | 열림 |
-| TM-01·02 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | | 열림 |
-| TM-02 | spec §5 | 스크린숏 여덟 장면을 사용자가 봄 | | 열림 |
-| TM | spec §5 | 배포 뒤: observe 의 `by_server`(서버에서 읽음) · 사용자가 운영 화면을 봄(QA 13-9e) | | 열림 |
+| TM-01 | spec §2 task 01 | `/traffic/map` 의 선마다 `by_server`(합이 선의 수와 같음 · 여러 서버는 갈림 · 기존 칸 그대로) | observe `traffic/TrafficController.kt` 의 `edgeStatistics` · 병합 `6cac53a`(#12) · 운영에서 선 14 모두 합이 같고 둘이 서버마다 갈림(log 12-14) · 계약 문서 `d7a295d` | 닫음 |
+| TM-02 | spec §2 task 02 | 서버 상자(정해진 차례 · 바깥과 엣지는 밖) · 서비스 묶음(프로젝트 + 고정 표) · 그 밖 묶음 | admin `lib/traffic-server-boxes.ts`(`buildTrafficServerMap`) · `lib/traffic-figure-layout.ts` · 병합 `c7d1508`(#18) | 닫음 |
+| TM-02 | spec §2 task 02 | 컨테이너 칩(실행 중 · 쉬는 자리 · 멈춤 · 두 자리가 다 멈춤) · 값이 오래된 서버 · 컨테이너 정보 없음 | admin `lib/traffic-server-boxes.ts:181-189`(`chipKindOf` — `c7d1508` 판의 줄) · `freshnessUnknown` · 병합 `c7d1508`(#18) | 닫음 |
+| TM-02 | spec §2 task 02 | 선: 받는 쪽은 `by_server` · 부른 쪽은 이름으로 · 모르면 상자 밖 · 옛 observe 에서도 그려짐 | admin `lib/traffic-map-view.ts`(`isByServerConsistent`) · `lib/traffic-server-boxes.ts` · 병합 `c7d1508`(#18) | 닫음 |
+| TM-02 | spec §2 task 02 | 선의 뜻(굵기 · 색 · 글 · 점선 · 헬스 숨김)은 첫 판 그대로 · 통신을 읽지 못한 컨테이너의 표시 | admin `ui/TrafficMapBody.tsx` · `lib/traffic-figure-layout.ts` · 병합 `c7d1508`(#18) · 헬스 선에는 글을 싣지 않게 바꿈(log 12-13 20:37 뒤) | 닫음 |
+| TM-02 | spec §2 task 02 | 선이 상자와 칩을 가리지 않음 · 자원 지표가 없어도 지도는 뜸 · 표 · 안내 · 상한 · `aria-hidden` 은 그대로 | admin `lib/traffic-figure-layout.ts` · `server/traffic-map.ts`(자원 조회 실패는 따로 갈림) · 병합 `c7d1508`(#18) · `aria-hidden` 은 03b 에서 풀림(칩이 단추가 됨 — 03b 의 합의한 불변식 · 병합 `51355be`) | 닫음 |
+| TM-03 | spec §9 | 감시의 표시(칩 · 묶음의 표시 + 누르면 자세히) — 조사 뒤 불변식을 채워 다시 합의 | 03a observe `watch/WatchRulesController.kt` · 병합 `b37f093`(#13) / 03b admin `lib/traffic-watch-coverage.ts` · `ui/TrafficMapBody.tsx`(`WatchMarks` · `TrafficWatchPanel`) · 병합 `51355be`(#19) · 불변식 여덟은 명세 03b 표(다시 합의) | 닫음 |
+| TM-01·02 | spec §5 | 테스트는 다른 워커가 명세에서 · 고장 내기 · 기존 테스트 통과 · 듀얼 1패스 + 재점검 | 타임라인의 회수 행들 — TM-01 unit 600 · engine 334 / TM-03a 고장 1/9 · 612 · 343 / TM-02 고장 2/389 · 6/407 · 전체 8,670 / TM-03b 고장 3/496 · 1/507 · 1/513 · 전체 8,779 · 리뷰 판정은 아래 ledger 절이 가리키는 행 | 닫음 |
+| TM-02 | spec §5 | 스크린숏 여덟 장면을 사용자가 봄 | 12-16 사용자가 TM-02 아홉 장면을 보고 "이대로 진행" · 03b 장면을 보고 12-16 22:39 "이대로 진행해보자" | 닫음 |
+| TM | spec §5 | 배포 뒤: observe 의 `by_server`(서버에서 읽음) · 사용자가 운영 화면을 봄(QA 13-9e) | observe 는 서버에서 읽음(log 12-14 · 12-16) · **사용자의 운영 화면 확인은 아직**(로그인 필요 — QA A-15 에 새 꼴을 적음 12-17) | 열림 |
 | 곁가지 | spec §9 | `.164` 의 `unreadable` 의 원인을 읽기만으로 실증하고 고칠 범위를 물음 | 12-13 09:37 에 운영에서 지금도 그 상태임을 확인(원인 실증은 아직) | 열림 |
 
 ## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
 
+> 이 작업은 ledger 를 표로 따로 쓰지 않았다 — 지적마다의 판정(기각 / 지금 고친다 / 후보)은 타임라인의 리뷰 행에 있다: 12-13 22:14(TM-01) · 12-15 01:51 · 09:37(TM-03a) · 12-16 20:14 · 21:05(TM-02) · 12-16 23:10 · 23:29(TM-03b). 후보로 남긴 것은 아래 완료 요약 4절.
+
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
 
 - [ ]
+
+## 완료 요약 (마감 시)
+
+> 근거: 작업 폴더 `docs/cross-cutting/plans/2026-12-13/traffic-map-flow/` 의 `requirement-spec.md` · `log.md`(마지막 행 12-17 08:56~08:59) + 서비스 저장소의 `origin/main`(observe `b37f093` · admin `51355be`)과 PR 병합 커밋의 diff. 스니펫은 `git show` · `git diff` 출력에서 그대로 옮겼다.
+
+### 1. 무엇이 됐나
+
+**task 01 — observe: 선마다 서버별 수(PR #12 · 병합 `6cac53a` · 12-14 23:14 ~ 23:16 배포)**
+`GET /traffic/map` 의 `edges[]` 마다 `by_server[]` 를 덧붙였다 — 그 선을 받은 서버마다 `{server, <통계>, filling_count}` 한 줄이고, 선의 값과 같은 함수(`edgeStatistics`)로 그 서버의 칸만 계산한다. 기존 칸 · 선의 차례는 그대로다(덧붙이기만). 운영 스모크에서 선 14 모두에 `by_server` 가 실렸고 서버별 합이 선과 다른 선은 0, 여러 서버가 받은 선 둘(`ci-agent ← alert` · `ci-agent ← outside`)이 서버마다 갈렸다. 계약 문서 `communication-protocol.md` 4.5 에 12-13 덧붙임으로 적었다.
+
+**task 02 — admin: 서버 ⊃ 서비스 ⊃ 컨테이너의 그림(PR #18 · 병합 `c7d1508` · 12-16 21:11 배포)**
+원 위에 서비스 이름 마디를 놓던 그림을 버리고, 서버 상자(`.9` → `.158` → `.164`) 안에 compose 프로젝트로 묶은 서비스 묶음과 컨테이너 칩(실행 중 · 쉬는 자리 · 멈춤 · 상태 모름)을 그리고 묶음 사이를 굵기 = 요청 수 · 색 = 오류율 · 선 위 수치의 선으로 잇는다. 받는 쪽 서버는 `by_server` 로, 부른 쪽은 이름으로 정하고 모르면 상자 밖 마디로 보낸다. 통신 지도가 `/metrics/latest` 도 받아 오고(실패는 따로 갈림) 자원 파서가 `project` 를 읽게 됐다. 리뷰 반영으로 `by_server` 의 빈 목록 · 겹친 서버 · 합 ≠ 선을 두 해석기가 같은 규칙(`isByServerConsistent`)으로 거부하고, 도커의 닫힌 목록 밖의 상태 낱말은 "상태 모름"으로 원문 없이 그린다.
+
+**task 03a — observe: 걸려 있는 감시 규칙의 조회(PR #13 · 병합 `b37f093` · 12-16 19:50 ~ 19:52 배포)**
+`GET /watch/rules`(기존 조회와 같은 비밀값 머리글 인증)가 자원 규칙 여섯의 수치, 로그 무소식 감시의 대상 · 상태 · 마지막 수신, 글자 규칙의 이름 · 서비스 · 심각도(찾는 글자는 싣지 않음)를 낸다. 리뷰(W1 · W4)로 `log_silent` 에 `judging` · `last_judged_at` 을 더했고, `last_judged_at` 은 문이 열린 채 판정한 바퀴에만 갱신되는 새 메모리 칸 `lastOpenJudgedAt` 에서 온다. 운영 스모크에서 규칙 여섯 · 대상 둘 · 전체 15분 · 글자 규칙 넷(칸은 `name` · `service` · `severity` 뿐)을 확인했다.
+
+**task 03b — admin: 컨테이너마다 감시 표시와 자세히 보기(PR #19 · 병합 `51355be` · 12-17 08:56 ~ 08:59 배포)**
+칩 오른쪽에 감시 갈래 넷(자원 · 로그 · 통신 · 헬스)의 칸을 글자와 결의 색으로 그리고, 헬스 감시는 이름의 고정 표로 직접 / 간접 / 없음(쉬는 자리는 "활성 자리만")으로 가른다. 칩과 묶음 머리는 단추가 되어 Enter/Space 로 자세히 보기 패널(상태 · CPU · 메모리 · 규칙 수치와 발화 · 로그 · 통신 · 헬스 감시 · 의존 헬스 · 링크)을 열고 Esc 로 닫는다(그림의 `aria-hidden` 을 풀었다). 받지 못한 값은 "받지 못함"(`?`)으로, 표에 없는 감시는 "컨테이너와 잇지 못한 감시"로 따로 보인다. 운영 31개의 빈틈 — 자원 지표뿐(`alert-app-blue/green` · `backend-redis-aof-rewrite`) · 헬스 감시 없음(`alert-nginx`) — 이 화면에 드러난다.
+
+### 2. 핵심 diff (before / after)
+
+#### task 01 — `TrafficController.map` 이 선마다 서버 몫을 싣는다
+
+저장소 `study-note-deploy-system-observe` · 파일 `src/main/kotlin/xyz/junproject/observe/traffic/TrafficController.kt` · 병합 커밋 `6cac53a3feeba3dd7ca7fc6bdfe49953364292b1`(부모 `f41bbf1`) — `git diff 6cac53a3^1 6cac53a3` 에서 옮김.
+
+```diff
+             val progress = reader.serverProgress()
+-            // 저장소가 (서버 · 선 · 채우는 중)마다 합쳐 준다 — 여기서는 서버들을 선마다 더하기만
++            // 저장소가 (서버 · 선 · 채우는 중)마다 합쳐 준다 — 여기서는 서버들을 선마다 더하고, 서버마다의 몫은 같은 계산으로 따로 싣는다
+             val edges = reader.edgeTotals(start, end).groupBy { Triple(it.service, it.caller, it.trafficClass) }
+                 .toSortedMap(compareBy({ it.first }, { it.second }, { it.third.wireName }))
+                 .map { (key, rows) ->
+-                    val (filling, settled) = rows.partition { it.filling }
+-                    mapOf("service" to key.first, "caller" to key.second, "class" to key.third.wireName) +
+-                        statistics(settled.fold(TrafficTotals.EMPTY) { sum, row -> sum + row.totals }) +
+-                        ("filling_count" to filling.sumOf { it.totals.count })
++                    val byServer = rows.groupBy { it.server }.toSortedMap().map { (server, serverRows) -> mapOf("server" to server) + edgeStatistics(serverRows) }
++                    mapOf("service" to key.first, "caller" to key.second, "class" to key.third.wireName) + edgeStatistics(rows) + ("by_server" to byServer)
+                 }
+@@ -192,6 +192,12 @@ class TrafficController(
++    /** 지도의 선 하나(또는 그 선의 서버 하나 몫)의 수치 — 채워진 칸의 [statistics] 와 채우는 중인 칸의 요청 수(`filling_count`) */
++    private fun edgeStatistics(rows: List<TrafficEdgeTotals>): Map<String, Any?> {
++        val (filling, settled) = rows.partition { it.filling }
++        return statistics(settled.fold(TrafficTotals.EMPTY) { sum, row -> sum + row.totals }) + ("filling_count" to filling.sumOf { it.totals.count })
++    }
+```
+
+#### task 02 — 원 배치에서 서버 ⊃ 서비스 ⊃ 컨테이너로
+
+저장소 `study-note-deploy-system-admin` · 병합 커밋 `c7d15080577bee7bfee09b7ea557459ce2f5a238`(부모 `297d782`).
+
+before — `src/features/traffic-map/ui/TrafficMapBody.tsx` 의 부모 판(`git show 297d7829:…` 62-72행 · 이 병합에서 지워짐):
+
+```tsx
+const FIGURE_SIZE = 480;
+const FIGURE_RADIUS = 180;
+const NODE_RADIUS = 34;
+
+/** 마디를 원 위에 고르게 놓고, 선은 부른 쪽 → 받는 쪽의 굽은 선(같은 두 마디의 갈래는 굽은 정도로 가른다). 덜 채워진 선은 점선. */
+function TrafficFigure({ view }: { view: TrafficMapView }) {
+  const center = FIGURE_SIZE / 2;
+  const positions = new Map(view.nodes.map((name, index) => {
+    const angle = (2 * Math.PI * index) / view.nodes.length - Math.PI / 2;
+    return [name, { x: center + FIGURE_RADIUS * Math.cos(angle), y: center + FIGURE_RADIUS * Math.sin(angle) }] as const;
+  }));
+```
+
+after — 새 파일 `src/features/traffic-map/lib/traffic-server-boxes.ts`(`git show c7d15080:…` 181-189행 — 칩의 갈래):
+
+```ts
+/** 칩의 갈래 — 값이 오래된 서버 · 상태 없음 · 목록 밖의 낱말이면 상태 모름(fresh 가 아니면 실행 중의 색을 쓰지 않는다). */
+function chipKindOf(container: TrafficContainerView, siblings: readonly TrafficContainerView[], fresh: boolean): ContainerChipKind {
+  const state = containerChipStateOf(container.state);
+  if (!fresh || state === null || state === "unrecognized") return "unknown";
+  if (container.state === "running") return "running";
+  const base = slotBaseOf(container.name);
+  const otherSlotRunning = base !== null && siblings.some((other) => other.name !== container.name && slotBaseOf(other.name) === base && other.state === "running");
+  return container.state === "exited" && otherSlotRunning ? "idle_slot" : "stopped";
+}
+```
+
+#### task 03a — `/watch/rules` 의 로그 무소식 감시 칸
+
+저장소 `study-note-deploy-system-observe` · 새 파일 `src/main/kotlin/xyz/junproject/observe/watch/WatchRulesController.kt` · 병합 커밋 `b37f0932ad11ac425acd9d10167fb6166f87a462`(부모 `6cac53a`). before: 파일 없음(새 조회). after: `git show b37f0932:…` 94-113행.
+
+```kotlin
+    /**
+     * 무수신 감시의 대상(설정의 차례)과 상태 — 상태 줄이 없으면 `firing` 은 null. `judging` 이 false 면(보류) 상태 줄은 마지막 판정의 값이다.
+     * 감시가 꺼져 있으면 판정이 돌지 않으므로 `judging` false · `last_judged_at` null
+     */
+    private fun logSilent(): Map<String, Any?> {
+        if (!logAlertSettings.enabled) return mapOf("judging" to false, "last_judged_at" to null, "services" to emptyList<Any>(), "all" to null)
+        val judging = logAlertRound.judgingNow(Instant.now())
+        val lastJudgedAt = logAlertRound.lastOpenJudgedAt
+        val states = logSilentStatus.committedStates()
+        fun stateOf(service: String, rule: LogRule) = states.firstOrNull { it.service == service && it.rule == rule }
+        val lastReceived = logSilentStatus.lastReceivedOf(logAlertSettings.services.map { it.service })
+        val services = logAlertSettings.services.map { watched ->
+            mapOf("service" to watched.service, "server" to watched.server, "threshold_ms" to watched.threshold.toMillis()) +
+                status(stateOf(watched.service, LogRule.SILENT), lastReceived[watched.service])
+        }
+        val all = logAlertSettings.allThreshold?.let { threshold ->
+            mapOf("threshold_ms" to threshold.toMillis()) + status(stateOf(LogSilentJudge.ALL_SERVICES, LogRule.SILENT_ALL), logSilentStatus.lastReceivedOfAny())
+        }
+        return mapOf("judging" to judging, "last_judged_at" to lastJudgedAt?.toString(), "services" to services, "all" to all)
+    }
+```
+
+#### task 03b — 칩마다 통신 · 헬스 감시의 판정
+
+저장소 `study-note-deploy-system-admin` · 새 파일 `src/features/traffic-map/lib/traffic-watch-coverage.ts` · 병합 커밋 `51355be18248a19503f3ec299d2427b9c776adf2`(부모 `c7d1508`). before: 파일 없음. after: `git show 51355be1:…` 270-289행.
+
+```ts
+        // 통신
+        const collector = view.servers.find((candidate) => candidate.server === server);
+        const trafficState: TrafficState = !TRAFFIC_READ_CONTAINERS.includes(name) ? "not_target" : chip.unreadable ? "unreadable"
+          : collector === undefined ? "unknown" : collector.behind ? "behind" : "read";
+        // 헬스 감시
+        const links: LinkedMonitor[] = [];
+        for (const [monitorName, entry] of Object.entries(HEALTH_MONITOR_CONTAINERS)) {
+          const relation = entry.direct.some((target) => targetMatches(target, name, server, serverOf)) ? "direct"
+            : entry.indirect.some((target) => targetMatches(target, name, server, serverOf)) ? "indirect" : null;
+          if (relation === null) continue;
+          matchedMonitors.add(monitorName);
+          const monitor = monitorByName?.get(monitorName) ?? null;
+          links.push({ name: monitorName, relation, monitor, notListed: monitorByName !== null && monitor === null });
+        }
+        const relation: HealthRelation = links.length === 0 ? "none" : idle ? "active_slot" : links.some((link) => link.relation === "direct") ? "direct" : "indirect";
+        const worst = links.reduce<WatchMonitorView["status"] | null>((current, link) => (link.monitor === null ? current
+          : current === null || STATUS_WEIGHT[link.monitor.status] > STATUS_WEIGHT[current] ? link.monitor.status : current), null);
+        // 장애가 먼저 · 그다음 목록에 없음(받지 못함) · 확인 전 · 모두 정상일 때만 정상
+        const status: HealthStatus = links.length === 0 ? null : monitorByName === null ? "not_received" : worst === "DOWN" ? "down"
+          : links.some((link) => link.notListed) ? "not_listed" : worst === "UNKNOWN" ? "unknown" : "up";
+```
+
+(`collector.behind ? "behind"` 는 리뷰 F1 — 통신 수집이 밀린 서버의 칩이 "읽음 ✓"으로 보이던 것 — 의 반영이고, `notListed` · `"not_listed"` 는 C-W06 — 표에 있는 감시가 `/monitors` 응답에서 빠지면 남은 감시로만 정상이 되던 것 — 의 반영이다.)
+
+### 3. 배운 것 (log 의 타임라인 · 리뷰 판정에서)
+
+- **인터뷰의 답이 화면을 본 뒤 뒤집혔다.** 첫 인터뷰의 "흐름 층 배치"로 만든 화면을 보고 사용자가 서버 ⊃ 서비스 ⊃ 컨테이너를 원했다(12-13 18:27). 원래 설계(`design.md:39`)는 "서버 상자 안에 서비스"였고, 원 배치는 T8 구현 커밋에서 들어와 메인이 사용자에게 묻지 않고 받아들인 것이었다(12-13 09:07). 꼴은 대강의 그림을 먼저 보이고 묻는 것이 맞았다.
+- **커밋하지 않은 채 화면 확인을 기다리다 구현을 잃었다.** 12-14 재부팅으로 `/tmp` 의 TM-02 작업 트리(커밋 전)와 스크린숏 · 가짜 응답이 사라져 다시 구현했다. 작업 트리를 `~/.cache/claude-worktrees/` 로 옮기고 워커가 단위마다 커밋하게 바꿨다.
+- **push 전 검사와 push 를 한 줄에 이으면 검사가 막지 못한다.** PR #18 때 "확인 필요 2"가 나왔는데 push 가 그대로 나갔다(테스트의 지어낸 값이라 해는 없었음 — 대조로 확인). 그 뒤로 결과를 읽은 다음 호출에서 push 했다(12-16 21:06 · 22:35 · 23:45).
+- **고장 내기가 실제로 적용됐는지부터 본다.** TM-03b 회수의 첫 고장은 코드의 꼴과 맞지 않아 적용되지 않은 채 "통과"했다 — 인정하지 않고 다시 걸어 496 가운데 3 실패를 봤다(12-16 23:10).
+- **이름이 같아 보이는 값이 뜻이 다를 수 있다.** `/health` 의 `lastJudgedAt` 은 보류 바퀴에도 앞으로 가서, 그대로 쓰면 로그 수집이 멈춘 동안의 오래된 `firing` 이 최근 것처럼 보인다 → 문이 열린 바퀴에만 갱신하는 `lastOpenJudgedAt` 을 따로 뒀다(12-15 09:37).
+- **"받지 못함"과 "문제"를 섞지 않는 결함이 리뷰마다 나왔다.** TM-02 F3(모르는 상태 낱말을 "멈춤"으로) · F6(빈 `by_server` 가 "서버를 모름"으로 조용히 그려짐) · TM-03b F1(밀린 수집을 "읽음"으로) · C-W06 · F2(감시 대상이 아닌 조용한 서비스를 ✕) · 재점검 P1(규칙을 받지 못했는데 ✕) — 모두 실행으로 재현된 뒤 고쳤다.
+- **리뷰어의 성능 지적은 실측으로 기각할 수 있었다.** C-WR-03(큰 표를 훑는다)은 400만 줄 `EXPLAIN ANALYZE`(0.08 ~ 0.18ms)로, C-WR-02(시간 제한 없음)는 풀의 문장 시간 제한 10초가 이미 있음(`ObserveConfiguration.kt:76,180-181`)으로 기각했다.
+- **고정 표는 운영과 대조해야 믿을 수 있다.** 가정 2(compose 프로젝트 이름)는 운영 `/metrics/latest` 31개로, 헬스 감시 표는 운영 `/monitors` 13개로, 통신을 읽는 대상은 배포 에이전트 환경의 두 값으로 대조해 어긋난 곳 0 을 확인했다(12-15 09:38 · 12-16 22:35 · 23:10).
+
+### 4. 남은 것
+
+#### 남은 빚 / 이월
+
+- 긴급 경로가 아니어서 DEBT 빚은 없다(log "생략한 검증" 칸이 비어 있다).
+- **사이클 마감이 남았다**(log 12-16 23:45 "남은 것"): NEXT 갱신 · 이 완료 요약 · 측정 로그 1행 · CS 이슈 아카이브.
+- **log 의 "요구 대조" 표가 TM-01 첫 줄 말고는 모두 `열림`이고 "만든 곳" 칸이 비어 있다** — 닫지 않고 끝났다. 이 표를 채워 닫아야 한다.
+- **log 의 "리뷰 ledger" 절이 비어 있다** — 리뷰 판정은 타임라인 행(12-13 22:14 · 12-15 01:51 · 09:37 · 12-16 20:14 · 21:05 · 23:10 · 23:29)에만 있다.
+- **명세 1절의 "docs — 이 화면의 설계 · QA 문서에 꼴이 바뀐 것을 적는다"**: 12-13 이후 커밋에서 계약 문서(`communication-protocol.md` 4.5 — `d7a295d`) 말고 설계 · QA 문서를 고친 커밋을 찾지 못했다 — 했는지 확인하지 못함.
+- 곁가지 `.164` 의 `unreadable`(`ci-cd-agent` · `llm-nginx`): 운영에서 지금도 그 상태임만 확인(12-13 · 12-15) — 원인 실증과 고칠 범위 묻기는 남음.
+- **후보(NEXT)로 넘긴 리뷰 지적**:
+  - TM-02: F8 쓰지 않게 된 `TrafficMapView.nodes`(서버 · 브라우저를 한 배포에서 함께 빼야 함) · F9 선 200개 상한이 `by_server` 로 갈리기 전에 걸림(운영은 14) · F10 선 위 글끼리의 겹침 검사 · `useState` mock 의 깨지기 쉬움 · 여러 구독자일 때 `/metrics/latest` 의 호출 수 · F12 `/metrics/latest` 를 기간마다 따로 부름(30초에 최대 셋) · 재점검 P1("컨테이너 없음"이 묶음 없는 상자에만) · P3(서버 이름을 가린 뒤 겹침 검사).
+  - TM-03a: P1 `judging` 과 상태 줄을 따로 읽는 사이의 경쟁(한 바퀴 30초 안의 어긋남 — PR 본문 · README 에 적은 받아들인 한계).
+  - TM-03b: F5 = C-W01(받은 사건의 `watch` 가 틀리면 사건 전체를 버림 — 배포 중 옛 자리의 SSE 를 새 번들이 받는 순간) · F6(`/watch/rules` · `/monitors` 를 기간마다 따로 — TM-02 F12 와 묶음) · F7(렌더 테스트의 `useState` · jsx-runtime 감싸기) · C-W04(시간대의 끝을 마지막 수신으로 — 창이 최대 한 시간 후함) · C-W08(규칙의 풀림 조건 일부가 글에서 빠짐).
+  - 엔진 테스트 `LogAlertHttpEngineTest` 정리 때의 deadlock(원래 있던 것 — 그 뒤 다섯 번 재현 안 됨).
+  - 메워야 할 감시의 빈틈(명세 03: "화면에 보이고 메우는 일은 NEXT"): 자원뿐 `alert-app-blue/green` · `backend-redis-aof-rewrite` · 헬스 감시 없음 `alert-nginx` · 로그를 보내지 않는 앱(observe · alert · claude-runner · runner-app) · 간접뿐인 DB · Redis · 검색 엔진 · 임베딩 · `observe-postgres` · `llm-ollama` · nginx.
+
+#### 확인하지 않은 것과 알아야 할 위험
+
+- **운영 화면은 로그인이 필요해 사용자가 아직 보지 않았다 — PR #18 · #19 둘 다**(QA 13-9e: 서버 상자 셋 · 칩 31 · `.164` 의 켜짐/꺼짐 · 헬스 확인 보기 · 감시 표시). 배포 스모크는 컨테이너 healthy · 로그 오류 0 · 사이트 200 까지다.
+- 다크 모드(TM-02 · TM-03b 워커 · 리뷰 모두 확인하지 않음).
+- 컨테이너 50 · 선 200 에 가까운 장면: 테스트 워커가 선 195개에서 끝을 나누지 않는 선끼리 한 줄로 겹치는 곳 14 를 봄(명세 밖).
+- 헬스를 켜면 서버 사이 틈의 선 글이 어느 선의 것인지 가늠하기 어렵다(12-13 20:37 — 그 뒤 헬스 선에는 글을 싣지 않게 바꿈. 요청 선끼리의 같은 문제는 확인하지 못함).
+- 통신 쪽 서버 이름과 자원 지표 쪽 서버 이름이 늘 같다는 것(12-15 스모크에서는 둘 다 `ci-agent-9/158/164`) — 바뀌면 상자가 갈린다.
+- 고정 표 셋(헬스 감시 ↔ 컨테이너 · 통신을 읽는 대상 · 로그를 보내는 컨테이너)은 운영과 대조했지만, 운영의 감시 · 컨테이너 구성이 바뀌면 표를 손으로 고쳐야 한다(표에 없는 감시는 "잇지 못한 감시"로 드러난다).
+- 로그 통계의 캐시가 모듈에 하나라 테스트 순서에 따라 호출 수가 달라질 수 있다(TM-03b 구현 워커).
+- 테스트 워커 판단: `server/traffic-map.test.ts` 의 "주기당 한 번"이 `/traffic/map` 에만 걸려 약간 약해짐(TM-02).
+- 서버별 `status` 의 합은 검사하지 않는다 · CSS 머리 주석의 "같은 값은 표에 있다"(TM-02 반영 워커가 남긴 한계).
+- `/metrics/latest` · `/watch/rules` · `/monitors` 가 느리면 지도의 사건이 최대 5초 늦는다(TM-02 F2 · TM-03b C-W02 — 받아들인 한계).
+- TM-03a 리뷰어는 엔진 테스트를 돌리지 않았다(메인 회수에서 340 · 343 통과로 봄).
+
+#### 뺀 것과 다시 더할 조건
+
+- 메인이 권한 "발화하지 않은 규칙을 한 줄로 접기"는 하지 않았다(사용자가 12-16 22:39 "이대로 진행") — 다시 더할 조건은 log 에 적혀 있지 않음.
+- 명세 "대상이 아닌 것": ci-cd 에이전트의 `.164` `unreadable` 고치기(따로 묻는다) · "통신 선" · "수집 상태" 표 · "의존 연결" · 자원 화면 · 기간 조작.
+- 그 밖에 "뺀 것 — 다시 더할 조건" 꼴로 적힌 항목은 log · 명세에서 찾지 못함.
+
+#### 더 나은 대안
+
+- log · 명세에 "더 나은 대안"으로 적힌 것은 없음. 후보로 넘긴 F12 · F6(지도 · 규칙 · 감시 조회를 기간마다 따로 부르지 않고 한 번만)이 가장 가까운 개선안이다.
+
+#### 이번 변경의 `단순화:` 주석
+
+- 없음. 네 PR 이 건드린 파일을 `origin/main`(observe `b37f093` · admin `51355be`)에서 grep 하면 observe `ObserveConfiguration.kt:303` 하나가 나오지만(90일 삭제와 수집이 연결을 나눠 씀), 네 PR 의 diff 에 `단순화` 가 든 추가 줄은 0 이라 이번 변경의 것이 아니다.
