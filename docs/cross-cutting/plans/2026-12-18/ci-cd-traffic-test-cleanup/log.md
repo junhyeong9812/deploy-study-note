@@ -1,0 +1,29 @@
+# log — ci-cd 통신 수집 테스트의 임시 폴더 정리 겹침 (ci-cd-traffic-test-cleanup)
+
+> 사용자(12-18): "ci쪽 테스트는 분리해서 진행하자" — `2026-12-17/pr-check-rollout/` 에서 ci-cd 의 PR 검사(#37)가 원래 있던 테스트 하나 때문에 두 번 빨강이었고, 그 테스트를 이 폴더에서 따로 고친다. ci-cd 의 PR 검사 병합과 `main` 보호도 이 폴더가 넘겨받는다.
+
+## 타임라인
+
+| 시각 | 사건 | 결과 |
+|---|---|---|
+| 12-18 10:10 | 조사(메인 · 읽기만 — ci-cd `origin/main`) | 떨어지는 테스트: `internal/agent/traffic_health_test.go:164` `TestPanicAndStallDoNotStopCyclesOrDeployments` — 러너에서 둘에 둘 `TempDir RemoveAll cleanup: … directory not empty`(PR #37 의 실행 둘 · 버림 PR #38). 읽은 것: 테스트는 읽기 기한을 2초로 두고 붙잡힌 주기를 하나 시작한 뒤(`:181 ~ :183`) 그 주기가 끝나기를 기다리지 않고 돌아온다. `traffic.go:343` `Run` 은 주기를 따로 고루틴으로 돌리고(`startCycle` `:356`) 끝날 때 그 고루틴을 기다리지 않는다. 읽은 자리 파일은 `t.TempDir()` 아래(`traffic_fixture_test.go:442`). **추정(재현하지 않음)**: 테스트가 끝나 임시 폴더를 지우는 동안 남은 주기가 읽은 자리 파일을 써서 지우기가 실패한다. 운영의 호출처는 `traffic.go:296` 하나(`Run(ctx, ticker.C)`) |
+
+## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
+
+| 시각 | task | 결정 | 왜 묻지 않았나 | 뒤 task가 기대나 |
+|---|---|---|---|---|
+
+## 요구 대조 (log에 표 하나 — task는 첫 칸으로 가른다 · core §4)
+
+<!-- req-check:v1 -->
+| task | 원문 위치 | 요구 | 만든 곳 / 넘긴 곳 | 상태 |
+|---|---|---|---|---|
+
+## 고장 내기 (테스트 코드가 있는 작업 — `playbooks/testing.md` §2)
+
+| 불변식 | 테스트 | 고장 낸 곳(file:line · 바꾼 내용) | 실패 메시지 첫 줄 | 되돌린 뒤 통과 |
+|---|---|---|---|---|
+
+## 리뷰 ledger (中↑ — 듀얼 리뷰가 돈 작업 필수)
+
+## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
