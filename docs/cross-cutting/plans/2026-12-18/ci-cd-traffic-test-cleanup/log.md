@@ -7,6 +7,7 @@
 | 시각 | 사건 | 결과 |
 |---|---|---|
 | 12-18 10:10 | 조사(메인 · 읽기만 — ci-cd `origin/main`) | 떨어지는 테스트: `internal/agent/traffic_health_test.go:164` `TestPanicAndStallDoNotStopCyclesOrDeployments` — 러너에서 둘에 둘 `TempDir RemoveAll cleanup: … directory not empty`(PR #37 의 실행 둘 · 버림 PR #38). 읽은 것: 테스트는 읽기 기한을 2초로 두고 붙잡힌 주기를 하나 시작한 뒤(`:181 ~ :183`) 그 주기가 끝나기를 기다리지 않고 돌아온다. `traffic.go:343` `Run` 은 주기를 따로 고루틴으로 돌리고(`startCycle` `:356`) 끝날 때 그 고루틴을 기다리지 않는다. 읽은 자리 파일은 `t.TempDir()` 아래(`traffic_fixture_test.go:442`). **추정(재현하지 않음)**: 테스트가 끝나 임시 폴더를 지우는 동안 남은 주기가 읽은 자리 파일을 써서 지우기가 실패한다. 운영의 호출처는 `traffic.go:296` 하나(`Run(ctx, ticker.C)`) |
+| 12-19 08:34 | 인터뷰 → 명세 → 합의 → 구현 워커 시작 | 인터뷰의 답(12-18): 테스트만 · 끝까지(PR #37 병합 · `main` 보호) · auto. 합의(12-19): "합의" → `set-state` spec-approved · mode auto. 작업 트리 `~/.cache/claude-worktrees/…/cicd-test-cleanup`(브랜치 `fix/traffic-test-cleanup` · 기준 `origin/main` `2ca8adc`). 워커 CTC-01(Opus): 재현 → 원인 확인 → 테스트 파일만 수정 → 커밋(push 는 메인) |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
