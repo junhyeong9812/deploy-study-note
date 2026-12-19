@@ -9,6 +9,7 @@
 |---|---|---|
 | 12-19 13:32 | 작업 폴더를 만듦 → 조사(읽기만 — 각 저장소 `origin/main`)를 맡김 | 조사가 끝나면 인터뷰 |
 | 12-19 13:38 | 조사 회수(Opus 워커 · 읽기만 · 약 18만 — 각 저장소 `origin/main`: alert `583b6f1` · admin `6956dd6` · observe `0cae631` · backend `948c07e` · ci-cd `26d3671` · claude `2095f55` · runner `6fb74f2`) | **헬스 감시의 출처** = 알림 서버 DB 의 판(`settings/MonitorRevisions.kt:69 ~ :98` — 판이 없을 때만 `monitors.yml`) · 주소는 환경변수 `MONITOR_*_URL` + 경로 → 감시 하나 더하기 = 서버 `.env` + 다시 띄움 + 어드민 화면(코드 변경 없음). **observe 의 규칙**은 모두 환경변수(`METRICS_ALERT_*` · `LOG_ALERT_SERVICES` · `LOG_ALERT_PATTERNS`) — 컨테이너 단위 규칙은 `restarts` 하나 · 컨테이너 `state` 로 판정하는 규칙 없음. **지도의 표** = admin `src/features/traffic-map/lib/traffic-watch-coverage.ts:31 ~ :84`. 빈틈마다: ① `alert-app` — 지도 표에는 없으나 엣지 감시자(`edge/watchdog.sh`)가 1분마다 봄 · 다만 디스코드로만 알리고 설치 때 주소를 비웠다는 기록뿐(채웠다는 기록 없음 — 서버에서 확인 필요) ② `backend-redis-aof-rewrite` — 상시 컨테이너(30분마다 `BGREWRITEAOF`) · 실패는 stderr 뿐 → `redis-cli XADD logs` 로도 보내고 observe 글자 규칙 ③ `alert-nginx` — 죽으면 사건 접수가 모두 실패하는데 활성 앱은 프록시 실패를 조용히 삼킴(`monitor/ActiveSlot.kt:26 ~ :37`) → 설정만(`MONITOR_ALERT_PROXY_URL` + 화면) 또는 코드(내장 감시) ④ 로그를 안 보내는 넷 — observe 는 Redis 의존이 이미 있음(자기 스트림 되먹임 위험) · runner 는 ci-cd `stream.go` 를 옮기면 새 의존성 없음 · **alert 와 claude-runner 는 새 의존성이거나 RESP 를 직접 써야 함** ⑤ DB · Redis · 검색 · 임베딩 — `backend-deps` 가 구성 요소로 보고 이름을 실어 알림 → 지도 분류만 바꾸거나 NEXT ⑯-4(내부 지표)와 묶음. 알림 채널: 운영은 메일뿐. **메인이 다시 본 것**: admin 표 `:31 ~ :71`(워커의 표와 같음) · `edge/watchdog.sh` 의 `send_discord`(주소가 비면 로그만) · alert `docker-compose.yml:7` `ALERT_SLOT_PROBE_URL: http://nginx:16000/health`. 워커가 알린 것: `docs/` 전체 grep 에 `docs/secrets.md` 의 두 줄(값 없는 글)이 걸림 — 열어 읽지 않음. **확인하지 않은 것**: 서버 `.env` 의 실제 값(엣지 디스코드 · `LOG_ALERT_*`) · 알림 서버 컨테이너에서 `nginx:16000` 으로 감시가 닿는지 · observe 의 로그 빈도 · ci-cd 에이전트가 도커 health 를 수집하는지 → 인터뷰 |
+| 12-19 14:12 | 인터뷰(둘에 나눠 여덟 물음) → 명세 → 합의("진행하자" 14:10) → `set-state` spec-approved · mode auto → task 01 구현 워커 넷 시작 | 답은 명세 0절 · `decisions.md`. 함께: study-note PR #43(이슈 기록) 병합 `e1542e0`(사용자 "진행하자"). 작업 트리 넷 `~/.cache/claude-worktrees/…/wg-{alert,observe,claude,runner}`(브랜치 `feat/log-stream` · 기준 alert `583b6f1` · observe `0cae631` · claude `2095f55` · runner `6fb74f2`) · 공통 브리핑 `review/wg-01-brief.md`(계약: `XADD <stream> MAXLEN ~ 10000 * level <수준> line <줄>` — ci-cd `internal/shared/logger.go` · `stream.go` 와 관측 서버 `log/LogEntry.kt:44 ~ :50` 을 메인이 읽고 옮김). 워커 WG-01-alert · -observe · -claude · -runner(Opus · 구현과 스모크 — 테스트는 다른 워커가 명세에서). **task 05 는 멈춤**: 엣지 서버의 접속 정보가 작업 자리에 없음(`runner-hosts.txt` · `admin-host.txt` 뿐) → 사용자에게 여쭘 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -16,6 +17,32 @@
 |---|---|---|---|---|
 
 ## 요구 대조 (log에 표 하나 — task는 첫 칸으로 가른다 · core §4)
+
+<!-- req-check:v1 -->
+| task | 원문 위치 | 요구 | 만든 곳 / 넘긴 곳 | 상태 |
+|---|---|---|---|---|
+| T01 | 명세 2절 task 01 줄 1 | 줄은 출력에 그대로 · 같은 줄이 스트림 `logs` 에도(규약의 꼴) | | 열림 |
+| T01 | 명세 2절 task 01 줄 2 | 로그 보내기의 실패가 앱의 일을 멈추거나 늦추지 않는다 | | 열림 |
+| T01 | 명세 2절 task 01 줄 3 | `LOG_REDIS_URL` 이 비면 지금과 같다 | | 열림 |
+| T01 | 명세 2절 task 01 줄 4 | `MAXLEN ~ 10000` | | 열림 |
+| T01 | 명세 2절 task 01 줄 5 | observe 는 경고 이상만 · 되먹임이 끝없이 늘지 않는다 | | 열림 |
+| T01 | 명세 2절 task 01 줄 6 | 새 의존성 0 | | 열림 |
+| T01 | 명세 2절 task 01 줄 7 | 비밀값 · 토큰 · 본문을 새로 싣지 않는다 | | 열림 |
+| T02 | 명세 2절 task 02 줄 1 | aof-rewrite 의 실패 글을 스트림에도(성공은 넣지 않음) | | 열림 |
+| T02 | 명세 2절 task 02 줄 2 | 스트림에 넣기가 실패해도 반복은 멈추지 않는다 | | 열림 |
+| T02 | 명세 2절 task 02 줄 3 | 관측 서버의 글자 규칙이 그 줄에 걸려 알림 사건이 된다 | | 열림 |
+| T02 | 명세 2절 task 02 줄 4 | 다시 쓰기의 동작은 그대로 | | 열림 |
+| T03 | 명세 2절 task 03 줄 1 | 알림 서버가 자기 앞의 nginx 를 LAN 주소로 감시(`alert-proxy`) | | 열림 |
+| T03 | 명세 2절 task 03 줄 2 | 기존 감시 열둘과 내장 감시는 그대로 | | 열림 |
+| T03 | 명세 2절 task 03 줄 3 | nginx 를 멈추면 알림 · 다시 띄우면 복구 알림 | | 열림 |
+| T04 | 명세 2절 task 04 줄 1 | `alert-nginx` 에 헬스 감시가 보인다 | | 열림 |
+| T04 | 명세 2절 task 04 줄 2 | `alert-app` 은 엣지 감시자가 본다는 정적 표시 | | 열림 |
+| T04 | 명세 2절 task 04 줄 3 | 새로 로그를 보내는 넷과 aof-rewrite 가 "로그 보냄" | | 열림 |
+| T04 | 명세 2절 task 04 줄 4 | 구성 요소로 보는 컨테이너는 "구성 요소로 직접" | | 열림 |
+| T04 | 명세 2절 task 04 줄 5 | 운영 지도의 "자원뿐" 목록을 log 에 | | 열림 |
+| T04 | 명세 2절 task 04 줄 6 | 지도의 다른 표시는 바뀌지 않는다 | | 열림 |
+| T05 | 명세 2절 task 05 줄 1 | 엣지 감시자의 알림 주소가 들어 있는지 여부만 읽는다 | | 열림 |
+| T05 | 명세 2절 task 05 줄 2 | 엣지에서 아무것도 바꾸지 않는다 | | 열림 |
 
 ## 고장 내기 (테스트 코드가 있는 작업 — `playbooks/testing.md` §2)
 
