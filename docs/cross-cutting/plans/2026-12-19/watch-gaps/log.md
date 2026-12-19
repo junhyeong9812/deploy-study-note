@@ -70,6 +70,11 @@
 | X-2 | T01 | 1 | codex(runner R2 · alert R1 · observe R1) | 대기열이 차면 줄을 버림 | — | 데이터 | — | 기각 — 명세 2절 줄 2(앱을 늦추지 않는다)가 먼저 · 버린 수를 남기는 것은 후보 B | — |
 | X-3 | T01 | 1 | codex(observe R3) | 테스트가 서비스 이름 `front` 를 기대 | — | 검증 | — | 기각 — observe `build.gradle.kts:48` 이 테스트 환경에 준다(packet 에 그 파일이 없었음) | — |
 | X-4 | T01 | 1 | codex(runner R4) | 보내는 고루틴을 닫는 길 없음 | — | 가용성 | — | 기각 — `cmd/runner/main.go` 에서 프로세스에 하나 | — |
+| K-1 | T01 | 1 | codex(claude C3) | claude `runner/server.py:70` — `redis://host:0` 이 6379 로 바뀜 | `redis_address("redis://redis-host:0")` 가 `(redis-host, 6379)` — 리뷰어의 글 | 계약 | 하면 좋다 | 채택 — 공통 C1 에 넣음 | open |
+| K-2 | T01 | 1 | opus(claude — 확인하지 못한 것) → main-synthesis | claude `runner/server.py` 의 일꾼 스레드가 모듈을 읽을 때(권한을 내려놓기 전) 뜬다 | 메인은 `privileges.py` 를 읽지 않음 — 구현 워커가 읽고 결론(file:line) · 필요하면 고침 | 보안 | 반드시 필요 | 채택(확인 → 어긋나면 고침) | open |
+| K-3 | T01 | 1 | opus(claude C3) · codex(claude C5) | claude `tests/test_log_stream.py:277 ~ :347` · `:481 ~ :515` — 보내는 쪽의 시간 제한 값을 붙잡지 않음 · 50ms 여유 · 줄바꿈 줄의 정상 경로 없음 | `timeout=4` 로 바꿔도 통과 — 리뷰어의 글 | 검증 | 하면 좋다 | 채택 | open |
+| K-4 | T01 | 1 | opus(claude C4) | claude `.env.example:18` ↔ `docker-compose.yml:17` | `docker compose config` — 리뷰어의 글 | 문서 | 하면 좋다 | 채택 | open |
+| N-7 | T01 | 1 | opus(claude C2) | 응답 읽기의 시간 초과(느리지만 성공한 XADD)에도 30초 쉼 — 본보기 ci-cd 는 응답 읽기의 실패를 무시 | 리뷰어의 글(`before_reply` 0.5초) | 데이터 | 있으면 좋다 | 후보 B — 네 저장소가 같은 규칙(답하지 않는 상대에 줄마다 붙잡히지 않게) · AOF 다시 쓰기 중의 지연에서 30초를 잃을 수 있음 | — |
 | N-1 | T01 | 1 | codex(alert R2 · observe R2) · opus(alert F3 · observe O-4) | 이름 풀이에 시간 제한 없음(일꾼 안) | — | 가용성 | 있으면 좋다 | 후보 B — 앱은 막지 않음 · 운영 주소는 서버 설정에서 정함 | — |
 | N-2 | T01 | 1 | opus(runner F4a · alert F2 · observe O-2) | 연결 시간 제한을 빼도 떨어지는 테스트 없음 | 리뷰어의 글 | 검증 | 하면 좋다 | 후보 A | — |
 | N-3 | T01 | 1 | opus(observe O-5) | observe 자신의 주기적 경고가 전체 무수신 감시(`log_silent_all`)에서 "받음"으로 세짐 | 운영 조합 — 글로만 | 계약 | 하면 좋다 | 후보 A — 사용자에게 알림 | — |
