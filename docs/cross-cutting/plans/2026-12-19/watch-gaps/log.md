@@ -29,6 +29,7 @@
 | 12-20 11:32 | 사용자 "alert-proxy 감시 추가했어 확인해줘"(02:40쯤) → 읽으니 없음 → 사용자 "너가 추가해볼래?" → 메인이 알림 서버의 판 API 로 더함 | **읽은 것(02:41)**: `/monitors` 열셋 그대로 · 판 5 그대로 · 알림 서버 nginx 의 접속 기록에 판을 만드는 요청 없음 · 어드민 출력에 관련 줄 없음 → 화면의 추가가 저장까지 가지 않은 것(어드민의 추가는 두 걸음짜리 폼 — admin `src/app/api/alert-settings/monitors/add/route.ts` 의 주석 · 화면에서 무엇이 있었는지는 확인하지 못함). **더하기(11:30)**: 판 5 의 목록(이름 · 주소 설정 · 경로 · 기준 네 칸)을 읽어 끝에 `alert-proxy`(`MONITOR_ALERT_PROXY_URL` · `/health` · `status`)를 붙여 `POST /settings/revisions`(`base_revision` 5 · `requested_by` `ops·watch-gaps` · 인증값은 컨테이너의 환경에서 — 출력하지 않음) → `201` · `revision 6`. 첫 시도는 `docker exec -i` 가 ssh 로 넘긴 스크립트의 입력을 삼켜 아무것도 보내지 않고 끝남(판 5 그대로임을 다음 실행이 봄) → 스크립트를 파일로 올려 다시. **확인(11:32)**: `/monitors` 열넷 — `alert-proxy` UP · 기존 열셋의 이름 그대로(상태의 차이는 `llm` · `deploy-agent-llm` 이 DOWN → UP — `.164` 가 올라온 것) · 출력 `revision 6 stored by 'ops·watch-gaps' — 13 monitors` → `watching revision 6 — 13 monitors` · WARN · ERROR 0. 되돌리기 = 화면이나 `POST /settings/revisions/5/restore` |
 | 12-20 11:40 | 사용자 "진행하자"(울리는지 확인 둘 승인 · 11:34쯤) → 운영 확인(메인) | **(나) 글자 규칙**: 02:35:07 UTC 에 `.158` 의 스트림에 한 줄(`XADD logs MAXLEN ~ 10000 * level error line "-:redis-aof-rewrite:redis-aof-rewrite: FAILED (운영 확인용으로 넣은 줄 — 실제 실패가 아님)"`) → observe 출력 02:35:47 `log pattern round created 1 alerts` · 02:35:56 `alerts delivered 1 · retrying 0 · rejected 0` · 헬스 `undelivered_alerts` 0 → 알림 서버 `/incidents` 02:35:56 `event` · key `log_pattern:aof_rewrite_failed` · `[observe] 로그 글자 규칙 aof_rewrite_failed — redis-aof-rewrite` · `1줄 맞음` · `delivered_by` mail(넣은 뒤 49초). **(가) alert-nginx**: 02:36:14 `docker stop alert-nginx` → 02:38:30 `docker start`(멈춘 시간 2분 16초 · 스크립트가 중간에 죽어도 다시 띄우게 `trap`) → `/incidents`: 02:37:31 `monitor_down` `응답 없음: alert-proxy`(`unreachable` · mail) · 02:38:31 `monitor_up` `복구: alert-proxy`(끊긴 시간 1분 0초 · mail) → 끝난 뒤 `alert-nginx` Up · `/monitors` 열넷 모두 UP. 함께 보인 것: 판 6 의 `settings_change`(02:30:57 · mail — 누가 `ops·watch-gaps` · 더함 `alert-proxy`). **확인하지 않은 것**: 메일이 실제로 받은편지함에 닿았는지(알림 서버의 `delivered_by` 로만 봄 — 사용자의 메일함) · 멈춘 2분 16초 동안 다른 서버가 보낸 사건이 있었는지(observe 헬스의 미발송 0 은 멈추기 전의 값). 알림 서버는 접수 · 발송을 출력에 남기지 않아 출력으로는 볼 수 없었음(이력은 `/incidents`) |
 | 12-21 08:26 | 사용자 "마감 진행하자 로그인도 너가 해서 확인할 수 있잖아" → 운영 통신 지도를 로그인해 읽음(메인) → 마감 시작 | 머리 없는 브라우저(설치된 크롬 + npx 캐시의 playwright · 계정은 `docs/secrets.md` 의 어드민 절에서 스크립트가 읽어 넣음 — 출력하지 않음 · 스크립트 `scratchpad/prod-map/view.cjs`)로 로그인 200 → `/traffic` 의 칩 속성을 읽음: **칩 31 · `data-watch-only-resource="true"` 0 · "자원뿐" 글자 0 · 받지 못한 갈래 0** → 명세 task 04 줄 5 = 자원뿐 0(남은 것 없음). 칩마다: `alert-nginx` 헬스 **직 · 정상**(판 6 의 `alert-proxy`) · `alert-app-blue`(활성) 헬스 **엣**(상태는 받지 않음) · `backend-postgres` · `backend-redis` · `backend-es` · `backend-embedding` · `observe-postgres` · `llm-ollama` **구 · 정상** · `backend-redis-aof-rewrite` · `observe-app-blue` 로그 **드** · `claude-runner` · `runner-app` · `alert-app-blue` 로그 **조**(최근 2시간에 줄 없음 — 무소식 감시 대상 아님) · nginx 넷은 **간**. 화면 `scratchpad/prod-map/production-traffic.png`. **함께 본 것(이 작업 밖)**: `.164` 의 다섯 칩이 `상태 모름 · 자원 지표 오래됨 · 통신 수집이 밀림`(헬스는 정상) — 그 서버의 에이전트 지표가 오래된 것으로 보임(까닭은 보지 않음). **메인의 잘못**: 계정 정보의 자리를 찾던 `grep` 의 가림 식이 표의 줄에 맞지 않아 `docs/secrets.md` 의 값 몇 개(쿠키 서명 키 · GitHub 읽기 토큰 · Claude 실행 자리의 비밀값 둘 · 서버 주소)가 도구 출력에 그대로 나옴 — 저장소 · 문서 · 외부로는 나가지 않았고 이 세션의 기록 파일(로컬)에만 남음 → 사용자에게 알림 |
+| 12-21 08:31 | 마감 — 작업 트리 정리 · 마감 문서 회수(메인) | **작업 트리**: 병합됐고 바뀐 파일이 0 임을 본 뒤 `git worktree remove` — `wg-alert` · `wg-observe-pattern` · `wg-claude` · `wg-runner` · `wg-backend` · `wg-admin` · 옛 `study-note-archive` 지움 · `wg-observe` 는 root 소유 `build/` 때문에 남음(sudo 필요 — 사용자에게 알림). **마감 문서**(워커 WG-CLOSE-docs · Opus · 약 20만 · 08:27 ~ 08:31): 이 log 의 완료 요약 · `NEXT.md` · `measurement-log.md`. 메인이 다시 본 것: 바뀐 파일이 그 셋뿐 · NEXT 의 diff 를 읽음 · backend 스니펫을 `origin/main:docker-compose.yml:166 ~ :169` 와 대조(같음). 이슈 기록(워커 WG-CLOSE-issues — study-note 의 작업 트리 `study-note-archive-1221` · 브랜치 `archive/2026-12-21`)은 도는 중. T05 의 두 줄은 열림 그대로 — NEXT 로 넘길지 사용자에게 여쭘 |
 
 ## 진행 중 결정 (합의 뒤 기록하고 진행한 것 — 마감 때 사용자 확인, `playbooks/task-units.md` §4)
 
@@ -114,3 +115,236 @@
 | N-10 | T01 | 배포 뒤 | main(운영 읽기) | observe 가 내려갈 때 수집기 넷이 닫힌 연결에서 error 를 한 줄씩 남김(`collect failed — will retry`) — 이제 스트림에 들어옴 | 12-20 재배포의 `log_entry` 여덟 줄 | 데이터 | 하면 좋다 | 후보 A — 내려가는 중의 실패를 error 로 남기지 않게(원래 있던 호출) | — |
 
 ## 생략한 검증 (긴급 경로 빚 — DEBT=1인 동안 정본)
+
+## 완료 요약 (12-21 08:3x · 마감 문서 워커가 위 타임라인 · 결정 · 요구 대조 · ledger 와 각 저장소 `origin/main` 을 읽고 씀)
+
+### 무엇이 됐나
+
+- 통신 지도가 "감시가 비었다"고 보이던 컨테이너마다 문제가 나면 알림이 가는 길이 하나씩 생겼고, 지도가 그 길을 그대로 보인다. 운영 지도(12-21 08:26 — 로그인해 읽음): 칩 31 가운데 **자원뿐 0**.
+- PR 일곱 병합 · 배포(12-19 18:43): admin #22 `c8a701d` · observe #16 `7bc2fbf` · observe #15 `ccb4c20` · alert #16 `2b757ae` · claude #7 `f26acd2` · runner #6 `974b79e` · backend #79 `e970133`.
+  - T01 로그 보내기 넷(alert · observe · claude · runner): 출력의 줄은 그대로 · 같은 줄을 Redis Stream `logs` 에 `XADD … MAXLEN ~ 10000`. 넷 모두 대기열 뒤 일꾼 하나 · 연결 · 쓰기 · 응답 읽기에 기한(300ms) · 실패하면 30초 쉼 · 새 의존성 0 · observe 는 경고 이상만.
+  - T02 aof-rewrite: 실패 줄 다섯을 `report` 로 — 표준 오류 + 스트림(뒤에서 `timeout 5`). observe 의 글자 규칙 테스트(#16 — 운영 코드 0줄).
+  - T04 지도: `alert-nginx` 헬스 **직**(`alert-proxy`) · `alert-app` **엣**(엣지 감시자 — 상태를 받지 않는 정적 표시) · 새로 보내는 앱 **조** / 드물게 보내는 둘 **드** · 의존 컨테이너 여섯 **구**(구성 요소로 직접).
+- 서버 쪽(12-20): 관측 서버 글자 규칙 둘 · 알림 서버 감시 주소 한 줄 · 판 6(`alert-proxy`) · aof-rewrite 컨테이너만 다시 만듦.
+- 운영에서 울리는 것까지 한 번씩(12-20 11:40): 글자 규칙 → `log_pattern:aof_rewrite_failed` 사건 · mail(넣은 뒤 49초) / `alert-nginx` 2분 16초 멈춤 → `monitor_down` · `monitor_up` `alert-proxy` · mail.
+- 테스트 수(메인이 마지막에 다시 돌린 것): runner PASS 268 · blackbox 313 / alert 423 / observe 634(+ #16 의 614) / claude Ran 433 / admin 8,809 / backend 검사 PASS 64 — 모두 실패 0 · 건너뜀 0.
+- 열린 줄: T05 둘(엣지 감시자의 알림 주소 확인 — 엣지 접속 정보가 작업 자리에 없음 · 12-19 14:12).
+
+### 핵심 diff (각 저장소 `origin/main` 에서 복사)
+
+**alert** — 전: `src/main/resources/logback-spring.xml` · `log/LogStreamAppender.kt` 없음(`583b6f1` — Spring Boot 기본 출력만). 후: `logback-spring.xml:6-14`
+
+```xml
+	<appender name="STREAM" class="xyz.junproject.alert.log.LogStreamAppender">
+		<redisUrl>${LOG_REDIS_URL:-}</redisUrl>
+		<stream>${LOG_STREAM:-logs}</stream>
+		<serverName>${SERVER_NAME:-alert}</serverName>
+	</appender>
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="STREAM"/>
+	</root>
+```
+
+`src/main/kotlin/xyz/junproject/alert/log/LogStreamAppender.kt:46-49` · `:113-128` — 대기열(`neverBlock`) 뒤 일꾼이 보내고, 쓰기 · 응답 읽기는 기한 뒤 소켓을 닫아 푼다(12-19 14:49 의 막힘 결함을 고친 꼴)
+
+```kotlin
+    init {
+        queueSize = QUEUE_SIZE
+        isNeverBlock = true
+    }
+```
+
+```kotlin
+    private fun send(host: String, level: String, line: String): Boolean {
+        val command = respArray("XADD", stream.ifBlank { "logs" }, "MAXLEN", "~", "10000", "*", "level", level, "line", line)
+        Socket().use { socket ->
+            socket.connect(InetSocketAddress(host, redisPort), timeoutMillis)
+            socket.soTimeout = timeoutMillis
+            val deadline = deadlines!!.schedule({ runCatching { socket.close() } }, timeoutMillis.toLong(), TimeUnit.MILLISECONDS)
+            try {
+                val output = socket.getOutputStream()
+                output.write(command)
+                output.flush()
+                return socket.getInputStream().read() == '$'.code   // XADD 의 정상 응답은 bulk string(항목 ID) 뿐이다
+            } finally {
+                deadline.cancel(false)
+            }
+        }
+    }
+```
+
+**observe** — 전: `logback-spring.xml` 없음(`0cae631`). 후: `src/main/resources/logback-spring.xml:18-29`
+
+```xml
+	<appender name="LOG_STREAM" class="ch.qos.logback.classic.AsyncAppender">
+		<filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+			<level>WARN</level>
+		</filter>
+		<neverBlock>true</neverBlock>
+		<appender-ref ref="LOG_STREAM_SENDER"/>
+	</appender>
+
+	<root level="INFO">
+		<appender-ref ref="CONSOLE"/>
+		<appender-ref ref="LOG_STREAM"/>
+	</root>
+```
+
+**claude** — 전: `runner/server.py:78`(`2095f55`)
+
+```python
+    print(f"{request_id}:{SERVER_NAME}:run {' '.join(fields)}", flush=True)
+```
+
+후: `runner/server.py:176-180` · `:200`(print 11곳이 `log_line` 하나로 · 보내기는 `LogStream` 의 대기열 뒤 데몬 스레드 — `:96` ~)
+
+```python
+def log_line(request_id, message, level="info"):
+    """로그 한 줄 — 표준 출력에 `요청ID:SERVER_NAME:내용` 그대로, 같은 줄을 로그 스트림의 대기열에도. level: info · warning · error."""
+    line = f"{request_id}:{SERVER_NAME}:{message}"
+    print(line, flush=True)
+    log_stream.enqueue(level, line)
+```
+
+```python
+    log_line(request_id, f"run {' '.join(fields)}", "info" if result == "succeeded" else "warning")
+```
+
+**runner** — 전: `cmd/runner/main.go:32`(`6fb74f2`)
+
+```go
+	logger := log.New(os.Stderr, "", log.LstdFlags|log.Lmicroseconds)
+```
+
+후: `cmd/runner/main.go:39-40` · `internal/logstream/logstream.go:115-127`(출력에 쓰고 채널에 넣기만 — 차면 버림)
+
+```go
+	logOutput := logstream.New(os.Stderr, os.Getenv)
+	logger := log.New(logOutput, "", log.LstdFlags|log.Lmicroseconds)
+```
+
+```go
+func (writer *Writer) write(chunk []byte, unleveledLevel string) (int, error) {
+	written, err := writer.output.Write(chunk)
+	if writer.entries != nil {
+		entry := writer.streamEntryOf(string(chunk), unleveledLevel)
+		writer.pending.Add(1)
+		select {
+		case writer.entries <- entry:
+		default:
+			writer.pending.Add(-1)
+		}
+	}
+	return written, err
+}
+```
+
+**backend** — 전: `docker-compose.yml:191`(`948c07e`)
+
+```sh
+              echo "redis-aof-rewrite: FAILED rewrite-timeout — 다시 쓰기가 $${interval}초 안에 끝나지 않았다. 끝날 때까지 지운 방문의 원문이 디스크에 남아 있다" >&2
+```
+
+후: `docker-compose.yml:166-169` · `:201`(실패 줄 다섯이 같은 꼴로 바뀜)
+
+```sh
+        report() {
+          echo "$$1" >&2
+          timeout 5 redis-cli -h redis XADD logs MAXLEN '~' 10000 '*' level error line "-:redis-aof-rewrite:$$(printf '%s' "$$1" | tr '\r\n' '  ')" >/dev/null 2>&1 &
+        }
+```
+
+```sh
+              report "redis-aof-rewrite: FAILED rewrite-timeout — 다시 쓰기가 $${interval}초 안에 끝나지 않았다. 끝날 때까지 지운 방문의 원문이 디스크에 남아 있다"
+```
+
+**admin** — 전: `src/features/traffic-map/lib/traffic-watch-coverage.ts:41` · `:43` · `:57`(`6956dd6`)
+
+```ts
+    indirect: [{ container: "backend-nginx" }, { container: "backend-postgres" }, { container: "backend-redis" }, { container: "backend-es" }, { container: "backend-embedding" }],
+```
+
+```ts
+  llm: { direct: [{ slots: "llm-wrapper" }], indirect: [{ container: "llm-nginx" }, { container: "llm-ollama" }] },
+```
+
+```ts
+ * 이 밖(observe · alert · claude-runner · runner-app · nginx · DB …)은 관측 서버로 로그를 보내지 않는다. */
+```
+
+후: 같은 파일 `:61-65` · `:67` · `:81` · `:89` · `:104` · `:108`
+
+```ts
+    components: [
+      { container: "backend-postgres", component: "postgres" }, { container: "backend-redis", component: "redis" },
+      { container: "backend-es", component: "elasticsearch" }, { container: "backend-embedding", component: "embedding" },
+    ],
+    indirect: [{ container: "backend-nginx" }],
+```
+
+```ts
+  llm: { direct: [{ slots: "llm-wrapper" }], components: [{ container: "llm-ollama", component: null }], indirect: [{ container: "llm-nginx" }] },
+```
+
+```ts
+  "alert-proxy": { direct: [{ container: "alert-nginx" }], indirect: [], linkOnlyWhenListed: true },
+```
+
+```ts
+export const EDGE_WATCHED_CONTAINERS: readonly WatchContainerTarget[] = [{ slots: "alert-app" }];
+```
+
+```ts
+  { target: { slots: "observe-app" }, service: "observe", sendsOnly: "경고 이상의 줄만" },
+```
+
+```ts
+  { target: { container: "backend-redis-aof-rewrite" }, service: "redis-aof-rewrite", sendsOnly: "다시 쓰기가 실패하거나 주기 설정이 틀린 때의 한 줄만" },
+```
+
+### 서버에서 바꾼 것과 되돌리는 법
+
+`.158` 관측 서버 `.env` 의 `LOG_ALERT_PATTERNS` 끝에 규칙 둘(`aof_rewrite_failed` critical · `aof_rewrite_bad_interval` warning — 규칙 넷 → 여섯 · 백업 `~/env-backups/observe.env.20261219-163116`) → 마지막 배포 실행 50470306021 을 다시 돌려 observe 를 다시 띄움 · `.158` backend 폴더에서 `redis-aof-rewrite` 컨테이너 하나만 다시 만듦(`docker compose up -d --no-deps --force-recreate redis-aof-rewrite` — Redis 본체와 다른 컨테이너는 그대로) · `.9` 알림 서버 `.env` 끝에 `MONITOR_ALERT_PROXY_URL` 한 줄(백업 `~/env-backups/alert.env.20261219-164105`) → 마지막 배포 실행 50470552660 을 다시 돌림 · 알림 서버의 판 5 → 6(`alert-proxy` · `requested_by` `ops·watch-gaps`). 서버 `.env` 에 `LOG_REDIS_URL` 은 넣지 않았다(배포 에이전트가 넘겨 이미 들어 있었음 — 12-19 18:43). **되돌리기**: `.env` 는 백업을 제자리로 복사한 뒤 **손으로 compose 를 돌리지 말고** 그 서비스의 마지막 배포 실행을 다시 돌린다(손으로 돌리면 배포 에이전트가 넘기던 `LOG_REDIS_URL` 과 이미지 태그가 빠짐 — 12-20 01:37) · 판은 화면이나 `POST /settings/revisions/5/restore` · aof-rewrite 는 backend 를 되돌리는 PR 을 배포한 뒤 같은 명령으로 그 컨테이너만 다시 만든다 · 코드는 저장소마다 되돌리는 PR.
+
+### 배운 것
+
+- **부른 스레드에서 보내는 꼴은 명세의 눈으로 시험하면 깨진다**: 처음 넷 가운데 alert · claude 가 부른 스레드에서 보냈고, 구현자와 다른 테스트 워커가 명세에서 쓴 테스트가 둘 다 막힘을 재현함(alert 로그 호출 15초+ · claude `429 busy` — 12-19 14:49 · 15:10) → 넷 모두 대기열 뒤로. NEXT "방법"의 "요청의 길 위에 새 바깥 호출을 두지 않는다"를 다시 확인.
+- **소켓의 읽기 시간 제한은 쓰기를 막지 않는다**: alert · observe(JVM)는 `soTimeout` 만으로는 읽지 않는 상대 + 큰 줄에서 일꾼이 멈춤 → 기한 뒤 `socket.close()` 를 예약해 푼다(12-19 15:10 · 15:30).
+- **설정 파일만 보고 컨테이너의 환경을 말하지 않는다**: 서버 `.env` 에 키가 없어 "보내지 않는다"고 사용자와 PR 본문에 말했으나, 배포 에이전트가 자기 환경을 compose 에 넘겨 이미 보내고 있었음(12-19 18:43). 같은 까닭으로 손으로 compose 를 돌리면 그 값이 빠짐(12-20 01:37).
+- **`docker compose -p <다른 이름> down -v` 는 고정 이름(`name:`)의 볼륨도 지운다**(12-19 16:39 — 이 개발 머신의 `backend-redis-data`). 워커 브리핑에 컨테이너 이름만이 아니라 고정 이름 볼륨을 짚는다.
+- **ssh 로 넘긴 스크립트에 `docker exec -i` 를 쓰면 입력을 삼킨다**(12-20 11:32 — 첫 판 추가가 아무것도 보내지 않음) → 스크립트를 파일로 올려 돌림.
+- **도커를 쓰는 워커를 겹쳐 띄우면 볼륨 검사가 서로의 것을 잡는다**(runner blackbox 패키지 FAIL — 12-19 14:41 · 16:34) → 도커를 쓰는 워커가 없을 때 다시 돌려 `ok`(18:14).
+
+### 남은 빚 / 이월
+
+- 생략한 검증(DEBT) 없음 — 긴급 경로가 아님.
+- T05 두 줄 `열림`: 엣지 접속 정보가 작업 자리에 없어 하지 못함(12-19 14:12) — 메인이 처리.
+- 안전선 ② 를 하지 못한 것은 없음. 다만 메인이 다시 돌리지 않고 워커의 수로만 받은 것: observe 엔진 테스트 343 · 워커들의 20번 되풀이와 나머지 고장 내기 · admin 의 `tsc --noEmit` · `docker build --target test`(12-19 16:03 · 16:46 의 미회수 칸).
+
+### 확인하지 않은 것과 알아야 할 위험
+
+- 엣지 감시자의 알림 주소가 들어 있는지(T05) — 비어 있으면 `alert-app` 이 죽었을 때 엣지는 로그만 남기고 아무에게도 알리지 않는다(`edge/watchdog.sh` 의 `send_discord` — 12-19 13:38). 지도의 **엣**은 이 채널의 상태를 받지 않는다.
+- 메일이 실제로 받은편지함에 닿았는지(`delivered_by` mail 로만 봄 · 12-20 11:40) · `alert-nginx` 를 멈춘 2분 16초 동안 다른 서버가 보낸 사건이 있었는지(같은 행).
+- 어드민 화면의 감시 추가가 저장까지 가지 않은 까닭(12-20 11:32 — 화면에서 무엇이 있었는지 못 봄 · 판은 API 로 더함).
+- 배포 에이전트가 `LOG_REDIS_URL` 을 compose 에 넘긴다는 것은 값의 해시로 본 **추정**(12-19 18:43).
+- observe 가 내려갈 때마다 수집기 넷이 error 1줄씩(재배포마다 error 4 · warning 4 — 12-20 01:37 · N-10).
+- `.164` 칩 다섯의 "상태 모름 · 자원 지표 오래됨 · 통신 수집이 밀림"(헬스는 정상 — 이 작업 밖 · 까닭 안 봄 · 12-21 08:26).
+- 이 개발 머신의 도커 볼륨 `backend-redis-data` 가 지워짐(워커의 스모크가 만든 것으로 보임 — 추정 · 12-19 16:39) · 이름 없는 볼륨이 73개(12-19 14:41 — 지우지 않음).
+- `wg-observe` 작업 트리의 `build/` 에 root 소유 파일(`scripts/engine-test.sh` — 지울 때 sudo · 12-19 15:10).
+- 첫 실제 다시 쓰기 차례의 결과는 보지 않음(30분 주기 · 12-20 01:37) · 배포 뒤 하루의 줄 수(명세 2절 "기본으로 정한 것")는 적지 않음 — 운영 DB 에서 12-19 09:00 UTC 뒤 `alert` 16 · `claude-runner` 1 · `practice-runner` 1 · `observe` 8 까지만 셈(12-20 01:37).
+- 메인의 잘못 둘: 위 "말이 틀렸던 것"(12-19 18:43) · 계정 자리를 찾던 `grep` 의 가림이 맞지 않아 `docs/secrets.md` 의 값 몇 개가 이 세션의 도구 출력에 나옴(12-21 08:26 — 바깥으로 나가지 않음 · 교체할지는 사용자 결정).
+
+### 뺀 것과 다시 더할 조건
+
+- 로그 무수신 감시(`LOG_ALERT_SERVICES`)에 새 넷을 넣지 않음(인터뷰 12-19) — 지도에서 **조**(평소 보내는 셋)가 자주 보이거나 앱이 죽지 않은 채 말이 없어진 일이 생기면.
+- 표준 출력의 접속 줄(runner 의 JSON — X-1) · 대기열이 차서 버린 줄의 수(X-2) · 이름 풀이의 시간 제한(N-1) · observe 자신의 경고가 전체 무수신 감시에서 "받음"으로 세지는 것(N-3) · DB 가 죽었을 때 바퀴마다 되풀이되는 줄(N-6) — 진행 중 결정 12-19 16:27. 다시 더할 조건: 버린 줄 · 밀린 줄이 실제로 관측되거나(X-2 · N-6), 운영 주소를 이름으로 바꿀 때(N-1), 관측 서버가 오래 조용한데 무수신 감시가 울리지 않은 일이 생기면(N-3).
+- DB · Redis · 검색 · 임베딩의 내부 지표(⑯-4) · 컨테이너 상태 규칙 · 알림 채널 늘리기 — 명세 1절 "대상이 아닌 것".
+
+### 더 나은 대안
+
+- 같은 RESP 보내기가 이제 다섯 벌(ci-cd Go · runner Go · alert · observe Kotlin · claude Python — alert 와 observe 는 같은 언어에 따로) — NEXT ⑮ 공통 라이브러리의 후보(같은 표본을 함께 쓰는 꼴 · 주소 꼴의 판정이 넷에 따로 있어 P-1 을 세 저장소에서 따로 고침 — 12-19 16:03).
+
+### 이번 변경의 `단순화:` 주석
+
+- runner `internal/logstream/logstream.go:28` — `단순화: 보내지 못한 줄을 1024 줄까지만 쌓는다, 넘으면 그 줄은 스트림에 넣지 않는다(출력에는 남는다) — 채점 한 번이 남기는 줄이 늘어 모자라면 늘린다.` 나머지 다섯 저장소의 diff(기준 SHA..`origin/main`)에는 없음.
