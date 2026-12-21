@@ -71,6 +71,7 @@
   - `단순화:` 주석: runner `internal/logstream/logstream.go:28` — 보내지 못한 줄을 1024 줄까지만 쌓음(채점 한 번이 남기는 줄이 늘어 모자라면 늘린다).
   - 더 나은 대안: 같은 RESP 보내기가 다섯 벌(ci-cd · runner Go · alert · observe Kotlin · claude Python) — 주소 꼴의 판정을 세 저장소에서 따로 고침(P-1 · 12-19 16:03) → ⑮ 공통 라이브러리의 후보.
   - 이 개발 머신: 워커의 스모크가 `docker compose -p … down -v` 로 고정 이름 볼륨 `backend-redis-data` 를 지움(운영과 무관 · 12-19 16:39) · 쓰이지 않는 이름 없는 볼륨 73개(12-19 14:41 — 지우지 않음) · `wg-observe` 작업 트리의 `build/` 에 root 소유 파일(지울 때 sudo · 12-19 15:10).
+  - study-note 의 테스트: `scripts/sync/tests/test_request_sync.py:577` 이 같은 커밋에서 한 번 떨어지고 다시 돌리니 통과(잠든 시간 목록에 다른 잠이 섞임 · 12-21 23:41) — 흔들리는 테스트로 보임(추정).
   - 마감 기록의 빈 곳: 메인의 실수 — 계정 자리를 찾던 `grep` 의 가림이 맞지 않아 비밀값 문서의 값 몇 개가 이 PC 의 도구 출력에 찍힘(바깥으로 나가지 않음 · 교체할지는 사용자 결정 · 12-21 08:26).
 - **닫음 — `.164`(llm) 가 매일 몇 시간씩 응답 없음**(12-10 14:09 ~ 16:48 · 21:01 `llm` · `deploy-agent-llm` DOWN · ping · ARP 없음 — `2026-12-10/alert-settings-edit/log.md` 21:04): **원인 = 사용자가 듀얼 부팅으로 그 PC 를 씀(12-13 사용자) — 장애 아님.** 남는 것: 재부팅 뒤 통신 수집의 `unreadable`(⑬ 줄 · `2026-12-13/traffic-map-flow/` 곁가지).
 
